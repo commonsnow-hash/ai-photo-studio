@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+.trae/
+__pycache__/
+*.log
+*.tar.gz
+*.zip
+.DS_Store
+.screenshots/

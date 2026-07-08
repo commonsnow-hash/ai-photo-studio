@@ -1,0 +1,169 @@
+<!-- ===== AI Photo Studio - Project Shell Fragment ===== -->
+<!-- Shared partial: header, tab navigation, main wrapper, footer tips bar -->
+<!-- Include this fragment in every page; leaf pages fill SLOT markers -->
+
+<!-- ===== HEAD RESOURCES (include in <head>) ===== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="colors_and_type.css">
+
+<style>
+  /* Shell-specific overrides using brand tokens */
+  .shell-header {
+    height: var(--header-height);
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .shell-tab-bar {
+    height: var(--tab-height);
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .shell-tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 16px;
+    height: 100%;
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-secondary);
+    transition: color var(--transition-fast);
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .shell-tab:hover {
+    color: var(--text-primary);
+  }
+  .shell-tab.active {
+    color: var(--brand-accent);
+  }
+  .shell-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 16px;
+    right: 16px;
+    height: 2px;
+    background: var(--brand-accent);
+    border-radius: 1px 1px 0 0;
+  }
+  .shell-footer {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-subtle);
+  }
+  .lang-radio input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 0;
+    height: 0;
+    position: absolute;
+    opacity: 0;
+  }
+  .lang-radio label {
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    color: var(--text-tertiary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+  }
+  .lang-radio input[type="radio"]:checked + label {
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+  }
+  .lang-radio label:hover {
+    color: var(--text-secondary);
+  }
+</style>
+
+
+<!-- ===== HEADER (fixed top bar) ===== -->
+<header class="shell-header fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6">
+  <!-- Left: App title -->
+  <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2">
+      <!-- Camera lens icon (inline SVG) -->
+      <svg class="w-5 h-5" style="color: var(--brand-accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+        <circle cx="12" cy="13" r="3"/>
+      </svg>
+      <span class="text-base font-semibold tracking-tight" style="color: var(--text-primary); font-family: var(--font-primary);">AI Photo Studio</span>
+    </div>
+    <span class="text-xs font-normal" style="color: var(--text-tertiary); font-family: var(--font-primary);">智能修图工作站</span>
+  </div>
+
+  <!-- Center: Device info badge -->
+  <div class="hidden md:flex items-center">
+    <div class="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium" style="background: var(--bg-tertiary); color: var(--text-secondary); font-family: var(--font-primary);">
+      <svg class="w-3.5 h-3.5" style="color: var(--brand-green);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="6" width="20" height="12" rx="2"/>
+        <path d="M6 12h.01M10 12h.01M14 12h.01M18 12h.01"/>
+      </svg>
+      <span>GPU: NVIDIA RTX 4090</span>
+      <span style="color: var(--border-default);">|</span>
+      <span>VRAM: 8.2/24 GB</span>
+    </div>
+  </div>
+
+  <!-- Right: Language toggle -->
+  <div class="lang-radio flex items-center gap-1">
+    <input type="radio" name="lang" id="lang-zh" value="zh" checked>
+    <label for="lang-zh">中文</label>
+    <input type="radio" name="lang" id="lang-en" value="en">
+    <label for="lang-en">EN</label>
+  </div>
+</header>
+
+
+<!-- ===== TAB NAVIGATION BAR ===== -->
+<nav class="shell-tab-bar fixed top-[56px] left-0 right-0 z-40 flex items-center px-6" style="max-width: var(--container-max); margin: 0 auto;">
+  <!-- SLOT: activeTab -->
+  <a href="culling.html" class="shell-tab active" data-tab-key="culling">
+    <span class="text-sm">🎯</span>
+    <span>智能选片</span>
+  </a>
+  <a href="arena.html" class="shell-tab" data-tab-key="arena">
+    <span class="text-sm">⚔️</span>
+    <span>照片去重</span>
+  </a>
+  <a href="retouching.html" class="shell-tab" data-tab-key="retouching">
+    <span class="text-sm">✨</span>
+    <span>照片精修</span>
+  </a>
+  <a href="colorgrading.html" class="shell-tab" data-tab-key="colorgrading">
+    <span class="text-sm">🎨</span>
+    <span>AI 调色</span>
+  </a>
+  <a href="workflow.html" class="shell-tab" data-tab-key="workflow">
+    <span class="text-sm">⚡</span>
+    <span>批量工作流</span>
+  </a>
+</nav>
+
+
+<!-- ===== MAIN CONTENT AREA ===== -->
+<main class="pt-[100px] pb-[40px] min-h-screen" style="background: var(--bg-primary);">
+  <div class="mx-auto px-6" style="max-width: var(--container-max);">
+    <!-- SLOT: tabPanel -->
+  </div>
+</main>
+
+
+<!-- ===== FOOTER TIPS BAR ===== -->
+<footer class="shell-footer fixed bottom-0 left-0 right-0 z-40 flex items-center justify-center px-6 py-2">
+  <div class="flex items-center gap-3 text-xs" style="color: var(--text-tertiary); font-family: var(--font-primary);">
+    <span>隐私: 全程本地处理，不上传云端</span>
+    <span style="color: var(--border-default);">|</span>
+    <span>GPU 显存上限 85%</span>
+    <span style="color: var(--border-default);">|</span>
+    <span>支持格式: JPG/PNG/WEBP/TIF</span>
+    <span style="color: var(--border-default);">|</span>
+    <span>首次运行需下载模型</span>
+  </div>
+</footer>

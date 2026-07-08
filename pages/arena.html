@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>照片去重 - AI Photo Studio</title>
+    <link rel="stylesheet" href="../colors_and_type.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-primary: var(--bg-primary);
+    --color-secondary: var(--bg-secondary);
+  }
+  @layer base {
+    body { background: var(--bg-surface); color: var(--bg-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <link rel="stylesheet" href="../css/shell.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/a11y.css">
+</head>
+
+<body>
+
+<!-- ===== HEADER (fixed top bar) ===== -->
+<header class="shell-header fixed top-0 left-0 right-0 z-[100] flex items-center justify-between px-6">
+  <!-- Left: App title -->
+  <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2">
+      <!-- Camera lens icon (inline SVG) -->
+      <svg class="w-5 h-5 text-brand-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+        <circle cx="12" cy="13" r="3"/>
+      </svg>
+      <span class="text-base font-semibold tracking-tight text-primary-font">AI Photo Studio</span>
+    </div>
+    <span class="text-xs font-normal text-tertiary-font">智能修图工作站</span>
+
+    <!-- Project Context Dropdown -->
+    <div id="projectContext" class="hidden project-context-dropdown">
+      <button id="projectContextBtn" class="project-context-trigger">
+        <div class="project-context-name-badge">
+          <span class="project-context-name">当前项目</span>
+          <span id="projectContextStatus" class="project-context-status badge badge-active">进行中</span>
+        </div>
+        <svg class="w-3.5 h-3.5 text-tertiary-font" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+      <!-- Dropdown Menu -->
+      <div id="projectContextMenu" class="project-context-menu">
+        <div class="project-context-menu-header">
+          <span>最近项目</span>
+        </div>
+        <div id="recentProjectsList" class="project-context-menu-list">
+        </div>
+        <div class="project-context-menu-footer">
+          <button id="manageAllProjectsBtn">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+            管理所有项目
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Center: Device info badge -->
+  <div class="hidden md:flex items-center">
+    <div class="gpu-badge flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium text-secondary-font" style="background: var(--bg-tertiary);">
+        <svg class="w-3.5 h-3.5 text-brand-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="2"/>
+          <path d="M6 12h.01M10 12h.01M14 12h.01M18 12h.01"/>
+        </svg>
+        <span>GPU: RTX 4090</span>
+        <div class="gpu-vram-bar" style="width: 48px; height: 4px; border-radius: 2px; background: var(--bg-primary); overflow: hidden;">
+          <div class="gpu-vram-fill" style="width: 34%; height: 100%; border-radius: 2px; background: var(--brand-green); transition: width 500ms ease;"></div>
+        </div>
+        <span style="color: var(--text-tertiary); font-family: var(--font-mono); font-size: 10px;">8.2/24</span>
+      </div>
+  </div>
+
+  <!-- Right: Language toggle -->
+  <div class="lang-radio flex items-center gap-1">
+    <input type="radio" name="lang" id="lang-zh" value="zh" checked>
+    <label for="lang-zh">中文</label>
+    <input type="radio" name="lang" id="lang-en" value="en">
+    <label for="lang-en">EN</label>
+  </div>
+</header>
+
+
+<!-- ===== TAB NAVIGATION BAR ===== -->
+<nav class="shell-tab-bar fixed top-[56px] left-0 right-0 z-40 flex items-center px-6" style="max-width: var(--container-max); margin: 0 auto;">
+  <a href="projects.html" class="shell-tab" data-tab-key="projects" data-dom-id="tab-projects" aria-label="项目管理">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+    <span>项目</span>
+  </a>
+  <a href="culling.html" class="shell-tab" data-tab-key="culling" data-dom-id="tab-culling" aria-label="智能选片">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span>智能选片</span>
+  </a>
+  <a href="arena.html" class="shell-tab active" data-tab-key="arena" aria-label="照片去重">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+    <span>照片去重</span>
+  </a>
+  <a href="retouching.html" class="shell-tab" data-tab-key="retouching" data-dom-id="tab-retouching" aria-label="照片精修">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.912 5.813a2 2 0 001.275 1.275L21 12l-5.813 1.912a2 2 0 00-1.275 1.275L12 21l-1.912-5.813a2 2 0 00-1.275-1.275L3 12l5.813-1.912a2 2 0 001.275-1.275L12 3z"/></svg>
+    <span>照片精修</span>
+  </a>
+  <a href="colorgrading.html" class="shell-tab" data-tab-key="colorgrading" data-dom-id="tab-colorgrading" aria-label="AI 调色">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><path d="M12 22C17.522 22 22 17.522 22 12S17.522 2 12 2 2 6.477 2 12s4.477 10 10 10z"/></svg>
+    <span>AI 调色</span>
+  </a>
+  <a href="workflow.html" class="shell-tab" data-tab-key="workflow" data-dom-id="tab-workflow" aria-label="批量工作流">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    <span>批量工作流</span>
+  </a>
+</nav>
+
+
+<!-- ===== MAIN CONTENT AREA ===== -->
+<main class="pt-[100px] pb-[40px] min-h-screen" style="background: var(--bg-primary);">
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="skeleton-page" style="display: none;" role="status" aria-label="加载中" aria-busy="true">
+      <span class="sr-only">正在加载照片数据，请稍候...</span>
+      <div style="max-width: 800px; margin: 0 auto; padding: 40px 0;">
+        <div class="skeleton skeleton-title"></div>
+        <div class="skeleton-row">
+          <div class="skeleton skeleton-bar" style="flex: 1;"></div>
+          <div class="skeleton skeleton-btn"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px;">
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 280px 1fr; gap: 16px; margin-top: 24px;">
+          <div>
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text short"></div>
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text short"></div>
+          </div>
+          <div class="skeleton skeleton-image"></div>
+        </div>
+      </div>
+    </div>
+  <div class="mx-auto px-6" style="max-width: var(--container-max);">
+
+    <!-- ===== Arena Content ===== -->
+    <div class="flex gap-6" style="min-height: calc(100vh - 180px);">
+
+      <!-- ===== Main Arena Area ===== -->
+      <div class="flex-1 flex flex-col gap-5">
+
+        <!-- Top Bar: Group Progress -->
+        <div class="flex items-center justify-between gap-4 px-5 py-3 rounded-xl" style="background: var(--bg-secondary);">
+          <div class="flex items-center gap-4 flex-1">
+            <span id="arenaProgressText" class="text-sm font-medium whitespace-nowrap text-secondary">第 1 组 / 共 4 组</span>
+            <div class="arena-progress-bar flex-1" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="4" aria-label="去重进度">
+              <div class="arena-progress-bar-fill" style="width: 25%;"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="arena-top-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all" style="background: var(--bg-tertiary); color: var(--text-secondary);" aria-label="自动决策">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+              </svg>
+              自动决策
+            </button>
+            <button class="arena-top-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all" id="arenaUndoBtn" style="background: var(--bg-tertiary); color: var(--text-secondary);" aria-label="撤销上一步 (Ctrl+Z)">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="1 4 1 10 7 10"/>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+              </svg>
+              撤销
+            </button>
+            <button class="arena-top-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all" id="arenaRedoBtn" style="background: var(--bg-tertiary); color: var(--text-secondary);" aria-label="重做 (Ctrl+Shift+Z)">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 1 1-2.13-9.36L23 10"/>
+              </svg>
+              重做
+            </button>
+          </div>
+        </div>
+
+        <!-- Center: Dual Image Comparison -->
+        <div class="flex-1 flex gap-5" style="position: relative;">
+          <!-- Left Image Panel -->
+          <div class="flex-1 arena-left-panel">
+            <div class="arena-image-panel">
+              <div class="placeholder-img">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                  <circle cx="12" cy="13" r="3"/>
+                </svg>
+              </div>
+              <div class="arena-filename-badge">IMG_4523.CR3</div>
+              <div class="arena-score-badge">0.87</div>
+              <div class="arena-dimensions-badge">6720 x 4480</div>
+            </div>
+          </div>
+
+          <!-- Right Image Panel -->
+          <div class="flex-1 arena-right-panel">
+            <div class="arena-image-panel">
+              <div class="placeholder-img">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                  <circle cx="12" cy="13" r="3"/>
+                </svg>
+              </div>
+              <div class="arena-filename-badge">IMG_4524.CR3</div>
+              <div class="arena-score-badge">0.82</div>
+              <div class="arena-dimensions-badge">6720 x 4480</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom: Voting Action Buttons -->
+        <div class="flex items-center justify-center gap-3 px-5 py-4 rounded-xl" style="position: relative; background: var(--bg-secondary);">
+          <button class="arena-vote-btn accent" aria-label="保留左边">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+            保留左边
+          </button>
+          <button class="arena-vote-btn accent" aria-label="保留右边">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+            保留右边
+          </button>
+          <div class="separator-v"></div>
+          <button class="arena-vote-btn green" aria-label="都保留">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v0"/>
+              <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/>
+              <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/>
+              <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+            </svg>
+            都保留
+          </button>
+          <button class="arena-vote-btn danger" aria-label="都不保留">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+            都不保留
+          </button>
+          <div class="separator-v"></div>
+          <button class="arena-vote-btn muted" aria-label="跳过">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 4 15 12 5 20 5 4"/>
+              <line x1="19" y1="5" x2="19" y2="19"/>
+            </svg>
+            跳过
+          </button>
+          <!-- Keyboard Shortcuts Hint -->
+          <div style="position: absolute; top: 8px; right: 12px; display: flex; gap: 6px; opacity: 0.5;">
+            <span style="font-size: 10px; color: var(--text-tertiary); font-family: var(--font-mono);">← → ↑ ↓</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===== Side Panel ===== -->
+      <div class="w-64 flex-shrink-0">
+        <div class="arena-side-panel sticky top-[120px]">
+          <!-- Group Info -->
+          <div class="mb-5">
+            <h3 class="text-sm font-semibold mb-1 text-primary-font">第 1 组 / 共 4 组</h3>
+            <p class="text-xs text-tertiary">当前: 第 1 组</p>
+          </div>
+
+          <!-- Divider -->
+          <div class="mb-5" style="border-top: 1px solid var(--border-subtle);"></div>
+
+          <!-- Winner List -->
+          <div class="stagger-children">
+            <h4 class="text-xs font-semibold uppercase tracking-wider mb-3 text-tertiary">已入选</h4>
+
+            <!-- Winner 1 -->
+            <div class="flex items-center gap-3 mb-3">
+              <div class="arena-winner-thumb">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                  <circle cx="12" cy="13" r="3"/>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-medium truncate text-secondary">IMG_4501.CR3</p>
+                <p class="text-xs text-tertiary">组 1</p>
+              </div>
+            </div>
+
+            <!-- Winner 2 -->
+            <div class="flex items-center gap-3 mb-3">
+              <div class="arena-winner-thumb">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                  <circle cx="12" cy="13" r="3"/>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-medium truncate text-secondary">IMG_4512.CR3</p>
+                <p class="text-xs text-tertiary">组 2</p>
+              </div>
+            </div>
+
+            <!-- Winner 3 (both kept) -->
+            <div class="flex items-center gap-3 mb-3">
+              <div class="arena-winner-thumb">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                  <circle cx="12" cy="13" r="3"/>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-medium truncate text-secondary">IMG_4518.CR3</p>
+                <p class="text-xs text-tertiary">组 2 · 都保留</p>
+              </div>
+            </div>
+
+            <!-- Winner 4 (both kept) -->
+            <div class="flex items-center gap-3">
+              <div class="arena-winner-thumb">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                  <circle cx="12" cy="13" r="3"/>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-medium truncate text-secondary">IMG_4520.CR3</p>
+                <p class="text-xs text-tertiary">组 2 · 都保留</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+
+  <footer class="shell-footer fixed bottom-0 left-0 right-0 z-40">
+    <div class="flex items-center justify-center px-6 py-2">
+      <div class="footer-tips flex items-center gap-3 text-xs text-tertiary-font">
+        <span>隐私: 全程本地处理</span>
+        <span class="text-border-subtle">·</span>
+        <span>GPU 显存上限 85%</span>
+        <span class="text-border-subtle">·</span>
+        <span>JPG/PNG/WEBP/RAW</span>
+        <span class="text-border-subtle">·</span>
+        <span>首次运行需下载模型</span>
+        <button class="footer-expand-btn" style="background: none; border: none; color: var(--text-tertiary); cursor: pointer; padding: 2px 6px; font-size: 10px; border-radius: var(--radius-sm); transition: all var(--transition-fast);" aria-label="更多">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="footer-extra hidden" style="border-top: 1px solid var(--border-subtle); padding: 8px 24px;">
+      <div class="flex items-center justify-center gap-6 text-xs text-tertiary-mono">
+        <span>v2.5.0</span>
+        <span class="text-border-subtle">·</span>
+        <span>模型: CLIP+ViT-L/14</span>
+        <span class="text-border-subtle">·</span>
+        <span>Batch: 8</span>
+        <span class="text-border-subtle">·</span>
+        <span>Output: sRGB</span>
+      </div>
+    </div>
+  </footer>
+
+
+    <style>
+    /* ===== Arena-specific styles ===== */
+    .arena-progress-bar {
+      height: 4px;
+      background: var(--bg-tertiary);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .arena-progress-bar-fill {
+      height: 100%;
+      background: var(--brand-accent);
+      border-radius: 2px;
+      transition: width var(--transition-normal);
+    }
+    .arena-image-panel {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 2px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      aspect-ratio: 4 / 3;
+      transition: border-color var(--duration-normal) var(--ease-out-expo), box-shadow var(--duration-normal) var(--ease-out-expo), transform var(--duration-normal) var(--ease-out-back);
+    }
+    .arena-image-panel:hover {
+      border-color: var(--border-default);
+      box-shadow: var(--shadow-lg), 0 0 20px rgba(255, 255, 255, 0.15);
+      transform: scale(1.01);
+    }
+    .arena-image-panel .placeholder-img {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-elevated) 50%, var(--bg-tertiary) 100%);
+    }
+    .arena-image-panel .placeholder-img svg {
+      width: 48px;
+      height: 48px;
+      color: var(--text-tertiary);
+      opacity: 0.5;
+    }
+    .arena-score-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-1) var(--space-3);
+      font-size: var(--text-sm);
+      font-weight: var(--font-weight-semibold);
+      color: var(--brand-accent);
+      font-family: var(--font-mono);
+    }
+    .arena-filename-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-1) var(--space-3);
+      font-size: var(--text-xs);
+      font-weight: var(--font-weight-medium);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+    .arena-dimensions-badge {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 2px var(--space-2);
+      font-size: var(--text-xs);
+      color: var(--text-tertiary);
+      font-family: var(--font-mono);
+    }
+    .arena-vote-btn {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-5);
+      border-radius: var(--radius-md);
+      font-weight: var(--font-weight-medium);
+      transition: all var(--duration-normal) var(--ease-out-expo);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .arena-vote-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+    .arena-vote-btn:active {
+      transform: scale(0.95);
+      transition: transform 100ms ease;
+    }
+    .arena-vote-btn.accent {
+      background: var(--brand-accent);
+      color: var(--text-on-surface);
+    }
+    .arena-vote-btn.accent:hover {
+      background: var(--brand-accent-light);
+      box-shadow: 0 4px 16px rgba(255, 255, 255, 0.40);
+    }
+    .arena-vote-btn.green {
+      background: var(--brand-green);
+      color: var(--text-on-surface);
+    }
+    .arena-vote-btn.green:hover {
+      background: var(--brand-green-light);
+    }
+    .arena-vote-btn.danger {
+      background: var(--color-danger);
+      color: #fff;
+    }
+    .arena-vote-btn.danger:hover {
+      background: var(--color-danger-light);
+    }
+    .arena-vote-btn.muted {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      border-color: var(--border-subtle);
+    }
+    .arena-vote-btn.muted:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+    .arena-vote-btn:focus-visible {
+      outline: var(--focus-ring, 0 0 0 2px var(--brand-accent));
+      outline-offset: 2px;
+    }
+    .arena-left-panel .arena-image-panel {
+      border-left: 3px solid var(--brand-accent);
+    }
+    .arena-right-panel .arena-image-panel {
+      border-left: 3px solid var(--brand-blue);
+    }
+    .arena-top-btn:hover {
+      color: var(--text-primary) !important;
+      background: var(--bg-elevated) !important;
+    }
+    .flex.gap-5:first-of-type {
+      animation: arenaPageEnter 400ms ease-out;
+    }
+    @keyframes arenaPageEnter {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .arena-winner-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-elevated));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .arena-winner-thumb svg {
+      width: 20px;
+      height: 20px;
+      color: var(--text-tertiary);
+      opacity: 0.5;
+    }
+    .arena-side-panel {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+    }
+
+    /* ===== Responsive Breakpoints ===== */
+    @media (max-width: 1024px) {
+      .flex-1.flex.gap-5[style*="position"] {
+        flex-direction: column;
+      }
+      .arena-left-panel .arena-image-panel,
+      .arena-right-panel .arena-image-panel {
+        border-left: none;
+        border-top: 3px solid var(--brand-accent);
+      }
+      .arena-right-panel .arena-image-panel {
+        border-top-color: var(--brand-blue);
+      }
+      .arena-layout {
+        flex-direction: column !important;
+      }
+      .arena-side-panel {
+        width: 100% !important;
+        max-height: 200px;
+      }
+    }
+    @media (max-width: 768px) {
+      .w-64.flex-shrink-0 {
+        display: none;
+      }
+      .arena-vote-btn span {
+        display: none;
+      }
+      .arena-vote-btn {
+        padding: var(--space-2) var(--space-3) !important;
+      }
+      .arena-comparison-grid {
+        flex-direction: column !important;
+      }
+      .arena-comparison-grid > div {
+        width: 100% !important;
+      }
+      .arena-vote-actions {
+        flex-wrap: wrap;
+        gap: var(--space-2);
+      }
+    }
+  </style>
+
+  <!-- Core Modules -->
+  <script src="../js/mock-data.js?v=20260628-1"></script>
+  <script src="../js/state-manager.js?v=20260629-fix1"></script>
+  <script src="../js/ui-components.js?v=20260627-4"></script>
+
+  <!-- Project Context Module -->
+  <script src="../js/modules/project-manager.js?v=20260628-fix2"></script>
+  <script src="../js/components/project-context.js?v=20260627-6"></script>
+
+  <!-- Utils & Components -->
+  <script src="../js/utils/image-data.js?v=20260628-2"></script>
+  <script src="../js/utils/project-images.js?v=20260627-4"></script>
+  <script src="../js/utils/observability.js?v=20260628-obs"></script>
+  <script src="../js/components/batch-panel.js?v=20260627-4"></script>
+  <script src="../js/components/step-indicator.js?v=20260628-1"></script>
+  <!-- Business Modules -->
+  <script src="../js/modules/file-manager.js?v=20260627-4"></script>
+  <script src="../js/modules/culling-engine.js?v=20260627-4"></script>
+  <script src="../js/modules/arena-manager.js?v=20260629-fix1"></script>
+  <script src="../js/modules/retouch-engine.js?v=20260627-4"></script>
+  <script src="../js/modules/color-engine.js?v=20260627-4"></script>
+  <script src="../js/modules/workflow-engine.js?v=20260627-4"></script>
+
+  <!-- Mock Data & Logic -->
+  <script src="../js/image-processor.js?v=20260627-4"></script>
+  <script src="../js/page-logic.js?v=20260629-fix1"></script>
+
+  <!-- Arena Page Enhanced Logic (集成 ArenaManager) -->
+  <script>
+  (function() {
+    window.arenaInitialized = true;
+
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
+
+    function init() {
+      if (!document.querySelector('.arena-image-panel')) return;
+      if (!window.ArenaManager) {
+        console.warn('ArenaManager not loaded');
+        return;
+      }
+
+      applyProjectSettingsOnLoad();
+      listenProjectChange();
+      initStepIndicator();
+      loadImages();
+      bindEvents();
+    }
+
+    function initStepIndicator() {
+      const main = document.querySelector('main');
+      if (!main) return;
+
+      const existing = document.getElementById('workflow-step-indicator');
+      if (existing) return;
+
+      const stepContainer = document.createElement('div');
+      stepContainer.id = 'workflow-step-indicator';
+      stepContainer.style.marginBottom = '16px';
+
+      const firstChild = main.firstElementChild;
+      if (firstChild) {
+        main.insertBefore(stepContainer, firstChild);
+      } else {
+        main.appendChild(stepContainer);
+      }
+
+      let completedSteps = [];
+      try {
+        const stored = sessionStorage.getItem('workflow.completedSteps');
+        if (stored) {
+          completedSteps = JSON.parse(stored);
+        }
+      } catch (e) {}
+
+      if (window.StepIndicator) {
+        new StepIndicator({
+          container: stepContainer,
+          steps: [
+            { key: 'culling', label: '选片' },
+            { key: 'arena', label: '去重' },
+            { key: 'retouch', label: '精修' },
+            { key: 'color', label: '调色' },
+            { key: 'done', label: '完成' }
+          ],
+          currentStep: 'arena',
+          completedSteps: completedSteps
+        });
+      }
+    }
+
+    async function loadImages() {
+      let images = [];
+
+      if (window.ImageDataUtils) {
+        const result = await ImageDataUtils.loadFromStorage('workflow.arena.images');
+        if (result.images && result.images.length >= 2) {
+          images = result.images;
+        }
+      }
+
+      if (images.length < 2) {
+        try {
+          const stored = sessionStorage.getItem('arenaImages');
+          if (stored) {
+            const oldFormat = JSON.parse(stored);
+            images = await loadImagesFromPath(oldFormat);
+          }
+        } catch (e) {}
+      }
+
+      if (images.length < 2) {
+        images = await loadDefaultImages();
+      }
+
+      const arenaImages = images.map((img, i) => ({
+        ...img,
+        id: img.id || `arena-${Date.now()}-${i}`,
+        src: img.previewUrl || img.src || '',
+        score: img.score || (0.7 + Math.random() * 0.25)
+      }));
+
+      ArenaManager.createGroups(arenaImages, 4);
+      renderPair();
+      renderSidePanel();
+    }
+
+    async function loadImagesFromPath(images) {
+      const result = [];
+      for (let i = 0; i < images.length; i++) {
+        const img = images[i];
+        try {
+          let previewUrl = img.previewUrl;
+          let imagePath = img.imagePath;
+
+          if (imagePath && !previewUrl) {
+            const response = await fetch(imagePath);
+            const blob = await response.blob();
+            previewUrl = URL.createObjectURL(blob);
+          } else if (!imagePath && previewUrl && previewUrl.startsWith('blob:')) {
+            imagePath = previewUrl;
+          }
+
+          result.push({
+            ...img,
+            previewUrl: previewUrl,
+            imagePath: imagePath
+          });
+        } catch (e) {
+          console.warn('Failed to load image from path', i, e);
+        }
+      }
+      return result;
+    }
+
+    async function loadDefaultImages() {
+      const library = ProjectImages.getCurrentLibrary();
+      const count = Math.min(8, library.length);
+
+      const defaultImages = await ProjectImages.loadImagesFromLibrary(library, {
+        idPrefix: 'img',
+        filenamePattern: (i) => `photo-${String(i + 1).padStart(2, '0')}.${(library[i].match(/\.([a-z0-9]+)(?:\?.*)?$/i) || [])[1] || 'png'}`,
+        count: count
+      });
+
+      defaultImages.forEach(img => {
+        if (!img.score) img.score = 0.7 + Math.random() * 0.25;
+      });
+
+      return defaultImages;
+    }
+
+    function renderPair() {
+      const panels = $$('.arena-image-panel');
+      if (panels.length < 2) return;
+
+      const pair = ArenaManager.getCurrentPair();
+      if (!pair) {
+        completeArena();
+        return;
+      }
+
+      const left = pair.left;
+      const right = pair.right;
+
+      if (left) {
+        renderImagePanel(panels[0], left);
+      }
+      if (right) {
+        renderImagePanel(panels[1], right);
+      }
+
+      const stats = ArenaManager.getStats();
+
+      const groupInfo = document.querySelector('.arena-side-panel h3');
+      if (groupInfo) {
+        groupInfo.textContent = `第 ${stats.currentGroup} 组 / 共 ${stats.totalGroups} 组`;
+      }
+
+      const subInfo = document.querySelector('.arena-side-panel p');
+      if (subInfo) {
+        subInfo.textContent = `当前: 第 ${stats.currentGroup} 组`;
+      }
+
+      updateProgress();
+      updateUndoRedoButtons();
+    }
+
+    function updateProgress() {
+      const stats = ArenaManager.getStats();
+      const progressBar = document.querySelector('.arena-progress-bar-fill');
+      if (progressBar) {
+        progressBar.style.width = `${Math.min(stats.progress * 100, 100)}%`;
+      }
+
+      const progressText = document.getElementById('arenaProgressText');
+      if (progressText) {
+        progressText.textContent = `第 ${stats.currentGroup} 组 / 共 ${stats.totalGroups} 组`;
+      }
+
+      const progressContainer = document.querySelector('.arena-progress-bar');
+      if (progressContainer) {
+        progressContainer.setAttribute('aria-valuenow', stats.currentGroup);
+        progressContainer.setAttribute('aria-valuemin', 1);
+        progressContainer.setAttribute('aria-valuemax', stats.totalGroups);
+        progressContainer.setAttribute('aria-label', `去重进度，第 ${stats.currentGroup} 组，共 ${stats.totalGroups} 组`);
+      }
+    }
+
+    function updateUndoRedoButtons() {
+      const stats = ArenaManager.getStats();
+      const undoBtn = document.getElementById('arenaUndoBtn');
+      if (undoBtn) {
+        undoBtn.style.opacity = stats.canUndo ? '1' : '0.4';
+        undoBtn.style.cursor = stats.canUndo ? 'pointer' : 'not-allowed';
+      }
+      const redoBtn = document.getElementById('arenaRedoBtn');
+      if (redoBtn) {
+        redoBtn.style.opacity = stats.canRedo ? '1' : '0.4';
+        redoBtn.style.cursor = stats.canRedo ? 'pointer' : 'not-allowed';
+      }
+    }
+
+    function renderImagePanel(panel, img) {
+      const placeholder = panel.querySelector('.placeholder-img');
+      const imgSrc = img.previewUrl || img.src || '';
+      if (placeholder && imgSrc) {
+        placeholder.innerHTML = `
+          <img src="${imgSrc}" alt="${img.filename || ''}" 
+               style="width: 100%; height: 100%; object-fit: cover;"
+               onerror="this.style.display='none'; var ph = this.parentElement; if (ph) { ph.innerHTML = '<div class=\\'flex flex-col items-center justify-center gap-3 text-secondary\\' style=\\'width:100%;height:100%;background:var(--bg-tertiary);\\'><svg class=\\'w-12 h-12 opacity-50\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'1.5\\' stroke-linecap=\\'round\\' stroke-linejoin=\\'round\\'><line x1=\\'1\\' y1=\\'1\\' x2=\\'23\\' y2=\\'23\\'/><path d=\\'M21 21v-2a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2\\'/><circle cx=\\'12\\' cy=\\'7\\' r=\\'4\\'/></svg><span class=\\'text-sm\\'>图片加载失败</span></div>'; }">
+        `;
+        placeholder.style.background = '#1a1a1a';
+      }
+
+      const filenameBadge = panel.querySelector('.arena-filename-badge');
+      if (filenameBadge) filenameBadge.textContent = img.filename || '--';
+
+      const scoreBadge = panel.querySelector('.arena-score-badge');
+      if (scoreBadge) scoreBadge.textContent = (img.score || 0).toFixed(2);
+
+      const dimsBadge = panel.querySelector('.arena-dimensions-badge');
+      if (dimsBadge && img.width && img.height) {
+        dimsBadge.textContent = `${img.width} x ${img.height}`;
+      }
+    }
+
+    function bindEvents() {
+      const oldBtns = $$('.arena-vote-btn');
+      oldBtns.forEach(oldBtn => {
+        const newBtn = oldBtn.cloneNode(true);
+        oldBtn.parentNode.replaceChild(newBtn, oldBtn);
+      });
+
+      const btns = $$('.arena-vote-btn');
+      btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.textContent.trim();
+          if (text.includes('左边') || text.includes('左侧')) handleVote('left');
+          else if (text.includes('右边') || text.includes('右侧')) handleVote('right');
+          else if (text.includes('都保留')) handleVote('both_keep');
+          else if (text.includes('都不保留')) handleVote('both_drop');
+          else if (text.includes('跳过')) handleVote('skip');
+        });
+      });
+
+      const undoBtn = document.getElementById('arenaUndoBtn');
+      if (undoBtn) {
+        undoBtn.addEventListener('click', handleUndo);
+      }
+
+      const redoBtn = document.getElementById('arenaRedoBtn');
+      if (redoBtn) {
+        redoBtn.addEventListener('click', handleRedo);
+      }
+
+      const autoBtn = document.querySelector('.arena-top-btn:nth-child(1)');
+      if (autoBtn) {
+        autoBtn.addEventListener('click', handleAutoDecide);
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        switch(e.key) {
+          case 'ArrowLeft':
+            e.preventDefault();
+            handleVote('left');
+            break;
+          case 'ArrowRight':
+            e.preventDefault();
+            handleVote('right');
+            break;
+          case 'ArrowUp':
+            e.preventDefault();
+            handleVote('skip');
+            break;
+          case 'ArrowDown':
+            e.preventDefault();
+            handleVote('both_keep');
+            break;
+          case 'z':
+          case 'Z':
+            if (e.ctrlKey || e.metaKey) {
+              e.preventDefault();
+              if (e.shiftKey) {
+                handleRedo();
+              } else {
+                handleUndo();
+              }
+            }
+            break;
+          case 'y':
+          case 'Y':
+            if (e.ctrlKey || e.metaKey) {
+              e.preventDefault();
+              handleRedo();
+            }
+            break;
+        }
+      });
+    }
+
+    function applyProjectSettingsOnLoad() {
+      if (window.ProjectManager && window.StateManager) {
+        const project = ProjectManager.getCurrentProject();
+        if (project) {
+          StateManager.applyProjectSettings(project);
+        }
+      }
+    }
+
+    function listenProjectChange() {
+      document.addEventListener('projectchanged', (e) => {
+        const { project } = e.detail;
+        if (project && window.StateManager) {
+          StateManager.init();
+          StateManager.applyProjectSettings(project);
+        }
+        if (window.ArenaManager) {
+          ArenaManager.reset();
+        }
+        sessionStorage.removeItem('workflow.arena.images');
+        sessionStorage.removeItem('arenaImages');
+        if (typeof loadImages === 'function') {
+          loadImages();
+        }
+        if (window.UI && UI.showToast) {
+          UI.showToast(`已切换到项目: ${project.name}`, 'success');
+        }
+      });
+    }
+
+    function handleVote(type) {
+      if (ArenaManager.isComplete()) {
+        completeArena();
+        return;
+      }
+
+      const decision = type.toLowerCase();
+      const result = ArenaManager.vote(decision);
+
+      if (!result) {
+        completeArena();
+        return;
+      }
+
+      if (window.UI && UI.showToast) {
+        const label = ArenaManager.DecisionLabels?.[decision] || decision;
+        UI.showToast(`已投票: ${label}`, 'success');
+      }
+
+      if (ArenaManager.isComplete()) {
+        completeArena();
+      } else {
+        renderPair();
+      }
+
+      renderSidePanel();
+    }
+
+    function handleUndo() {
+      if (!ArenaManager.canUndo()) return;
+
+      const result = ArenaManager.undo();
+      if (result) {
+        if (window.UI && UI.showToast) {
+          UI.showToast('已撤销上一步', 'info');
+        }
+        renderPair();
+        renderSidePanel();
+      }
+    }
+
+    function handleRedo() {
+      if (!ArenaManager.canRedo()) return;
+
+      const result = ArenaManager.redo();
+      if (result) {
+        if (window.UI && UI.showToast) {
+          UI.showToast('已重做', 'info');
+        }
+        renderPair();
+        renderSidePanel();
+      }
+    }
+
+    function handleAutoDecide() {
+      const decision = ArenaManager.autoDecide();
+      if (decision) {
+        handleVote(decision);
+      }
+    }
+
+    function completeArena() {
+      const winners = ArenaManager.getWinners();
+
+      try {
+        const retouchData = winners.map(img => ({
+          filename: img.filename,
+          imagePath: img.imagePath || img.previewUrl || img.src || '',
+          size: img.size,
+          width: img.width,
+          height: img.height
+        }));
+        sessionStorage.setItem('retouchImages', JSON.stringify(retouchData));
+        sessionStorage.setItem('retouchSource', 'arena');
+      } catch (e) {}
+
+      showRetouchButton();
+      updateProgress();
+    }
+
+    function renderSidePanel() {
+      const sidePanel = document.querySelector('.arena-side-panel');
+      if (!sidePanel) return;
+
+      const winners = ArenaManager.getWinners();
+      const stats = ArenaManager.getStats();
+
+      let winnerSection = sidePanel.querySelector('.arena-winner-section');
+      if (!winnerSection) {
+        winnerSection = document.createElement('div');
+        winnerSection.className = 'arena-winner-section';
+
+        const title = document.createElement('h4');
+        title.className = 'text-xs font-semibold uppercase tracking-wider mb-3';
+        title.style.cssText = 'color: var(--text-tertiary); margin-bottom: 12px; margin-top: 20px;';
+        title.textContent = '已入选';
+
+        const countSpan = document.createElement('span');
+        countSpan.className = 'arena-winner-count';
+        countSpan.style.cssText = 'color: var(--brand-accent); font-family: var(--font-mono); float: right;';
+        countSpan.textContent = '0';
+        title.appendChild(countSpan);
+
+        winnerSection.appendChild(title);
+
+        const list = document.createElement('div');
+        list.className = 'arena-winner-list';
+        list.style.cssText = 'display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto;';
+        winnerSection.appendChild(list);
+
+        const oldWinners = sidePanel.querySelectorAll('.flex.items-center.gap-3');
+        oldWinners.forEach(w => {
+          const parent = w.parentElement;
+          if (parent) {
+            const grandParent = parent.parentElement;
+            if (grandParent === sidePanel || parent === sidePanel) {
+              w.remove();
+            }
+          }
+        });
+
+        const staticWinnerDivs = sidePanel.querySelectorAll('div > h4 + div');
+        staticWinnerDivs.forEach(div => {
+          if (div.querySelector('.flex.items-center.gap-3')) {
+            div.remove();
+          }
+        });
+
+        const staticH4s = sidePanel.querySelectorAll('h4');
+        staticH4s.forEach(h4 => {
+          if (h4.textContent.trim() === '已入选' && !h4.querySelector('.arena-winner-count')) {
+            h4.remove();
+          }
+        });
+
+        sidePanel.appendChild(winnerSection);
+      }
+
+      const winnerList = winnerSection.querySelector('.arena-winner-list');
+      if (winnerList) {
+        winnerList.innerHTML = winners.map(img => {
+          const thumbSrc = img.previewUrl || img.src || '';
+          return `
+          <div class="flex items-center gap-3">
+            <div class="arena-winner-thumb">
+              ${thumbSrc ? `<img src="${thumbSrc}" alt="" style="width: 100%; height: 100%; object-fit: cover;">` : ''}
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-medium truncate" style="color: var(--text-secondary);">${img.filename || '--'}</p>
+              <p class="text-xs" style="color: var(--text-tertiary);">第 ${stats.currentGroup} 组</p>
+            </div>
+          </div>
+        `;
+        }).join('');
+      }
+
+      const winnerCount = winnerSection.querySelector('.arena-winner-count');
+      if (winnerCount) {
+        winnerCount.textContent = `${winners.length}`;
+      }
+    }
+
+    function showRetouchButton() {
+      let retouchBtn = $('#arenaGoToRetouchBtn');
+      if (retouchBtn) return;
+
+      const sidePanel = document.querySelector('.arena-side-panel');
+      if (!sidePanel) return;
+
+      retouchBtn = document.createElement('button');
+      retouchBtn.id = 'arenaGoToRetouchBtn';
+      retouchBtn.className = 'btn-goto-retouch';
+      retouchBtn.innerHTML = `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+        进入照片精修
+      `;
+      retouchBtn.addEventListener('click', goToRetouch);
+
+      sidePanel.appendChild(retouchBtn);
+    }
+
+    function goToRetouch() {
+      const winners = ArenaManager.getWinners();
+      if (winners.length === 0) {
+        if (window.UI && UI.showToast) {
+          UI.showToast('没有选中的照片', 'warning');
+        }
+        return;
+      }
+
+      const confirmAction = () => {
+        if (window.ImageDataUtils) {
+          const transferImages = winners.map((img, i) => {
+            return ImageDataUtils.create({
+              filename: img.filename,
+              src: img.imagePath || img.src || '',
+              previewUrl: img.previewUrl,
+              score: img.score,
+              width: img.width,
+              height: img.height,
+              size: img.size
+            }, i);
+          });
+
+          ImageDataUtils.saveToStorage('workflow.retouch.images', transferImages);
+
+          let completedSteps = [];
+          try {
+            const stored = sessionStorage.getItem('workflow.completedSteps');
+            if (stored) completedSteps = JSON.parse(stored);
+          } catch (e) {}
+          if (!completedSteps.includes('arena')) {
+            completedSteps.push('arena');
+          }
+          sessionStorage.setItem('workflow.completedSteps', JSON.stringify(completedSteps));
+          sessionStorage.setItem('workflow.currentStep', 'retouch');
+        } else {
+          const retouchData = winners.map(img => ({
+            filename: img.filename,
+            imagePath: img.imagePath || img.previewUrl || img.src || '',
+            size: img.size,
+            width: img.width,
+            height: img.height,
+            score: img.score
+          }));
+          sessionStorage.setItem('retouchImages', JSON.stringify(retouchData));
+        }
+
+        window.location.href = 'retouching.html';
+      };
+
+      if (window.UI && UI.confirmDialog) {
+        UI.confirmDialog(
+          `确认进入照片精修？\n\n已选出 ${winners.length} 张选中照片\n将进入批量精修模式`,
+          confirmAction,
+          null
+        );
+      } else {
+        if (confirm(`确认进入照片精修？\n已选出 ${winners.length} 张选中照片`)) {
+          confirmAction();
+        }
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+  </script>
+
+  <style>
+    .btn-goto-retouch {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      width: 100%;
+      margin-top: var(--space-5);
+      padding: var(--space-3) var(--space-5);
+      background: var(--brand-accent);
+      color: var(--text-on-surface);
+      font-weight: var(--font-weight-semibold);
+      font-size: var(--text-sm);
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      font-family: var(--font-primary);
+      animation: slideInUp 0.3s ease;
+    }
+    .btn-goto-retouch:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 4px 12px rgba(255, 255, 255, 0.30);
+    }
+  </style>
+
+  <!-- ===== Lightbox Overlay ===== -->
+  <div class="lightbox-overlay" id="lightbox">
+    <button class="lightbox-close" aria-label="关闭预览">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <button class="lightbox-nav prev" aria-label="上一张">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="lightbox-image-container">
+      <img id="lightboxImage" src="" alt="">
+    </div>
+    <button class="lightbox-nav next" aria-label="下一张">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <div class="lightbox-info">
+      <span id="lightboxFilename" class="text-truncate" style="max-width: 200px;">--</span>
+      <span class="lightbox-counter"><span id="lightboxCurrent">1</span> / <span id="lightboxTotal">1</span></span>
+    </div>
+  </div>
+
+  <script src="../js/modules/exif-reader.js"></script>
+  <script src="../js/modules/filter-sort.js"></script>
+  <script src="../js/modules/shortcut-manager.js"></script>
+  <script src="../js/modules/compare-view.js"></script>
+  <script src="../js/modules/reference-presets.js"></script>
+  <script src="../js/modules/watermark-tool.js"></script>
+  <script src="../js/modules/client-gallery.js"></script>
+
+</body>
+</html>

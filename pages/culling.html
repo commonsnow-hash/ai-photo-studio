@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能选片 - AI Photo Studio</title>
+    <link rel="stylesheet" href="../colors_and_type.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-primary: var(--bg-primary);
+    --color-secondary: var(--bg-secondary);
+  }
+  @layer base {
+    body { background: var(--bg-surface); color: var(--bg-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <link rel="stylesheet" href="../css/shell.css">
+    <link rel="stylesheet" href="../css/a11y.css">
+    <link rel="stylesheet" href="../css/components.css">
+</head>
+
+<body>
+  <!-- ===== HEADER (fixed top bar) ===== -->
+  <header class="shell-header fixed top-0 left-0 right-0 z-[100] flex items-center justify-between px-6">
+    <!-- Left: App title -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
+        <!-- Camera lens icon (inline SVG) -->
+        <svg class="w-5 h-5 text-brand-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+          <circle cx="12" cy="13" r="3"/>
+        </svg>
+        <span class="text-base font-semibold tracking-tight text-primary-font">AI Photo Studio</span>
+      </div>
+      <span class="text-xs font-normal text-tertiary-font">智能修图工作站</span>
+      <!-- Project Context Dropdown -->
+      <div id="projectContext" class="hidden project-context-dropdown">
+        <button id="projectContextBtn" class="project-context-trigger">
+          <div class="project-context-name-badge">
+            <span class="project-context-name">当前项目</span>
+            <span id="projectContextStatus" class="project-context-status badge badge-active">进行中</span>
+          </div>
+          <svg class="w-3.5 h-3.5 text-tertiary-font" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <!-- Dropdown Menu -->
+        <div id="projectContextMenu" class="project-context-menu">
+          <div class="project-context-menu-header">
+            <span>最近项目</span>
+          </div>
+          <div id="recentProjectsList" class="project-context-menu-list">
+          </div>
+          <div class="project-context-menu-footer">
+            <button id="manageAllProjectsBtn">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              </svg>
+              管理所有项目
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Device info badge -->
+    <div class="hidden md:flex items-center">
+      <div class="gpu-badge flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium text-secondary-font" style="background: var(--bg-tertiary);">
+        <svg class="w-3.5 h-3.5 text-brand-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="2"/>
+          <path d="M6 12h.01M10 12h.01M14 12h.01M18 12h.01"/>
+        </svg>
+        <span>GPU: RTX 4090</span>
+        <div class="gpu-vram-bar" style="width: 48px; height: 4px; border-radius: 2px; background: var(--bg-primary); overflow: hidden;">
+          <div class="gpu-vram-fill" style="width: 34%; height: 100%; border-radius: 2px; background: var(--brand-green); transition: width 500ms ease;"></div>
+        </div>
+        <span style="color: var(--text-tertiary); font-family: var(--font-mono); font-size: 10px;">8.2/24</span>
+      </div>
+    </div>
+
+    <!-- Right: Language toggle -->
+    <div class="lang-radio flex items-center gap-1">
+      <input type="radio" name="lang" id="lang-zh" value="zh" checked>
+      <label for="lang-zh">中文</label>
+      <input type="radio" name="lang" id="lang-en" value="en">
+      <label for="lang-en">EN</label>
+    </div>
+  </header>
+
+
+  <!-- ===== TAB NAVIGATION BAR ===== -->
+  <nav class="shell-tab-bar fixed top-[56px] left-0 right-0 z-40 flex items-center px-6" style="max-width: var(--container-max); margin: 0 auto;">
+    <a href="projects.html" class="shell-tab" data-tab-key="projects" data-dom-id="tab-projects" aria-label="项目管理">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <span>项目</span>
+    </a>
+    <a href="culling.html" class="shell-tab active" data-tab-key="culling">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>智能选片</span>
+    </a>
+    <a href="arena.html" class="shell-tab" data-tab-key="arena" data-dom-id="tab-arena">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+      <span>照片去重</span>
+    </a>
+    <a href="retouching.html" class="shell-tab" data-tab-key="retouching" data-dom-id="tab-retouching">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.912 5.813a2 2 0 001.275 1.275L21 12l-5.813 1.912a2 2 0 00-1.275 1.275L12 21l-1.912-5.813a2 2 0 00-1.275-1.275L3 12l5.813-1.912a2 2 0 001.275-1.275L12 3z"/></svg>
+      <span>照片精修</span>
+    </a>
+    <a href="colorgrading.html" class="shell-tab" data-tab-key="colorgrading" data-dom-id="tab-colorgrading">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><path d="M12 22C17.522 22 22 17.522 22 12S17.522 2 12 2 2 6.477 2 12s4.477 10 10 10z"/></svg>
+      <span>AI 调色</span>
+    </a>
+    <a href="workflow.html" class="shell-tab" data-tab-key="workflow" data-dom-id="tab-workflow">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>批量工作流</span>
+    </a>
+  </nav>
+
+
+  <!-- ===== MAIN CONTENT AREA ===== -->
+  <main class="pt-[100px] pb-[40px] min-h-screen" style="background: var(--bg-primary);">
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="skeleton-page" style="display: none;" role="status" aria-label="加载中" aria-busy="true">
+      <span class="sr-only">正在加载照片数据，请稍候...</span>
+      <div style="max-width: 800px; margin: 0 auto; padding: 40px 0;">
+        <div class="skeleton skeleton-title"></div>
+        <div class="skeleton-row">
+          <div class="skeleton skeleton-bar" style="flex: 1;"></div>
+          <div class="skeleton skeleton-btn"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px;">
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 280px 1fr; gap: 16px; margin-top: 24px;">
+          <div>
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text short"></div>
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text short"></div>
+          </div>
+          <div class="skeleton skeleton-image"></div>
+        </div>
+      </div>
+    </div>
+    <div class="mx-auto px-6" style="max-width: var(--container-max);">
+
+      <!-- ===== CULLING THREE-COLUMN LAYOUT ===== -->
+      <div class="culling-layout">
+
+        <!-- ===== LEFT COLUMN: Preset Selector + Phase Controls ===== -->
+        <div class="culling-left">
+
+          <!-- Folder Selection -->
+          <div>
+            <div class="section-title">照片来源</div>
+            <div id="cullingFolderPanel" class="culling-folder-panel">
+              <button id="cullingPickFolderBtn" class="culling-pick-folder-btn">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                </svg>
+                选择文件夹
+              </button>
+              <div id="cullingFolderInfo" class="culling-folder-info" style="display: none;">
+                <div class="culling-folder-name" id="cullingFolderName">--</div>
+                <div class="culling-folder-count">
+                  <span id="cullingFileCount">0</span> 张照片
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preset Selector -->
+          <div>
+            <div class="section-title">选片预设</div>
+            <div class="flex flex-col gap-2">
+              <!-- Wedding Preset (active) -->
+              <div class="preset-card active" data-preset="wedding" role="button" tabindex="0">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-md flex items-center justify-center" style="background: rgba(255, 255, 255, 0.15);">
+                    <svg class="w-4 h-4 text-brand-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="text-sm font-medium text-primary">婚礼跟拍</div>
+                    <div class="text-xs text-tertiary">保留仪式、情感、细节</div>
+                  </div>
+                </div>
+              </div>
+              <!-- Portrait Preset -->
+              <div class="preset-card" data-preset="portrait" role="button" tabindex="0">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-md flex items-center justify-center" style="background: rgba(161, 161, 170, 0.15);">
+                    <svg class="w-4 h-4" style="color: var(--brand-blue);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                      <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="text-sm font-medium text-primary">人像写真</div>
+                    <div class="text-xs text-tertiary">优选表情、构图、光线</div>
+                  </div>
+                </div>
+              </div>
+              <!-- Event Preset -->
+              <div class="preset-card" data-preset="event" role="button" tabindex="0">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-md flex items-center justify-center" style="background: rgba(74, 222, 128, 0.15);">
+                    <svg class="w-4 h-4 text-brand-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                      <line x1="16" y1="2" x2="16" y2="6"/>
+                      <line x1="8" y1="2" x2="8" y2="6"/>
+                      <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="text-sm font-medium text-primary">活动记录</div>
+                    <div class="text-xs text-tertiary">覆盖场景、人物、关键时刻</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phase Progress -->
+          <div>
+            <div class="section-title">处理阶段</div>
+            <div class="flex flex-col">
+              <!-- Phase 1: Done -->
+              <div class="phase-item done">
+                <span>&#9989;</span>
+                <span>解码</span>
+              </div>
+              <div class="phase-connector done"></div>
+              <!-- Phase 2: Done -->
+              <div class="phase-item done">
+                <span>&#9989;</span>
+                <span>预筛</span>
+              </div>
+              <div class="phase-connector done"></div>
+              <!-- Phase 3: Running -->
+              <div class="phase-item running">
+                <span>&#9203;</span>
+                <span>人脸</span>
+              </div>
+              <div class="phase-connector"></div>
+              <!-- Phase 4: Pending -->
+              <div class="phase-item pending">
+                <span>&#11035;</span>
+                <span>深度质量</span>
+              </div>
+              <div class="phase-connector"></div>
+              <!-- Phase 5: Pending -->
+              <div class="phase-item pending">
+                <span>&#11035;</span>
+                <span>突发去重</span>
+              </div>
+              <div class="phase-connector"></div>
+              <!-- Phase 6: Pending -->
+              <div class="phase-item pending">
+                <span>&#11035;</span>
+                <span>美学</span>
+              </div>
+              <div class="phase-connector"></div>
+              <!-- Phase 7: Pending -->
+              <div class="phase-item pending">
+                <span>&#11035;</span>
+                <span>排序</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Select Ratio Slider -->
+          <div>
+            <div class="section-title">选取比例</div>
+            <div class="flex items-center gap-3">
+              <input type="range" class="ratio-slider" min="10" max="50" value="30" step="5" aria-label="选片比例" aria-valuemin="0.1" aria-valuemax="1" aria-valuenow="0.5">
+              <span class="text-sm font-semibold" style="color: var(--brand-accent); font-family: var(--font-mono); min-width: 36px; text-align: right;">0.30</span>
+            </div>
+            <div class="flex justify-between mt-1">
+              <span class="text-xs text-tertiary">精挑</span>
+              <span class="text-xs text-tertiary">宽松</span>
+            </div>
+          </div>
+
+          <!-- Start Button -->
+          <button class="btn-culling-start">开始选片</button>
+
+          <!-- Progress Bar -->
+          <div class="mt-auto">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs text-tertiary">阶段 3/7</span>
+              <span class="text-xs text-brand-accent">人脸检测</span>
+            </div>
+            <div class="progress-bar-track"
+                 role="progressbar"
+                 aria-valuenow="43"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 aria-label="选片进度">
+              <div class="progress-bar-fill" style="width: 42.8%;"></div>
+            </div>
+            <div class="flex justify-between mt-2">
+              <span class="text-xs text-tertiary">已处理 89/152</span>
+              <span class="text-xs text-tertiary">58.6%</span>
+            </div>
+          </div>
+
+        </div>
+        <!-- END LEFT COLUMN -->
+
+
+        <!-- ===== CENTER COLUMN: Image Gallery Grid ===== -->
+        <div class="culling-center">
+
+          <!-- Counter Bar -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <span class="text-sm font-medium text-primary">
+                已选 <span id="cullingSelectedCount" style="color: var(--brand-accent); font-family: var(--font-mono);">0</span>
+                / 扫描 <span id="cullingScanCount" style="color: var(--text-secondary); font-family: var(--font-mono);">0</span>
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="px-3 py-1 rounded text-xs font-medium btn-action-sm">全选</button>
+              <button class="px-3 py-1 rounded text-xs font-medium btn-action-sm">反选</button>
+              <button class="px-3 py-1 rounded text-xs font-medium btn-action-sm">仅星标</button>
+            </div>
+          </div>
+
+          <!-- Gallery Grid -->
+          <div class="gallery-grid stagger-children">
+            <!-- Empty State -->
+            <div class="gallery-empty-state" id="galleryEmptyState" style="display: none;" role="status" aria-label="暂无照片">
+              <svg class="gallery-empty-icon" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="8" y="16" width="64" height="48" rx="6" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+                <circle cx="26" cy="34" r="6" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+                <path d="M8 52 L28 36 L42 46 L56 32 L72 44 L72 58 Q72 64 66 64 L14 64 Q8 64 8 58 Z" stroke="currentColor" stroke-width="2" opacity="0.2"/>
+                <line x1="36" y1="28" x2="44" y2="28" stroke="currentColor" stroke-width="2" opacity="0.4"/>
+                <line x1="40" y1="24" x2="40" y2="32" stroke="currentColor" stroke-width="2" opacity="0.4"/>
+              </svg>
+              <p class="gallery-empty-title">暂无照片</p>
+              <p class="gallery-empty-desc">选择文件夹后，照片将显示在这里</p>
+            </div>
+
+            <!-- Thumb 1 - Selected, Good score, Starred -->
+            <div class="gallery-thumb selected" role="button" tabindex="0" aria-label="照片缩略图">
+              <div class="thumb-bg" style="background: linear-gradient(135deg, #262626, #404040);">
+                <svg class="w-8 h-8 text-tertiary-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div class="thumb-star">&#11088;</div>
+              <div class="thumb-overlay">
+                <span class="thumb-filename">DSC_4521.RAW</span>
+                <span class="thumb-score good">0.92</span>
+              </div>
+            </div>
+
+            <!-- Thumb 2 - Selected, Good score -->
+            <div class="gallery-thumb selected" role="button" tabindex="0" aria-label="照片缩略图">
+              <div class="thumb-bg" style="background: linear-gradient(135deg, #262626, #404040);">
+                <svg class="w-8 h-8 text-tertiary-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div class="thumb-overlay">
+                <span class="thumb-filename">DSC_4522.RAW</span>
+                <span class="thumb-score good">0.88</span>
+              </div>
+            </div>
+
+            <!-- Thumb 3 - Not selected, Medium score -->
+            <div class="gallery-thumb" role="button" tabindex="0" aria-label="照片缩略图">
+              <div class="thumb-bg" style="background: linear-gradient(135deg, #262626, #404040);">
+                <svg class="w-8 h-8 text-tertiary-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div class="thumb-overlay">
+                <span class="thumb-filename">DSC_4523.RAW</span>
+                <span class="thumb-score medium">0.65</span>
+              </div>
+            </div>
+
+            <!-- Thumb 4 - Selected, Good score, Starred -->
+            <div class="gallery-thumb selected" role="button" tabindex="0" aria-label="照片缩略图">
+              <div class="thumb-bg" style="background: linear-gradient(135deg, #262626, #404040);">
+                <svg class="w-8 h-8 text-tertiary-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div class="thumb-star">&#11088;</div>
+              <div class="thumb-overlay">
+                <span class="thumb-filename">DSC_4524.RAW</span>
+                <span class="thumb-score good">0.91</span>
+              </div>
+            </div>
+
+            <!-- Thumb 5 - Selected, Good score -->
+            <div class="gallery-thumb selected" role="button" tabindex="0" aria-label="照片缩略图">
+              <div class="thumb-bg" style="background: linear-gradient(135deg, #262626, #404040);">
+                <svg class="w-8 h-8 text-tertiary-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div class="thumb-overlay">
+                <span class="thumb-filename">DSC_4525.RAW</span>
+                <span class="thumb-score good">0.85</span>
+              </div>
+            </div>
+
+            <!-- Thumb 6 - Not selected, Low score -->
+            <div class="gallery-thumb" role="button" tabindex="0" aria-label="照片缩略图">
+              <div class="thumb-bg" style="background: linear-gradient(135deg, #262626, #404040);">
+                <svg class="w-8 h-8 text-tertiary-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div class="thumb-overlay">
+                <span class="thumb-filename">DSC_4526.RAW</span>
+                <span class="thumb-score low">0.38</span>
+              </div>
+            </div>
+
+            <!-- Thumb 7 - Selected, Good score -->
+            <div class="gallery-thumb selected" role="button" tabindex="0" aria-label="照片缩略图">
+              <div class="thumb-bg" style="background: linear-gradient(135deg, #262626, #404040);">
+                <svg class="w-8 h-8 text-tertiary-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div class="thumb-overlay">
+                <span class="thumb-filename">DSC_4527.RAW</span>
+                <span class="thumb-score good">0.87</span>
+              </div>
+            </div>
+
+            <!-- Thumb 8 - Not selected, Medium score -->
+            <div class="gallery-thumb" role="button" tabindex="0" aria-label="照片缩略图">
+              <div class="thumb-bg" style="background: linear-gradient(135deg, #262626, #404040);">
+                <svg class="w-8 h-8 text-tertiary-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div class="thumb-overlay">
+                <span class="thumb-filename">DSC_4528.RAW</span>
+                <span class="thumb-score medium">0.59</span>
+              </div>
+            </div>
+
+            <!-- Thumb 9 - Selected, Starred, Good score -->
+            <div class="gallery-thumb selected" role="button" tabindex="0" aria-label="照片缩略图">
+              <div class="thumb-bg" style="background: linear-gradient(135deg, #262626, #404040);">
+                <svg class="w-8 h-8 text-tertiary-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div class="thumb-star">&#11088;</div>
+              <div class="thumb-overlay">
+                <span class="thumb-filename">DSC_4529.RAW</span>
+                <span class="thumb-score good">0.94</span>
+              </div>
+            </div>
+
+            <!-- Thumb 10 - Not selected, Low score -->
+            <div class="gallery-thumb" role="button" tabindex="0" aria-label="照片缩略图">
+              <div class="thumb-bg" style="background: linear-gradient(135deg, #262626, #404040);">
+                <svg class="w-8 h-8 text-tertiary-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div class="thumb-overlay">
+                <span class="thumb-filename">DSC_4530.RAW</span>
+                <span class="thumb-score low">0.31</span>
+              </div>
+            </div>
+
+            <!-- Thumb 11 - Selected, Good score -->
+            <div class="gallery-thumb selected" role="button" tabindex="0" aria-label="照片缩略图">
+              <div class="thumb-bg" style="background: linear-gradient(135deg, #262626, #404040);">
+                <svg class="w-8 h-8 text-tertiary-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div class="thumb-overlay">
+                <span class="thumb-filename">DSC_4531.RAW</span>
+                <span class="thumb-score good">0.83</span>
+              </div>
+            </div>
+
+            <!-- Thumb 12 - Not selected, Medium score -->
+            <div class="gallery-thumb" role="button" tabindex="0" aria-label="照片缩略图">
+              <div class="thumb-bg" style="background: linear-gradient(135deg, #262626, #404040);">
+                <svg class="w-8 h-8 text-tertiary-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div class="thumb-overlay">
+                <span class="thumb-filename">DSC_4532.RAW</span>
+                <span class="thumb-score medium">0.62</span>
+              </div>
+            </div>
+
+            <!-- Thumb 13 - Selected, Good score -->
+            <div class="gallery-thumb selected" role="button" tabindex="0" aria-label="照片缩略图">
+              <div class="thumb-bg" style="background: linear-gradient(135deg, #262626, #404040);">
+                <svg class="w-8 h-8 text-tertiary-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div class="thumb-overlay">
+                <span class="thumb-filename">DSC_4533.RAW</span>
+                <span class="thumb-score good">0.79</span>
+              </div>
+            </div>
+
+            <!-- Thumb 14 - Not selected, Low score -->
+            <div class="gallery-thumb" role="button" tabindex="0" aria-label="照片缩略图">
+              <div class="thumb-bg" style="background: linear-gradient(135deg, #262626, #404040);">
+                <svg class="w-8 h-8 text-tertiary-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div class="thumb-overlay">
+                <span class="thumb-filename">DSC_4534.RAW</span>
+                <span class="thumb-score low">0.42</span>
+              </div>
+            </div>
+
+            <!-- Thumb 15 - Selected, Starred, Good score -->
+            <div class="gallery-thumb selected">
+              <div class="thumb-bg" style="background: linear-gradient(135deg, #262626, #404040);">
+                <svg class="w-8 h-8 text-tertiary-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div class="thumb-star">&#11088;</div>
+              <div class="thumb-overlay">
+                <span class="thumb-filename">DSC_4535.RAW</span>
+                <span class="thumb-score good">0.90</span>
+              </div>
+            </div>
+
+            <!-- Thumb 16 - Not selected, Medium score -->
+            <div class="gallery-thumb">
+              <div class="thumb-bg" style="background: linear-gradient(135deg, #262626, #404040);">
+                <svg class="w-8 h-8 text-tertiary-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div class="thumb-overlay">
+                <span class="thumb-filename">DSC_4536.RAW</span>
+                <span class="thumb-score medium">0.57</span>
+              </div>
+            </div>
+
+          </div>
+          <!-- END Gallery Grid -->
+
+        </div>
+        <!-- END CENTER COLUMN -->
+
+
+        <!-- ===== RIGHT COLUMN: Detail Table ===== -->
+        <div class="culling-right">
+
+          <!-- Image Preview -->
+          <div class="preview-placeholder" style="background: linear-gradient(135deg, #262626, #404040);">
+            <svg class="w-12 h-12" style="color: var(--text-tertiary); opacity: 0.3;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          </div>
+
+          <!-- File Info -->
+          <div class="detail-card">
+            <div class="section-title">文件信息</div>
+            <div class="detail-row">
+              <span class="detail-label">文件名</span>
+              <span class="detail-value">DSC_4521.RAW</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">路径</span>
+              <span class="detail-value" style="font-size: 10px;">/婚礼/2024-06/RAW/</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">尺寸</span>
+              <span class="detail-value">6000 x 4000</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">文件大小</span>
+              <span class="detail-value">28.4 MB</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">格式</span>
+              <span class="detail-value">NEF (RAW)</span>
+            </div>
+          </div>
+
+          <!-- Score Breakdown -->
+          <div class="detail-card">
+            <div class="section-title">评分明细</div>
+            <div class="score-breakdown">
+              <div class="score-item">
+                <div class="score-item-label">质量分</div>
+                <div class="score-item-value text-success">0.82</div>
+              </div>
+              <div class="score-item">
+                <div class="score-item-label">人脸分</div>
+                <div class="score-item-value text-success">0.91</div>
+              </div>
+              <div class="score-item">
+                <div class="score-item-label">独特性</div>
+                <div class="score-item-value text-warning">0.75</div>
+              </div>
+              <div class="score-item">
+                <div class="score-item-label">美学分</div>
+                <div class="score-item-value text-warning">0.68</div>
+              </div>
+            </div>
+            <!-- Composite Score -->
+            <div class="flex items-center justify-between mt-4 pt-3" style="border-top: 1px solid var(--border-subtle);">
+              <span class="text-xs text-tertiary">综合评分</span>
+              <span class="composite-score">0.84</span>
+            </div>
+          </div>
+
+          <!-- Phase Results -->
+          <div class="detail-card">
+            <div class="section-title">阶段结果</div>
+            <div class="phase-result-row">
+              <div class="phase-result-indicator pass">&#10003;</div>
+              <span class="text-primary">解码</span>
+              <span class="ml-auto text-tertiary-mono">NEF 14bit</span>
+            </div>
+            <div class="phase-result-row">
+              <div class="phase-result-indicator pass">&#10003;</div>
+              <span class="text-primary">预筛</span>
+              <span class="ml-auto text-tertiary-mono">曝光正常</span>
+            </div>
+            <div class="phase-result-row">
+              <div class="phase-result-indicator pass">&#10003;</div>
+              <span class="text-primary">人脸</span>
+              <span class="ml-auto text-tertiary-mono">2人检测</span>
+            </div>
+            <div class="phase-result-row">
+              <div class="phase-result-indicator pass">&#10003;</div>
+              <span class="text-primary">深度质量</span>
+              <span class="ml-auto text-tertiary-mono">锐度 0.82</span>
+            </div>
+            <div class="phase-result-row">
+              <div class="phase-result-indicator pass">&#10003;</div>
+              <span class="text-primary">突发去重</span>
+              <span class="ml-auto text-tertiary-mono">唯一</span>
+            </div>
+            <div class="phase-result-row">
+              <div class="phase-result-indicator pass">&#10003;</div>
+              <span class="text-primary">美学</span>
+              <span class="ml-auto text-tertiary-mono">构图良好</span>
+            </div>
+            <div class="phase-result-row">
+              <div class="phase-result-indicator pass">&#10003;</div>
+              <span class="text-primary">排序</span>
+              <span class="ml-auto" style="color: var(--brand-accent); font-family: var(--font-mono); font-weight: var(--font-weight-medium);">#12</span>
+            </div>
+          </div>
+
+          <!-- Reject Reason (example shown for context) -->
+          <div class="detail-card" style="display: none;">
+            <div class="section-title">淘汰原因</div>
+            <div class="reject-reason">
+              模糊 (Laplacian &lt; 100)
+            </div>
+          </div>
+
+        </div>
+        <!-- END RIGHT COLUMN -->
+
+      </div>
+      <!-- END Culling Layout -->
+
+    </div>
+  </main>
+
+
+  <footer class="shell-footer fixed bottom-0 left-0 right-0 z-40">
+    <div class="flex items-center justify-center px-6 py-2">
+      <div class="footer-tips flex items-center gap-3 text-xs text-tertiary-font">
+        <span>隐私: 全程本地处理</span>
+        <span class="text-border-subtle">·</span>
+        <span>GPU 显存上限 85%</span>
+        <span class="text-border-subtle">·</span>
+        <span>JPG/PNG/WEBP/RAW</span>
+        <span class="text-border-subtle">·</span>
+        <span>首次运行需下载模型</span>
+        <button class="footer-expand-btn" style="background: none; border: none; color: var(--text-tertiary); cursor: pointer; padding: 2px 6px; font-size: 10px; border-radius: var(--radius-sm); transition: all var(--transition-fast);" aria-label="更多">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="footer-extra hidden" style="border-top: 1px solid var(--border-subtle); padding: 8px 24px;">
+      <div class="flex items-center justify-center gap-6 text-xs text-tertiary-mono">
+        <span>v2.5.0</span>
+        <span class="text-border-subtle">·</span>
+        <span>模型: CLIP+ViT-L/14</span>
+        <span class="text-border-subtle">·</span>
+        <span>Batch: 8</span>
+        <span class="text-border-subtle">·</span>
+        <span>Output: sRGB</span>
+      </div>
+    </div>
+  </footer>
+
+    <style>
+    /* ===== Culling Page Specific Styles ===== */
+    .culling-layout {
+      display: flex;
+      gap: var(--space-5);
+      min-height: calc(100vh - 140px);
+    }
+
+    /* Folder Selection */
+    .culling-folder-panel {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+    }
+
+    .culling-pick-folder-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      width: 100%;
+      padding: 10px 16px;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      font-weight: var(--font-weight-medium);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      font-family: var(--font-primary);
+    }
+
+    .culling-pick-folder-btn:hover {
+      border-color: var(--brand-accent);
+      background: var(--bg-tertiary);
+    }
+
+    .culling-folder-info {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .culling-folder-name {
+      font-size: var(--text-sm);
+      color: var(--text-primary);
+      font-weight: var(--font-weight-medium);
+      margin-bottom: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .culling-folder-count {
+      font-size: var(--text-xs);
+      color: var(--text-tertiary);
+    }
+
+    .culling-folder-count span {
+      color: var(--brand-accent);
+      font-family: var(--font-mono);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    /* Left Panel */
+    .culling-left {
+      width: 280px;
+      min-width: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .preset-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .preset-card:hover {
+      border-color: var(--border-default);
+      background: var(--bg-tertiary);
+    }
+    .preset-card.active {
+      border-color: var(--brand-accent);
+      background: var(--bg-tertiary);
+      box-shadow: 0 0 0 1px var(--brand-accent);
+    }
+
+    .phase-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 4px 0;
+      font-size: var(--text-xs);
+      color: var(--text-secondary);
+    }
+    .phase-item.done {
+      color: var(--state-success);
+    }
+    .phase-item.running {
+      color: var(--brand-accent);
+      font-weight: var(--font-weight-medium);
+    }
+    .phase-item.pending {
+      color: var(--text-tertiary);
+    }
+    .phase-connector {
+      width: 2px;
+      height: 8px;
+      margin-left: 9px;
+      background: var(--border-subtle);
+    }
+    .phase-connector.done {
+      background: var(--state-success);
+    }
+
+    .ratio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--bg-elevated);
+      outline: none;
+    }
+    .ratio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--brand-accent);
+      cursor: pointer;
+      border: 2px solid var(--bg-primary);
+      box-shadow: 0 0 0 1px var(--brand-accent);
+    }
+
+    .btn-culling-start {
+      background: var(--brand-accent);
+      color: var(--brand-dark);
+      font-weight: var(--font-weight-semibold);
+      font-size: var(--text-sm);
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      width: 100%;
+      text-align: center;
+    }
+    .btn-culling-start:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 4px 12px rgba(255, 255, 255, 0.30);
+    }
+    .btn-culling-start:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-goto-arena {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      background: var(--brand-green);
+      color: var(--text-on-surface);
+      font-weight: var(--font-weight-semibold);
+      font-size: var(--text-sm);
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      width: 100%;
+      text-align: center;
+      font-family: var(--font-primary);
+      animation: slideInUp 0.3s ease;
+    }
+    .btn-goto-arena:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 4px 12px rgba(74, 222, 128, 0.30);
+    }
+
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-elevated);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand-accent), var(--brand-accent-light));
+      border-radius: 3px;
+      transition: width var(--transition-normal);
+    }
+    .progress-bar-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%);
+      animation: shimmer var(--duration-shimmer, 2s) linear infinite;
+    }
+    .progress-bar-track { position: relative; }
+    .progress-bar-fill { position: relative; overflow: hidden; }
+    @keyframes shimmer {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(100%); }
+    }
+
+    /* Center Panel */
+    .culling-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-3);
+    }
+
+    .gallery-thumb {
+      position: relative;
+      aspect-ratio: 3/2;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color var(--duration-normal) var(--ease-out-expo),
+                  transform var(--duration-normal) var(--ease-out-back),
+                  box-shadow var(--duration-normal) var(--ease-out-expo);
+    }
+    .gallery-thumb:hover {
+      border-color: var(--border-default);
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: var(--shadow-lg);
+    }
+    .gallery-thumb:active {
+      transform: scale(0.97) translateY(0) !important;
+    }
+    .gallery-thumb.selected {
+      border-color: var(--brand-accent);
+      border-width: 3px;
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.25), var(--shadow-lg);
+      transform: scale(1.02);
+    }
+    .gallery-thumb .thumb-bg {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gallery-thumb .thumb-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 6px 8px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .gallery-thumb .thumb-filename {
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 70%;
+    }
+    .gallery-thumb .thumb-score {
+      font-size: 10px;
+      font-weight: var(--font-weight-semibold);
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+    }
+    .gallery-thumb .thumb-score.good {
+      background: rgba(74, 222, 128, 0.25);
+      color: var(--state-success);
+    }
+    .gallery-thumb .thumb-score.medium {
+      background: rgba(245, 158, 11, 0.25);
+      color: var(--state-warning);
+    }
+    .gallery-thumb .thumb-score.low {
+      background: rgba(220, 38, 38, 0.25);
+      color: var(--state-error);
+    }
+    .gallery-thumb .thumb-score.good::before { content: '▲'; font-size: 8px; margin-right: 3px; }
+    .gallery-thumb .thumb-score.medium::before { content: '●'; font-size: 6px; margin-right: 3px; vertical-align: middle; }
+    .gallery-thumb .thumb-score.low::before { content: '▼'; font-size: 8px; margin-right: 3px; }
+    .gallery-thumb .thumb-star {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+    }
+
+    /* Right Panel */
+    .culling-right {
+      width: 320px;
+      min-width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .detail-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: var(--text-xs);
+    }
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+    .detail-label {
+      color: var(--text-tertiary);
+    }
+    .detail-value {
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+    }
+
+    .score-breakdown {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2);
+    }
+    .score-item {
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+    .score-item-label {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      margin-bottom: 2px;
+    }
+    .score-item-value {
+      font-size: var(--text-sm);
+      font-weight: var(--font-weight-semibold);
+      font-family: var(--font-mono);
+    }
+
+    .composite-score {
+      font-size: 1.875rem;
+      font-weight: var(--font-weight-bold);
+      color: var(--brand-accent);
+      font-family: var(--font-mono);
+      line-height: 1;
+    }
+
+    .phase-result-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 6px 0;
+      font-size: var(--text-xs);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .phase-result-row:last-child {
+      border-bottom: none;
+    }
+    .phase-result-indicator {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+    .phase-result-indicator.pass {
+      background: rgba(74, 222, 128, 0.20);
+      color: var(--state-success);
+    }
+    .phase-result-indicator.reject {
+      background: rgba(220, 38, 38, 0.20);
+      color: var(--state-error);
+    }
+
+    .reject-reason {
+      background: rgba(220, 38, 38, 0.10);
+      border: 1px solid rgba(220, 38, 38, 0.20);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: var(--text-xs);
+      color: var(--state-error);
+      font-family: var(--font-mono);
+    }
+
+    .preview-placeholder {
+      width: 100%;
+      aspect-ratio: 4/3;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .preview-placeholder::after {
+      content: '点击缩略图预览照片';
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: var(--text-xs);
+      color: var(--text-tertiary);
+      background: var(--bg-elevated);
+      padding: 4px 12px;
+      border-radius: var(--radius-full, 9999px);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+    .culling-layout {
+      animation: pageEnter var(--duration-page-enter, 400ms) ease-out;
+    }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .gallery-thumb:focus-visible {
+      outline: var(--focus-ring, 0 0 0 2px var(--brand-accent));
+      outline-offset: 2px;
+    }
+    .preset-card:focus-visible,
+    .btn-culling-start:focus-visible {
+      outline: var(--focus-ring, 0 0 0 2px var(--brand-accent));
+      outline-offset: 2px;
+    }
+
+    /* ===== Responsive Breakpoints ===== */
+    @media (max-width: 1280px) {
+      .culling-layout {
+        flex-wrap: wrap;
+      }
+      .culling-right {
+        width: 100%;
+        min-width: 0;
+        order: -1;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: var(--space-3);
+      }
+      .culling-right .preview-placeholder {
+        grid-column: 1 / -1;
+      }
+    }
+    @media (max-width: 900px) {
+      .culling-layout {
+        flex-direction: column;
+      }
+      .culling-left {
+        width: 100%;
+        min-width: 0;
+      }
+      .culling-center {
+        order: -1;
+      }
+      .culling-right {
+        order: 1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+      }
+      .culling-right .preview-placeholder {
+        flex: 1 1 300px;
+      }
+      .culling-right .detail-card {
+        flex: 1 1 200px;
+      }
+    }
+    @media (max-width: 1024px) {
+      .culling-layout {
+        flex-direction: column;
+      }
+      .culling-left,
+      .culling-right {
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+      .culling-center {
+        min-height: 400px;
+      }
+    }
+    @media (max-width: 768px) {
+      .culling-right {
+        display: none;
+      }
+      .gallery-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .culling-right {
+        display: flex;
+        flex-direction: column;
+      }
+      .gallery-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+      .culling-actions {
+        flex-wrap: wrap;
+      }
+    }
+    /* ===== Empty State ===== */
+    .gallery-empty-state {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      color: var(--text-tertiary);
+    }
+    .gallery-empty-icon {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 16px;
+      opacity: 0.6;
+    }
+    .gallery-empty-title {
+      font-size: var(--text-sm);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      font-family: var(--font-primary);
+    }
+    .gallery-empty-desc {
+      font-size: var(--text-xs);
+      color: var(--text-tertiary);
+      font-family: var(--font-primary);
+    }
+    .btn-action-sm {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      font-size: var(--text-xs);
+      padding: 4px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .btn-action-sm:hover {
+      color: var(--text-primary);
+      border-color: var(--border-default);
+    }
+  </style>
+
+  <!-- Core Modules -->
+  <script src="../js/mock-data.js?v=20260628-1"></script>
+  <script src="../js/state-manager.js?v=20260629-fix1"></script>
+  <script src="../js/modules/project-manager.js?v=20260628-fix2"></script>
+  <script src="../js/components/project-context.js?v=20260627-6"></script>
+  <script src="../js/ui-components.js?v=20260627-3"></script>
+  <!-- Utils & Components -->
+  <script src="../js/utils/image-data.js?v=20260628-2"></script>
+  <script src="../js/utils/project-images.js?v=20260628-1"></script>
+  <script src="../js/components/batch-panel.js?v=20260627-3"></script>
+  <script src="../js/components/step-indicator.js?v=20260628-1"></script>
+  <!-- Business Modules -->
+  <script src="../js/modules/file-manager.js?v=20260627-3"></script>
+  <script src="../js/modules/culling-engine.js?v=20260627-3"></script>
+  <script src="../js/modules/arena-manager.js?v=20260627-3"></script>
+  <script src="../js/modules/retouch-engine.js?v=20260627-3"></script>
+  <script src="../js/modules/color-engine.js?v=20260627-3"></script>
+  <script src="../js/modules/workflow-engine.js?v=20260627-3"></script>
+
+  <!-- Mock Data & Logic -->
+<script src="../js/image-processor.js?v=20260627-3"></script>
+<script src="../js/utils/observability.js?v=20260628-obs"></script>
+<script src="../js/page-logic.js?v=20260629-fix1"></script>
+
+  <!-- Culling Page Enhanced Logic -->
+  <script>
+  (function() {
+    let currentImages = [];
+    let selectedCount = 0;
+    let currentPreviewIndex = 0;
+
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
+
+    function init() {
+      if (!document.querySelector('.culling-layout')) return;
+
+      applyProjectSettingsOnLoad();
+      listenProjectChange();
+      initStepIndicator();
+      bindEvents();
+      loadDefaultImages();
+    }
+
+    function initStepIndicator() {
+      const main = document.querySelector('main');
+      if (!main) return;
+
+      const existing = document.getElementById('workflow-step-indicator');
+      if (existing) return;
+
+      const stepContainer = document.createElement('div');
+      stepContainer.id = 'workflow-step-indicator';
+      stepContainer.style.marginBottom = '16px';
+
+      const firstChild = main.firstElementChild;
+      if (firstChild) {
+        main.insertBefore(stepContainer, firstChild);
+      } else {
+        main.appendChild(stepContainer);
+      }
+
+      if (window.StepIndicator) {
+        new StepIndicator({
+          container: stepContainer,
+          steps: [
+            { key: 'culling', label: '选片' },
+            { key: 'arena', label: '去重' },
+            { key: 'retouch', label: '精修' },
+            { key: 'color', label: '调色' },
+            { key: 'done', label: '完成' }
+          ],
+          currentStep: 'culling',
+          completedSteps: []
+        });
+      }
+    }
+
+    function bindEvents() {
+      const pickBtn = $('#cullingPickFolderBtn');
+      if (pickBtn) {
+        pickBtn.addEventListener('click', pickFolder);
+      }
+
+      const startBtn = $('.btn-culling-start');
+      if (startBtn) {
+        startBtn.addEventListener('click', startCulling);
+      }
+
+      const ratioSlider = document.querySelector('.ratio-slider');
+      if (ratioSlider) {
+        const ratioDisplay = ratioSlider.nextElementSibling;
+        ratioSlider.addEventListener('input', () => {
+          if (ratioDisplay) {
+            ratioDisplay.textContent = (parseInt(ratioSlider.value) / 100).toFixed(2);
+          }
+        });
+      }
+
+      const presetCards = document.querySelectorAll('.preset-card');
+      presetCards.forEach(card => {
+        card.addEventListener('click', () => {
+          presetCards.forEach(c => c.classList.remove('active'));
+          card.classList.add('active');
+          const presetId = card.dataset.preset;
+          if (presetId && window.StateManager && typeof StateManager.setCullingPreset === 'function') {
+            StateManager.setCullingPreset(presetId);
+          }
+          if (window.UI && UI.showToast) {
+            const presetName = card.querySelector('.text-sm')?.textContent || presetId;
+            UI.showToast(`已切换到「${presetName}」预设`, 'success');
+          }
+        });
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            card.click();
+          }
+        });
+      });
+    }
+
+    function applyProjectSettingsOnLoad() {
+      if (window.ProjectManager && window.StateManager) {
+        const project = ProjectManager.getCurrentProject();
+        if (project) {
+          StateManager.applyProjectSettings(project);
+        }
+      }
+    }
+
+    function listenProjectChange() {
+      document.addEventListener('projectchanged', (e) => {
+        const { project } = e.detail;
+        if (project && window.StateManager) {
+          StateManager.init();
+          StateManager.applyProjectSettings(project);
+          if (window.UI && UI.showToast) {
+            UI.showToast(`已切换到项目: ${project.name}`, 'success');
+          }
+        }
+        if (typeof loadDefaultImages === 'function') {
+          loadDefaultImages();
+        }
+      });
+    }
+
+    async function loadDefaultImages() {
+      const library = ProjectImages.getCurrentLibrary();
+      const project = window.ProjectManager ? ProjectManager.getCurrentProject() : null;
+      const folderName = project ? project.name : '测试照片';
+      const maxSamples = 100;
+      const sampleCount = Math.min(maxSamples, library.length * 5);
+
+      const defaultImages = await ProjectImages.loadImagesFromLibrary(library, {
+        idPrefix: 'img',
+        filenamePattern: (i) => `photo-${String(i + 1).padStart(2, '0')}.${(library[i % library.length].match(/\.([a-z0-9]+)(?:\?.*)?$/i) || [])[1] || 'png'}`,
+        count: sampleCount,
+        includeScore: true
+      });
+
+      if (defaultImages.length > 0) {
+        setImages(defaultImages);
+        updateFolderInfo(folderName, defaultImages.length);
+      }
+    }
+
+    function loadImageDimensions(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function pickFolder() {
+      try {
+        const files = await FileManager.pickFolder();
+        const imageFiles = FileManager.filterImages(files);
+
+        if (imageFiles.length === 0) {
+          if (window.showToast) {
+            showToast('未找到图片文件');
+          } else {
+            alert('未找到图片文件');
+          }
+          return;
+        }
+
+        const images = [];
+        for (let i = 0; i < imageFiles.length; i++) {
+          const file = imageFiles[i];
+          const imgData = {
+            id: `img-${Date.now()}-${i}`,
+            filename: file.name,
+            file: file,
+            previewUrl: URL.createObjectURL(file),
+            size: file.size,
+            width: null,
+            height: null,
+            score: 0,
+            qualityScore: 0,
+            faceScore: 0,
+            aestheticScore: 0,
+            selected: false,
+            starred: false
+          };
+
+          try {
+            const dims = await loadImageDimensions(imgData.previewUrl);
+            imgData.width = dims.width;
+            imgData.height = dims.height;
+          } catch (e) {}
+
+          images.push(imgData);
+        }
+
+        let folderName = '未命名文件夹';
+        if (imageFiles[0].webkitRelativePath) {
+          folderName = imageFiles[0].webkitRelativePath.split('/')[0];
+        }
+
+        setImages(images);
+        updateFolderInfo(folderName, images.length);
+
+        if (window.showToast) {
+          showToast(`已加载 ${images.length} 张图片`);
+        }
+      } catch (err) {
+        console.error('Folder pick error:', err);
+      }
+    }
+
+    function setImages(images) {
+      currentImages = images;
+      selectedCount = 0;
+      renderGallery();
+      updateStats();
+
+      if (images.length > 0) {
+        updatePreview(images[0]);
+        currentPreviewIndex = 0;
+      }
+    }
+
+    function updateFolderInfo(name, count) {
+      const infoEl = $('#cullingFolderInfo');
+      const nameEl = $('#cullingFolderName');
+      const countEl = $('#cullingFileCount');
+
+      if (infoEl) infoEl.style.display = 'block';
+      if (nameEl) nameEl.textContent = name;
+      if (countEl) countEl.textContent = count;
+    }
+
+    function renderGallery() {
+      const grid = $('.gallery-grid');
+      if (!grid) return;
+
+      grid.setAttribute('role', 'listbox');
+      grid.setAttribute('aria-label', '照片缩略图列表');
+
+      grid.innerHTML = currentImages.map((img, index) => {
+        const score = generateMockScore();
+        img.score = score.composite;
+        img.qualityScore = score.quality;
+        img.faceScore = score.face;
+        img.aestheticScore = score.aesthetic;
+
+        const scoreClass = score.composite >= 0.8 ? 'good' : (score.composite >= 0.6 ? 'medium' : 'low');
+        const ariaLabel = `${img.filename}，评分${score.composite.toFixed(2)}${img.starred ? '，已星标' : ''}${img.selected ? '，已选中' : ''}，按Enter或点击选择`;
+
+        return `
+          <div class="gallery-thumb ${img.selected ? 'selected' : ''}" 
+               data-index="${index}"
+               role="option"
+               aria-selected="${img.selected ? 'true' : 'false'}"
+               aria-label="${ariaLabel}"
+               tabindex="0">
+            <div class="thumb-bg bg-tertiary">
+              <img src="${img.previewUrl}" alt="${img.filename}" 
+                   style="width: 100%; height: 100%; object-fit: cover;"
+                   loading="lazy"
+                   onerror="this.style.display='none'">
+            </div>
+            ${img.starred ? '<div class="thumb-star">&#11088;</div>' : ''}
+            <div class="thumb-overlay">
+              <span class="thumb-filename">${img.filename}</span>
+              <span class="thumb-score ${scoreClass}">${score.composite.toFixed(2)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      $$('.gallery-thumb').forEach((thumb, index) => {
+        thumb.addEventListener('click', () => toggleSelect(index));
+        thumb.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleSelect(index);
+          }
+        });
+      });
+    }
+
+    function generateMockScore() {
+      const base = 0.5 + Math.random() * 0.5;
+      return {
+        composite: parseFloat(base.toFixed(2)),
+        quality: parseFloat((base - 0.1 + Math.random() * 0.2).toFixed(2)),
+        face: parseFloat((base + Math.random() * 0.1).toFixed(2)),
+        aesthetic: parseFloat((base - 0.15 + Math.random() * 0.3).toFixed(2))
+      };
+    }
+
+    function toggleSelect(index) {
+      const img = currentImages[index];
+      if (!img) return;
+
+      img.selected = !img.selected;
+      selectedCount += img.selected ? 1 : -1;
+
+      const thumbs = $$('.gallery-thumb');
+      if (thumbs[index]) {
+        thumbs[index].classList.toggle('selected', img.selected);
+        thumbs[index].setAttribute('aria-selected', img.selected ? 'true' : 'false');
+      }
+
+      updateStats();
+      updatePreview(img);
+      currentPreviewIndex = index;
+    }
+
+    function updateStats() {
+      const selectedCountEl = document.getElementById('cullingSelectedCount');
+      if (selectedCountEl) {
+        selectedCountEl.textContent = selectedCount;
+      }
+
+      const scanCountEl = document.getElementById('cullingScanCount');
+      if (scanCountEl) {
+        scanCountEl.textContent = currentImages.length;
+      }
+    }
+
+    function updatePreview(img) {
+      const preview = $('.preview-placeholder');
+      if (preview && img) {
+        preview.style.background = '#1a1a1a';
+        preview.innerHTML = `
+          <img src="${img.previewUrl}" alt="${img.filename}" 
+               style="width: 100%; height: 100%; object-fit: contain;"
+               onerror="this.style.display='none'">
+        `;
+      }
+
+      const detailRows = $$('.detail-card .detail-row .detail-value');
+      if (detailRows.length >= 5) {
+        detailRows[0].textContent = img.filename;
+        detailRows[1].textContent = img.file?.webkitRelativePath || '本地文件夹';
+        detailRows[2].textContent = img.width ? `${img.width} x ${img.height}` : '--';
+        detailRows[3].textContent = formatFileSize(img.size);
+        detailRows[4].textContent = getFileType(img.filename);
+      }
+
+      const scoreValues = $$('.score-item-value');
+      if (scoreValues.length >= 4) {
+        scoreValues[0].textContent = img.qualityScore.toFixed(2);
+        scoreValues[1].textContent = img.faceScore.toFixed(2);
+        scoreValues[2].textContent = (0.5 + Math.random() * 0.3).toFixed(2);
+        scoreValues[3].textContent = img.aestheticScore.toFixed(2);
+      }
+
+      const compositeScore = $('.composite-score');
+      if (compositeScore) {
+        compositeScore.textContent = img.score.toFixed(2);
+      }
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function getFileType(filename) {
+      const ext = filename.split('.').pop().toUpperCase();
+      if (['JPG', 'JPEG', 'PNG', 'WEBP', 'GIF', 'BMP'].includes(ext)) {
+        return ext;
+      }
+      return ext + ' (RAW)';
+    }
+
+    function startCulling() {
+      if (currentImages.length === 0) {
+        if (window.showToast) {
+          showToast('请先选择照片文件夹');
+        } else {
+          alert('请先选择照片文件夹');
+        }
+        return;
+      }
+
+      const startBtn = $('.btn-culling-start');
+      if (startBtn) {
+        startBtn.disabled = true;
+        const originalText = startBtn.textContent;
+        startBtn.textContent = '选片处理中...';
+
+        const phases = ['扫描解码', '初筛过滤', '人脸检测', '画质评分', '去重', '美学评分', '综合排名'];
+        const phaseNames = $$('.phase-name');
+        const progressBar = $('.progress-bar-fill');
+        const progressTrack = $('.progress-bar-track');
+        let currentPhase = 0;
+        let progress = 0;
+
+        const interval = setInterval(() => {
+          progress += 2 + Math.random() * 3;
+
+          const newPhase = Math.min(Math.floor(progress / (100 / phases.length)), phases.length - 1);
+          if (newPhase !== currentPhase) {
+            currentPhase = newPhase;
+            updatePhaseDisplay(currentPhase);
+          }
+
+          if (progressBar) {
+            progressBar.style.width = `${Math.min(progress, 100)}%`;
+          }
+
+          // A11y: 同步 aria-valuenow 给屏幕阅读器
+          if (progressTrack) {
+            const rounded = Math.round(Math.min(progress, 100));
+            progressTrack.setAttribute('aria-valuenow', rounded);
+          }
+
+          if (progress >= 100) {
+            clearInterval(interval);
+            setTimeout(() => {
+              if (startBtn) {
+                startBtn.disabled = false;
+                startBtn.textContent = originalText;
+              }
+              autoSelectImages();
+              if (window.showToast) {
+                showToast(`选片完成！已选取 ${selectedCount} 张照片`);
+              }
+            }, 200);
+          }
+        }, 80);
+      }
+    }
+
+    window.startCulling = startCulling;
+
+    function updatePhaseDisplay(phaseIndex) {
+      const phaseItems = $$('.phase-item');
+      const phaseConnectors = $$('.phase-connector');
+
+      phaseItems.forEach((item, i) => {
+        item.classList.remove('done', 'running', 'pending');
+        if (i < phaseIndex) {
+          item.classList.add('done');
+        } else if (i === phaseIndex) {
+          item.classList.add('running');
+        } else {
+          item.classList.add('pending');
+        }
+      });
+
+      phaseConnectors.forEach((conn, i) => {
+        conn.classList.toggle('done', i < phaseIndex);
+      });
+
+      const stageText = document.querySelector('.text-xs[style*="brand-accent"]');
+      const phases = ['扫描解码', '初筛过滤', '人脸检测', '画质评分', '突发去重', '美学评分', '综合排名'];
+      if (stageText && phases[phaseIndex]) {
+        stageText.textContent = phases[phaseIndex];
+      }
+
+      const stageNum = document.querySelector('.text-xs[style*="text-tertiary"]');
+      if (stageNum) {
+        stageNum.textContent = `阶段 ${phaseIndex + 1}/7`;
+      }
+    }
+
+    function getSelectRatio() {
+      const slider = document.querySelector('.ratio-slider');
+      if (slider) {
+        return parseInt(slider.value) / 100;
+      }
+      return 0.3;
+    }
+
+    function autoSelectImages() {
+      const ratio = getSelectRatio();
+      const sorted = [...currentImages].sort((a, b) => b.score - a.score);
+      const selectCount = Math.max(1, Math.floor(sorted.length * ratio));
+
+      currentImages.forEach(img => img.selected = false);
+      selectedCount = 0;
+
+      for (let i = 0; i < selectCount; i++) {
+        sorted[i].selected = true;
+        selectedCount++;
+      }
+
+      const thumbs = $$('.gallery-thumb');
+      thumbs.forEach((thumb, i) => {
+        thumb.classList.toggle('selected', currentImages[i].selected);
+      });
+
+      updateStats();
+      showArenaButton();
+    }
+
+    function showArenaButton() {
+      let arenaBtn = $('#cullingGoToArenaBtn');
+      if (arenaBtn) return;
+
+      const startBtn = $('.btn-culling-start');
+      if (!startBtn) return;
+
+      arenaBtn = document.createElement('button');
+      arenaBtn.id = 'cullingGoToArenaBtn';
+      arenaBtn.className = 'btn-goto-arena';
+      arenaBtn.innerHTML = `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+        进入照片去重
+      `;
+      arenaBtn.addEventListener('click', goToArena);
+
+      startBtn.parentNode.insertBefore(arenaBtn, startBtn.nextSibling);
+    }
+
+    function goToArena() {
+      const selectedImages = currentImages.filter(img => img.selected);
+      if (selectedImages.length < 2) {
+        if (window.UI && UI.showToast) {
+          UI.showToast('至少需要选择 2 张照片才能进入照片去重', 'warning');
+        } else if (window.showToast) {
+          showToast('至少需要选择 2 张照片才能进入照片去重');
+        } else {
+          alert('至少需要选择 2 张照片才能进入照片去重');
+        }
+        return;
+      }
+
+      const confirmAction = () => {
+        const transferImages = selectedImages.map((img, i) => {
+          const imgData = ImageDataUtils.create({
+            filename: img.filename,
+            src: img.imagePath || img.previewUrl || '',
+            previewUrl: img.previewUrl,
+            score: img.score,
+            width: img.width,
+            height: img.height,
+            size: img.size
+          }, i);
+          return imgData;
+        });
+
+        ImageDataUtils.saveToStorage('workflow.arena.images', transferImages);
+        sessionStorage.setItem('workflow.currentStep', 'arena');
+        sessionStorage.setItem('workflow.completedSteps', JSON.stringify(['culling']));
+
+        window.location.href = 'arena.html';
+      };
+
+      if (window.UI && UI.confirmDialog) {
+        UI.confirmDialog(
+          `确认进入照片去重？\n\n已选择 ${selectedImages.length} 张图片\n将对相似照片进行去重筛选`,
+          confirmAction,
+          null
+        );
+      } else {
+        if (confirm(`确认进入照片去重？\n已选择 ${selectedImages.length} 张图片`)) {
+          confirmAction();
+        }
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+  </script>
+
+  <!-- ===== Lightbox Overlay ===== -->
+  <div class="lightbox-overlay" id="lightbox">
+    <button class="lightbox-close" aria-label="关闭预览">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <button class="lightbox-nav prev" aria-label="上一张">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="lightbox-image-container">
+      <img id="lightboxImage" src="" alt="">
+    </div>
+    <button class="lightbox-nav next" aria-label="下一张">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <div class="lightbox-info">
+      <span id="lightboxFilename" class="text-truncate" style="max-width: 200px;">--</span>
+      <span class="lightbox-counter"><span id="lightboxCurrent">1</span> / <span id="lightboxTotal">1</span></span>
+    </div>
+  </div>
+
+  <script src="../js/modules/exif-reader.js"></script>
+  <script src="../js/modules/filter-sort.js"></script>
+  <script src="../js/modules/shortcut-manager.js"></script>
+  <script src="../js/modules/compare-view.js"></script>
+  <script src="../js/modules/reference-presets.js"></script>
+  <script src="../js/modules/watermark-tool.js"></script>
+  <script src="../js/modules/client-gallery.js"></script>
+  <script src="../js/enhance/culling-enhance.js"></script>
+
+</body>
+</html>

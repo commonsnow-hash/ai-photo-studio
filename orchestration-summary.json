@@ -1,0 +1,185 @@
+{
+  "project": {
+    "name": "AI Photo Studio 智能修图工作站",
+    "operation": "create",
+    "operatingMode": "free-explore",
+    "deviceType": "desktop",
+    "designRead": "desktop app / photographer / professional tool / information-dense / avoid generic SaaS aesthetics",
+    "designDials": { "layoutVariance": 3, "motionIntensity": 2, "visualDensity": 4 },
+    "styleDefinitionBrief": "Professional photographer tool UI, dark theme with warm coral accent, Outfit font, dense information layout with clear visual hierarchy",
+    "generationTree": {
+      "nodeId": "root",
+      "kind": "project-shell",
+      "pageIds": ["page-culling", "page-arena", "page-retouching", "page-colorgrading", "page-workflow"],
+      "output": "partials/project-shell.html",
+      "sharedRegions": ["header", "tab-navigation", "footer-tips"],
+      "privateRegions": [],
+      "status": "planned",
+      "children": [
+        {
+          "nodeId": "gen-page-culling",
+          "kind": "page-leaf",
+          "pageIds": ["page-culling"],
+          "output": "pages/culling.html",
+          "sharedRegions": [],
+          "privateRegions": ["culling-controls", "gallery-grid", "detail-table", "progress-bar"],
+          "status": "planned",
+          "children": []
+        },
+        {
+          "nodeId": "gen-page-arena",
+          "kind": "page-leaf",
+          "pageIds": ["page-arena"],
+          "output": "pages/arena.html",
+          "sharedRegions": [],
+          "privateRegions": ["arena-compare", "vote-buttons", "group-progress"],
+          "status": "planned",
+          "children": []
+        },
+        {
+          "nodeId": "gen-page-retouching",
+          "kind": "page-leaf",
+          "pageIds": ["page-retouching"],
+          "output": "pages/retouching.html",
+          "sharedRegions": [],
+          "privateRegions": ["retouch-controls", "before-after-slider", "image-preview"],
+          "status": "planned",
+          "children": []
+        },
+        {
+          "nodeId": "gen-page-colorgrading",
+          "kind": "page-leaf",
+          "pageIds": ["page-colorgrading"],
+          "output": "pages/colorgrading.html",
+          "sharedRegions": [],
+          "privateRegions": ["color-controls", "image-comparison", "reference-panel", "audit-log"],
+          "status": "planned",
+          "children": []
+        },
+        {
+          "nodeId": "gen-page-workflow",
+          "kind": "page-leaf",
+          "pageIds": ["page-workflow"],
+          "output": "pages/workflow.html",
+          "sharedRegions": [],
+          "privateRegions": ["workflow-action-bar", "io-params", "progress-preview", "gallery-failures"],
+          "status": "planned",
+          "children": []
+        }
+      ]
+    }
+  },
+  "designSource": {
+    "operatingMode": "free-explore",
+    "styleConstraints": {
+      "radiusMax": 16,
+      "staticShadowAlphaMax": 0.05
+    }
+  },
+  "pages": [
+    {
+      "nodeId": "page-culling",
+      "title": "智能选片",
+      "htmlSrc": "pages/culling.html",
+      "pageIndex": 1,
+      "pageType": "task-driven",
+      "visualNorthStar": "Three-column layout: left preset/phase controls, center image gallery grid, right detail table. Dense information with clear phase progress indicators.",
+      "compositionPattern": "task-panel",
+      "continuityAnchors": {
+        "headerTreatment": "Dark header with brand title, device info badge, and language toggle",
+        "tabBarStyle": "Horizontal tab bar with active accent underline indicator",
+        "surfaceModel": "Dark bg-primary with elevated bg-secondary panels, border-default separators",
+        "ctaStyle": "Coral accent buttons with rounded-lg radius"
+      },
+      "imagePlan": [],
+      "chartsRequired": false
+    },
+    {
+      "nodeId": "page-arena",
+      "title": "照片去重",
+      "htmlSrc": "pages/arena.html",
+      "pageIndex": 2,
+      "pageType": "task-driven",
+      "visualNorthStar": "Centered dual-image comparison view with voting action buttons below. Group progress indicator at top.",
+      "compositionPattern": "comparison-view",
+      "continuityAnchors": {
+        "headerTreatment": "Dark header with brand title, device info badge, and language toggle",
+        "tabBarStyle": "Horizontal tab bar with active accent underline indicator",
+        "surfaceModel": "Dark bg-primary with elevated bg-secondary panels, border-default separators",
+        "ctaStyle": "Coral accent buttons with rounded-lg radius"
+      },
+      "imagePlan": [],
+      "chartsRequired": false
+    },
+    {
+      "nodeId": "page-retouching",
+      "title": "照片精修",
+      "htmlSrc": "pages/retouching.html",
+      "pageIndex": 3,
+      "pageType": "task-driven",
+      "visualNorthStar": "Left control panel with sliders for smooth/whiten/enhance, right before-after image comparison with draggable slider.",
+      "compositionPattern": "tool-panel",
+      "continuityAnchors": {
+        "headerTreatment": "Dark header with brand title, device info badge, and language toggle",
+        "tabBarStyle": "Horizontal tab bar with active accent underline indicator",
+        "surfaceModel": "Dark bg-primary with elevated bg-secondary panels, border-default separators",
+        "ctaStyle": "Coral accent buttons with rounded-lg radius"
+      },
+      "imagePlan": [],
+      "chartsRequired": false
+    },
+    {
+      "nodeId": "page-colorgrading",
+      "title": "AI 调色",
+      "htmlSrc": "pages/colorgrading.html",
+      "pageIndex": 4,
+      "pageType": "task-driven",
+      "visualNorthStar": "Left control panel for color parameters, center image slider comparison, right reference image upload and audit log.",
+      "compositionPattern": "tool-panel",
+      "continuityAnchors": {
+        "headerTreatment": "Dark header with brand title, device info badge, and language toggle",
+        "tabBarStyle": "Horizontal tab bar with active accent underline indicator",
+        "surfaceModel": "Dark bg-primary with elevated bg-secondary panels, border-default separators",
+        "ctaStyle": "Coral accent buttons with rounded-lg radius"
+      },
+      "imagePlan": [],
+      "chartsRequired": false
+    },
+    {
+      "nodeId": "page-workflow",
+      "title": "批量工作流",
+      "htmlSrc": "pages/workflow.html",
+      "pageIndex": 5,
+      "pageType": "task-driven",
+      "visualNorthStar": "Top action bar, left I/O and parameter columns, center progress list with preview thumbnails, right gallery and error table.",
+      "compositionPattern": "batch-panel",
+      "continuityAnchors": {
+        "headerTreatment": "Dark header with brand title, device info badge, and language toggle",
+        "tabBarStyle": "Horizontal tab bar with active accent underline indicator",
+        "surfaceModel": "Dark bg-primary with elevated bg-secondary panels, border-default separators",
+        "ctaStyle": "Coral accent buttons with rounded-lg radius"
+      },
+      "imagePlan": [],
+      "chartsRequired": false
+    }
+  ],
+  "assets": [],
+  "wiringPlan": [
+    { "from": "page-culling", "to": "page-arena", "domId": "tab-arena", "label": "Arena" },
+    { "from": "page-arena", "to": "page-retouching", "domId": "tab-retouching", "label": "精修" },
+    { "from": "page-retouching", "to": "page-colorgrading", "domId": "tab-colorgrading", "label": "调色" },
+    { "from": "page-colorgrading", "to": "page-workflow", "domId": "tab-workflow", "label": "工作流" }
+  ],
+  "hiddenInteractionPlan": [
+    { "from": "page-arena", "to": "page-culling", "domId": "tab-culling-back", "label": "选片" },
+    { "from": "page-retouching", "to": "page-culling", "domId": "tab-culling-back-2", "label": "选片" },
+    { "from": "page-colorgrading", "to": "page-culling", "domId": "tab-culling-back-3", "label": "选片" },
+    { "from": "page-workflow", "to": "page-culling", "domId": "tab-culling-back-4", "label": "选片" },
+    { "from": "page-retouching", "to": "page-arena", "domId": "tab-arena-back", "label": "Arena" },
+    { "from": "page-colorgrading", "to": "page-arena", "domId": "tab-arena-back-2", "label": "Arena" },
+    { "from": "page-workflow", "to": "page-arena", "domId": "tab-arena-back-3", "label": "Arena" },
+    { "from": "page-colorgrading", "to": "page-retouching", "domId": "tab-retouching-back", "label": "精修" },
+    { "from": "page-workflow", "to": "page-retouching", "domId": "tab-retouching-back-2", "label": "精修" },
+    { "from": "page-workflow", "to": "page-colorgrading", "domId": "tab-colorgrading-back", "label": "调色" }
+  ]
+}

@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目管理 - AI Photo Studio</title>
+    <link rel="stylesheet" href="../colors_and_type.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-primary: var(--bg-primary);
+    --color-secondary: var(--bg-secondary);
+  }
+  @layer base {
+    body { background: var(--bg-surface); color: var(--bg-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <link rel="stylesheet" href="../css/shell.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/a11y.css">
+</head>
+
+<body>
+
+<!-- ===== HEADER (fixed top bar) ===== -->
+<header class="shell-header fixed top-0 left-0 right-0 z-[100] flex items-center justify-between px-6">
+  <!-- Left: App title + Project context -->
+  <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2">
+      <!-- Camera lens icon (inline SVG) -->
+      <svg class="w-5 h-5 text-brand-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+        <circle cx="12" cy="13" r="3"/>
+      </svg>
+      <span class="text-base font-semibold tracking-tight text-primary-font">AI Photo Studio</span>
+    </div>
+    <span class="text-xs font-normal text-tertiary-font">智能修图工作站</span>
+
+    <!-- Project Context Dropdown -->
+      <div id="projectContext" class="hidden project-context-dropdown">
+        <button id="projectContextBtn" class="project-context-trigger">
+          <div class="project-context-name-badge">
+            <span class="project-context-name">当前项目</span>
+            <span id="projectContextStatus" class="project-context-status badge badge-active">进行中</span>
+          </div>
+          <svg class="w-3.5 h-3.5 text-tertiary-font" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <!-- Dropdown Menu -->
+        <div id="projectContextMenu" class="project-context-menu">
+          <div class="project-context-menu-header">
+            <span>最近项目</span>
+          </div>
+          <div id="recentProjectsList" class="project-context-menu-list">
+          </div>
+          <div class="project-context-menu-footer">
+            <button id="manageAllProjectsBtn">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              </svg>
+              管理所有项目
+            </button>
+          </div>
+        </div>
+      </div>
+  </div>
+
+  <!-- Center: Device info badge -->
+  <div class="hidden md:flex items-center">
+    <div class="gpu-badge flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium text-secondary-font" style="background: var(--bg-tertiary);">
+        <svg class="w-3.5 h-3.5 text-brand-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="2"/>
+          <path d="M6 12h.01M10 12h.01M14 12h.01M18 12h.01"/>
+        </svg>
+        <span>GPU: RTX 4090</span>
+        <div class="gpu-vram-bar" style="width: 48px; height: 4px; border-radius: 2px; background: var(--bg-primary); overflow: hidden;">
+          <div class="gpu-vram-fill" style="width: 34%; height: 100%; border-radius: 2px; background: var(--brand-green); transition: width 500ms ease;"></div>
+        </div>
+        <span style="color: var(--text-tertiary); font-family: var(--font-mono); font-size: 10px;">8.2/24</span>
+      </div>
+  </div>
+
+  <!-- Right: Language toggle -->
+  <div class="lang-radio flex items-center gap-1">
+    <input type="radio" name="lang" id="lang-zh" value="zh" checked>
+    <label for="lang-zh">中文</label>
+    <input type="radio" name="lang" id="lang-en" value="en">
+    <label for="lang-en">EN</label>
+  </div>
+</header>
+
+
+<!-- ===== TAB NAVIGATION BAR ===== -->
+<nav class="shell-tab-bar fixed top-[56px] left-0 right-0 z-40 flex items-center px-6" style="max-width: var(--container-max); margin: 0 auto;">
+  <a href="projects.html" class="shell-tab active" data-tab-key="projects" aria-label="项目管理">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+    <span>项目</span>
+  </a>
+  <a href="culling.html" class="shell-tab" data-tab-key="culling" data-dom-id="tab-culling" aria-label="智能选片">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span>智能选片</span>
+  </a>
+  <a href="arena.html" class="shell-tab" data-tab-key="arena" data-dom-id="tab-arena" aria-label="照片去重">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+    <span>照片去重</span>
+  </a>
+  <a href="retouching.html" class="shell-tab" data-tab-key="retouching" data-dom-id="tab-retouching" aria-label="照片精修">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.912 5.813a2 2 0 001.275 1.275L21 12l-5.813 1.912a2 2 0 00-1.275 1.275L12 21l-1.912-5.813a2 2 0 00-1.275-1.275L3 12l5.813-1.912a2 2 0 001.275-1.275L12 3z"/></svg>
+    <span>照片精修</span>
+  </a>
+  <a href="colorgrading.html" class="shell-tab" data-tab-key="colorgrading" data-dom-id="tab-colorgrading" aria-label="AI 调色">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><path d="M12 22C17.522 22 22 17.522 22 12S17.522 2 12 2 2 6.477 2 12s4.477 10 10 10z"/></svg>
+    <span>AI 调色</span>
+  </a>
+  <a href="workflow.html" class="shell-tab" data-tab-key="workflow" data-dom-id="tab-workflow" aria-label="批量工作流">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    <span>批量工作流</span>
+  </a>
+</nav>
+
+
+<!-- ===== MAIN CONTENT AREA ===== -->
+<main class="pt-[100px] pb-[60px] min-h-screen" style="background: var(--bg-primary);">
+    <div id="loadingScreen" class="skeleton-page" style="display: none;">
+      <div style="max-width: 800px; margin: 0 auto; padding: 40px 0;">
+        <div class="skeleton skeleton-title"></div>
+        <div class="skeleton-row">
+          <div class="skeleton skeleton-bar" style="flex: 1;"></div>
+          <div class="skeleton skeleton-btn"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px;">
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton skeleton-thumb"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 280px 1fr; gap: 16px; margin-top: 24px;">
+          <div>
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text short"></div>
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text short"></div>
+          </div>
+          <div class="skeleton skeleton-image"></div>
+        </div>
+      </div>
+    </div>
+  <div class="mx-auto px-6" style="max-width: var(--container-max);">
+
+    <!-- ===== Projects Page Content ===== -->
+    <div class="flex flex-col gap-6" style="min-height: calc(100vh - 180px);">
+
+      <!-- ===== Page Header: Title + Stats ===== -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-semibold text-primary-font">项目管理</h1>
+          <p class="text-sm text-tertiary-font mt-1">管理您的所有摄影项目</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg" style="background: var(--bg-secondary);">
+            <span class="text-xs text-tertiary-font">全部项目</span>
+            <span class="text-xs font-semibold text-primary-font font-mono" id="totalCount">0</span>
+          </div>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg" style="background: var(--bg-secondary);">
+            <span class="text-xs text-tertiary-font">进行中</span>
+            <span class="text-xs font-semibold text-brand-accent font-mono" id="activeCount">0</span>
+          </div>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg" style="background: var(--bg-secondary);">
+            <span class="text-xs text-tertiary-font">已完成</span>
+            <span class="text-xs font-semibold text-brand-green font-mono" id="completedCount">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Batch Action Bar (hidden by default) ===== -->
+      <div id="batchActionBar" class="hidden items-center justify-between gap-4 px-5 py-3 rounded-xl" style="background: var(--brand-accent); color: var(--text-on-surface);">
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="selectAllCheckbox" class="w-4 h-4 rounded cursor-pointer" style="accent-color: #fff;">
+            <span class="text-sm font-medium">全选</span>
+          </label>
+          <span id="selectedCount" class="text-sm font-medium">已选择 0 个项目</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="batchArchiveBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all hover:bg-white/20">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="21 8 21 21 3 21 3 8"/>
+              <rect x="1" y="3" width="22" height="5"/>
+              <line x1="10" y1="12" x2="14" y2="12"/>
+            </svg>
+            批量归档
+          </button>
+          <button id="batchExportBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all hover:bg-white/20">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            批量导出
+          </button>
+          <button id="batchDeleteBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all hover:bg-white/20" style="background: rgba(255,255,255,0.15);">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            批量删除
+          </button>
+          <button id="exitBatchModeBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all hover:bg-white/20 ml-2">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+            取消
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== Toolbar: Search + Filter Tabs + New Button ===== -->
+      <div class="flex items-center justify-between gap-4 px-5 py-3 rounded-xl" style="background: var(--bg-secondary);">
+        <!-- Left: Search + Filter Tabs -->
+        <div class="toolbar-left flex items-center gap-4 flex-1">
+          <!-- Batch Mode Button -->
+          <button id="batchModeBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all hover:bg-tertiary" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"/>
+              <rect x="14" y="3" width="7" height="7"/>
+              <rect x="14" y="14" width="7" height="7"/>
+              <rect x="3" y="14" width="7" height="7"/>
+            </svg>
+            批量操作
+          </button>
+
+          <!-- Search Box -->
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-tertiary-font" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="text" id="searchInput" placeholder="搜索项目名称、客户、标签..." 
+              class="w-full pl-9 pr-4 py-2 rounded-lg text-sm text-primary-font placeholder-tertiary-font outline-none transition-all focus:ring-2 focus:ring-brand-accent/30"
+              style="background: var(--bg-tertiary); border: 1px solid var(--border-subtle);">
+          </div>
+
+          <!-- Filter Tabs -->
+          <div class="flex items-center gap-1 p-1 rounded-lg" style="background: var(--bg-tertiary);">
+            <button class="filter-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all active" data-filter="all" style="color: var(--text-primary); background: var(--bg-elevated);">
+              全部
+            </button>
+            <button class="filter-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all" data-filter="active" style="color: var(--text-secondary);">
+              进行中
+            </button>
+            <button class="filter-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all" data-filter="completed" style="color: var(--text-secondary);">
+              已完成
+            </button>
+            <button class="filter-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all" data-filter="archived" style="color: var(--text-secondary);">
+              已归档
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Actions -->
+        <div class="toolbar-right flex items-center gap-3">
+        <button id="newProjectBtn" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:scale-[1.02] active:scale-[0.98]" 
+          style="background: var(--brand-accent); color: var(--text-on-surface);">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          新建项目
+        </button>
+        </div>
+      </div>
+
+      <!-- ===== Project Cards Grid ===== -->
+      <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Project cards will be rendered here by JS -->
+      </div>
+
+      <!-- Empty State (hidden by default) -->
+      <div id="emptyState" class="hidden flex-col items-center justify-center py-20">
+        <div class="w-20 h-20 rounded-2xl flex items-center justify-center mb-5" style="background: var(--bg-secondary);">
+          <svg class="w-10 h-10 text-tertiary-font" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <h3 class="text-base font-semibold text-primary-font mb-1">暂无项目</h3>
+        <p class="text-sm text-tertiary-font mb-5">点击"新建项目"开始您的第一个摄影项目</p>
+        <button id="emptyNewProjectBtn" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:scale-[1.02] active:scale-[0.98]"
+          style="background: var(--brand-accent); color: var(--text-on-surface);">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          新建项目
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+
+<!-- ===== NEW PROJECT MODAL ===== -->
+<div id="projectModal" class="fixed inset-0 z-[100] flex items-center justify-center opacity-0 invisible transition-all duration-300">
+  <!-- Backdrop -->
+  <div class="absolute inset-0" style="background: rgba(10, 10, 9, 0.8); backdrop-filter: blur(8px);"></div>
+  
+  <!-- Modal Content -->
+  <div class="relative w-full max-w-md mx-4 rounded-2xl scale-95 transition-all duration-300" style="background: var(--bg-secondary); border: 1px solid var(--border-default); box-shadow: var(--shadow-xl);">
+    <!-- Modal Header -->
+    <div class="flex items-center justify-between px-6 py-4 border-b" style="border-color: var(--border-subtle);">
+      <h3 class="text-base font-semibold text-primary-font" id="modalTitle">新建项目</h3>
+      <button id="closeModalBtn" class="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-tertiary" style="color: var(--text-tertiary);">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <form id="projectForm" class="px-6 py-5 space-y-4">
+      <input type="hidden" id="projectId">
+      
+      <!-- Project Name -->
+      <div>
+        <label class="block text-xs font-medium text-secondary-font mb-1.5">项目名称 <span class="text-error">*</span></label>
+        <input type="text" id="projectName" required placeholder="请输入项目名称"
+          class="w-full px-3 py-2 rounded-lg text-sm text-primary-font placeholder-tertiary-font outline-none transition-all focus:ring-2 focus:ring-brand-accent/30"
+          style="background: var(--bg-tertiary); border: 1px solid var(--border-subtle);">
+      </div>
+
+      <!-- Client Name -->
+      <div>
+        <label class="block text-xs font-medium text-secondary-font mb-1.5">客户名称</label>
+        <input type="text" id="clientName" placeholder="请输入客户名称"
+          class="w-full px-3 py-2 rounded-lg text-sm text-primary-font placeholder-tertiary-font outline-none transition-all focus:ring-2 focus:ring-brand-accent/30"
+          style="background: var(--bg-tertiary); border: 1px solid var(--border-subtle);">
+      </div>
+
+      <!-- Project Type -->
+      <div>
+        <label class="block text-xs font-medium text-secondary-font mb-1.5">项目类型 <span class="text-error">*</span></label>
+        <select id="projectType" required
+          class="w-full px-3 py-2 rounded-lg text-sm text-primary-font outline-none transition-all focus:ring-2 focus:ring-brand-accent/30 appearance-none cursor-pointer"
+          style="background: var(--bg-tertiary); border: 1px solid var(--border-subtle);">
+          <option value="wedding">婚礼跟拍</option>
+          <option value="portrait">人像写真</option>
+          <option value="event">活动记录</option>
+          <option value="commercial">商业</option>
+          <option value="other">其他</option>
+        </select>
+      </div>
+
+      <!-- Tags -->
+      <div>
+        <label class="block text-xs font-medium text-secondary-font mb-1.5">标签（可选，用逗号分隔）</label>
+        <input type="text" id="projectTags" placeholder="例如：婚纱, 户外, 森系"
+          class="w-full px-3 py-2 rounded-lg text-sm text-primary-font placeholder-tertiary-font outline-none transition-all focus:ring-2 focus:ring-brand-accent/30"
+          style="background: var(--bg-tertiary); border: 1px solid var(--border-subtle);">
+      </div>
+
+      <!-- Status (only for edit mode) -->
+      <div id="statusField" class="hidden">
+        <label class="block text-xs font-medium text-secondary-font mb-1.5">项目状态</label>
+        <select id="projectStatus"
+          class="w-full px-3 py-2 rounded-lg text-sm text-primary-font outline-none transition-all focus:ring-2 focus:ring-brand-accent/30 appearance-none cursor-pointer"
+          style="background: var(--bg-tertiary); border: 1px solid var(--border-subtle);">
+          <option value="active">进行中</option>
+          <option value="completed">已完成</option>
+          <option value="archived">已归档</option>
+        </select>
+      </div>
+    </form>
+
+    <!-- Modal Footer -->
+    <div class="flex items-center justify-end gap-3 px-6 py-4 border-t" style="border-color: var(--border-subtle);">
+      <button id="cancelModalBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-tertiary" style="color: var(--text-secondary);">
+        取消
+      </button>
+      <button id="submitProjectBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium transition-all hover:scale-[1.02] active:scale-[0.98]"
+        style="background: var(--brand-accent); color: var(--text-on-surface);">
+        创建项目
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== CONFIRM DELETE MODAL ===== -->
+<div id="confirmModal" class="fixed inset-0 z-[100] flex items-center justify-center opacity-0 invisible transition-all duration-300">
+  <div class="absolute inset-0" style="background: rgba(10, 10, 9, 0.8); backdrop-filter: blur(8px);"></div>
+  <div class="relative w-full max-w-sm mx-4 rounded-2xl scale-95 transition-all duration-300" style="background: var(--bg-secondary); border: 1px solid var(--border-default); box-shadow: var(--shadow-xl);">
+    <div class="px-6 py-5">
+      <div class="w-12 h-12 rounded-full flex items-center justify-center mb-4 mx-auto" style="background: rgba(220, 38, 38, 0.15);">
+        <svg class="w-6 h-6" style="color: var(--color-danger);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <h3 class="text-base font-semibold text-primary-font text-center mb-2" id="confirmTitle">确认删除</h3>
+      <p class="text-sm text-tertiary-font text-center" id="confirmMessage">确定要删除这个项目吗？此操作无法撤销。</p>
+    </div>
+    <div class="flex items-center gap-3 px-6 py-4 border-t" style="border-color: var(--border-subtle);">
+      <button id="cancelConfirmBtn" class="flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-tertiary" style="color: var(--text-secondary);">
+        取消
+      </button>
+      <button id="confirmActionBtn" class="flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:scale-[1.02] active:scale-[0.98]"
+        style="background: var(--color-danger); color: #fff;">
+        确认删除
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== PROJECT DETAIL SIDEBAR ===== -->
+<div id="projectDetailSidebar" class="fixed inset-0 z-[90] opacity-0 invisible transition-opacity duration-300 pointer-events-none">
+  <div id="sidebarBackdrop" class="absolute inset-0" style="background: rgba(10, 10, 9, 0.6); backdrop-filter: blur(4px);"></div>
+  <div id="sidebarPanel" class="absolute top-0 right-0 h-full w-[380px] transform translate-x-full transition-transform duration-300 ease-out flex flex-col" style="background: var(--bg-secondary); border-left: 1px solid var(--border-default); box-shadow: -8px 0 24px rgba(0,0,0,0.4);">
+    <!-- Sidebar Header -->
+    <div class="flex items-center justify-between px-5 py-4 border-b" style="border-color: var(--border-subtle);">
+      <h3 class="text-base font-semibold text-primary-font">项目详情</h3>
+      <button id="closeSidebarBtn" class="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-tertiary" style="color: var(--text-tertiary);">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Sidebar Content -->
+    <div class="flex-1 overflow-y-auto no-scrollbar">
+      <!-- Cover Image -->
+      <div id="sidebarCover" class="w-full aspect-[16/10] relative" style="background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-elevated) 100%);">
+        <div id="sidebarCoverGradient" class="absolute inset-0"></div>
+        <div class="absolute top-3 left-3 flex items-center gap-2">
+          <span id="sidebarTypeBadge" class="px-2 py-1 rounded-full text-[10px] font-medium type-badge type-badge-wedding">婚礼跟拍</span>
+        </div>
+        <div class="absolute top-3 right-3">
+          <span id="sidebarStatusBadge" class="px-2 py-1 rounded-full text-[10px] font-medium badge badge-active">进行中</span>
+        </div>
+      </div>
+
+      <!-- Project Info -->
+      <div class="p-5 space-y-5">
+        <!-- Name & Client -->
+        <div>
+          <h2 id="sidebarProjectName" class="text-lg font-semibold text-primary-font mb-1">项目名称</h2>
+          <div class="flex items-center gap-1.5 text-sm text-tertiary-font">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span id="sidebarClientName">客户名称</span>
+          </div>
+        </div>
+
+        <!-- Workflow Progress -->
+        <div>
+          <h4 class="text-xs font-medium text-secondary-font mb-3">工作流进度</h4>
+          <div class="workflow-steps flex items-center justify-between mb-2">
+            <div class="workflow-step" data-step="import">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold workflow-step-done" style="background: var(--brand-green); color: #fff;">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <span class="text-[10px] text-tertiary-font mt-1 block text-center">导入</span>
+            </div>
+            <div class="flex-1 h-0.5 mx-1 workflow-step-line" style="background: var(--brand-green);"></div>
+            <div class="workflow-step" data-step="culling">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold workflow-step-done" style="background: var(--brand-green); color: #fff;">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <span class="text-[10px] text-tertiary-font mt-1 block text-center">选片</span>
+            </div>
+            <div class="flex-1 h-0.5 mx-1 workflow-step-line" style="background: var(--bg-tertiary);"></div>
+            <div class="workflow-step" data-step="dedup">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold workflow-step-active" style="background: var(--brand-accent); color: var(--brand-dark);">3</div>
+              <span class="text-[10px] text-tertiary-font mt-1 block text-center">去重</span>
+            </div>
+            <div class="flex-1 h-0.5 mx-1 workflow-step-line" style="background: var(--bg-tertiary);"></div>
+            <div class="workflow-step" data-step="retouch">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold" style="background: var(--bg-tertiary); color: var(--text-tertiary);">4</div>
+              <span class="text-[10px] text-tertiary-font mt-1 block text-center">精修</span>
+            </div>
+            <div class="flex-1 h-0.5 mx-1 workflow-step-line" style="background: var(--bg-tertiary);"></div>
+            <div class="workflow-step" data-step="color">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold" style="background: var(--bg-tertiary); color: var(--text-tertiary);">5</div>
+              <span class="text-[10px] text-tertiary-font mt-1 block text-center">调色</span>
+            </div>
+            <div class="flex-1 h-0.5 mx-1 workflow-step-line" style="background: var(--bg-tertiary);"></div>
+            <div class="workflow-step" data-step="delivery">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold" style="background: var(--bg-tertiary); color: var(--text-tertiary);">6</div>
+              <span class="text-[10px] text-tertiary-font mt-1 block text-center">交付</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-tertiary-font">
+            <span>进度: 3/6</span>
+            <span id="sidebarProgressPercent">50%</span>
+          </div>
+        </div>
+
+        <!-- Project Stats -->
+        <div>
+          <h4 class="text-xs font-medium text-secondary-font mb-3">项目统计</h4>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="p-3 rounded-lg text-center" style="background: var(--bg-tertiary);">
+              <div id="sidebarPhotoCount" class="text-lg font-semibold text-primary-font font-mono">0</div>
+              <div class="text-[10px] text-tertiary-font mt-0.5">照片总数</div>
+            </div>
+            <div class="p-3 rounded-lg text-center" style="background: var(--bg-tertiary);">
+              <div id="sidebarKeepers" class="text-lg font-semibold text-brand-accent font-mono">0</div>
+              <div class="text-[10px] text-tertiary-font mt-0.5">精修数</div>
+            </div>
+            <div class="p-3 rounded-lg text-center" style="background: var(--bg-tertiary);">
+              <div id="sidebarPassRate" class="text-lg font-semibold text-brand-green font-mono">0%</div>
+              <div class="text-[10px] text-tertiary-font mt-0.5">选片通过率</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tags -->
+        <div>
+          <h4 class="text-xs font-medium text-secondary-font mb-3">标签</h4>
+          <div id="sidebarTags" class="flex flex-wrap gap-2">
+            <!-- Tags will be rendered here -->
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-medium text-secondary-font">项目描述</h4>
+            <button id="editDescBtn" class="text-[10px] text-brand-accent hover:underline">编辑</button>
+          </div>
+          <div id="sidebarDescView" class="text-sm text-secondary-font leading-relaxed p-3 rounded-lg" style="background: var(--bg-tertiary); min-height: 80px;">
+            暂无描述
+          </div>
+          <textarea id="sidebarDescEdit" class="hidden w-full text-sm text-primary-font p-3 rounded-lg outline-none resize-none transition-all focus:ring-2 focus:ring-brand-accent/30" style="background: var(--bg-tertiary); border: 1px solid var(--border-subtle); min-height: 100px;" placeholder="输入项目描述..."></textarea>
+          <div id="descEditActions" class="hidden flex items-center justify-end gap-2 mt-2">
+            <button id="cancelDescBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all hover:bg-tertiary" style="color: var(--text-secondary);">取消</button>
+            <button id="saveDescBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all" style="background: var(--brand-accent); color: var(--text-on-surface);">保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar Footer: Quick Actions -->
+    <div class="px-5 py-4 border-t space-y-2" style="border-color: var(--border-subtle);">
+      <h4 class="text-xs font-medium text-secondary-font mb-3">快捷操作</h4>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="actionCulling" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all hover:bg-tertiary" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          进入选片
+        </button>
+        <button id="actionRetouch" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all hover:bg-tertiary" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.912 5.813a2 2 0 001.275 1.275L21 12l-5.813 1.912a2 2 0 00-1.275 1.275L12 21l-1.912-5.813a2 2 0 00-1.275-1.275L3 12l5.813-1.912a2 2 0 001.275-1.275L12 3z"/>
+          </svg>
+          进入精修
+        </button>
+        <button id="actionColor" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all hover:bg-tertiary" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13.5" cy="6.5" r="2.5"/>
+            <circle cx="17.5" cy="10.5" r="2.5"/>
+            <circle cx="8.5" cy="7.5" r="2.5"/>
+            <circle cx="6.5" cy="12" r="2.5"/>
+            <path d="M12 22C17.522 22 22 17.522 22 12S17.522 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+          </svg>
+          进入调色
+        </button>
+        <button id="actionExport" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all hover:scale-[1.02] active:scale-[0.98]" style="background: var(--brand-accent); color: var(--text-on-surface);">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          导出项目
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<footer class="shell-footer fixed bottom-0 left-0 right-0 z-40">
+  <div class="flex items-center justify-center px-6 py-2">
+    <div class="footer-tips flex items-center gap-3 text-xs text-tertiary-font">
+      <span>隐私: 全程本地处理</span>
+      <span class="text-border-subtle">·</span>
+      <span>GPU 显存上限 85%</span>
+      <span class="text-border-subtle">·</span>
+      <span>JPG/PNG/WEBP/RAW</span>
+      <span class="text-border-subtle">·</span>
+      <span>首次运行需下载模型</span>
+      <button class="footer-expand-btn" style="background: none; border: none; color: var(--text-tertiary); cursor: pointer; padding: 2px 6px; font-size: 10px; border-radius: var(--radius-sm); transition: all var(--transition-fast);" aria-label="更多">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="footer-extra hidden" style="border-top: 1px solid var(--border-subtle); padding: 8px 24px;">
+    <div class="flex items-center justify-center gap-6 text-xs text-tertiary-mono">
+      <span>v2.5.0</span>
+      <span class="text-border-subtle">·</span>
+      <span>模型: CLIP+ViT-L/14</span>
+      <span class="text-border-subtle">·</span>
+      <span>Batch: 8</span>
+      <span class="text-border-subtle">·</span>
+      <span>Output: sRGB</span>
+    </div>
+  </div>
+</footer>
+
+
+<style>
+  /* ===== Project-specific styles ===== */
+  
+  /* Project Card */
+  .project-card {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--bg-secondary);
+    border: 1px solid transparent;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    animation: fadeInUp 0.5s ease-out both;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .project-card:hover {
+    border-color: var(--brand-accent);
+    border-color: rgba(255, 255, 255, 0.50);
+    box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.20);
+    transform: translateY(-4px);
+    transition: all var(--duration-normal) var(--ease-out-expo);
+  }
+
+  .project-card:active {
+    transform: translateY(-1px);
+  }
+  
+  /* Cover Image */
+  .project-cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-elevated) 100%);
+  }
+  
+  .project-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .project-card:hover .project-cover img {
+    transform: scale(1.08);
+  }
+
+  .project-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.30) 100%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .project-card:hover .project-cover::after {
+    opacity: 1;
+  }
+  
+  /* Type Badge on Cover */
+  .project-type-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  
+  /* Status Badge */
+  .project-status-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  
+  /* Card Actions Overlay */
+  .project-actions-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.40) 50%, transparent 100%);
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px;
+    gap: var(--space-2);
+  }
+  
+  .project-card:hover .project-actions-overlay {
+    opacity: 1;
+  }
+  
+  .project-action-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+  }
+  
+  .project-action-btn:hover {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    transform: translateY(-1px);
+  }
+  
+  .project-action-btn.primary {
+    background: var(--brand-accent);
+    color: var(--text-on-surface);
+    border-color: var(--brand-accent);
+  }
+  
+  .project-action-btn.primary:hover {
+    filter: brightness(1.1);
+  }
+  
+  .project-action-btn.danger:hover {
+    background: rgba(220, 38, 38, 0.20);
+    color: var(--color-danger);
+    border-color: var(--color-danger);
+  }
+  
+  /* Card Info */
+  .project-info {
+    padding: 16px;
+  }
+  
+  .project-title {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .project-client {
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  .project-stats {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+  }
+  
+  .project-stat {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+  }
+  
+  .project-stat strong {
+    color: var(--text-secondary);
+    font-weight: var(--font-weight-semibold);
+    font-family: var(--font-mono);
+  }
+  
+  .project-updated {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  /* Cover Gradients by Type */
+  .cover-wedding {
+    background: linear-gradient(135deg, #52525b 0%, #a1a1aa 50%, #52525b 100%);
+  }
+  
+  .cover-portrait {
+    background: linear-gradient(135deg, #404040 0%, #71717a 50%, #404040 100%);
+  }
+  
+  .cover-event {
+    background: linear-gradient(135deg, #26573a 0%, #4ade80 50%, #26573a 100%);
+  }
+  
+  .cover-commercial {
+    background: linear-gradient(135deg, #3f3f46 0%, #71717a 50%, #3f3f46 100%);
+  }
+  
+  .cover-other {
+    background: linear-gradient(135deg, #52525b 0%, #d4d4d8 50%, #52525b 100%);
+  }
+  
+  /* Filter Tab Active */
+  .filter-tab.active {
+    background: var(--bg-elevated) !important;
+    color: var(--text-primary) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .filter-tab {
+    transition: all 0.2s ease;
+  }
+
+  .filter-tab:hover:not(.active) {
+    background: var(--bg-tertiary) !important;
+  }
+  
+  /* Modal Animation */
+  .modal-visible {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  
+  .modal-visible .relative {
+    transform: scale(1) !important;
+  }
+  
+  /* Stagger animation for cards - removed duplicate, using fadeInUp above */
+  
+  /* Tags display */
+  .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-bottom: 12px;
+  }
+  
+  .project-tag {
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 11px;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+    transition: all 0.2s ease;
+  }
+
+  .project-tag:hover {
+    background: var(--bg-elevated);
+    border-color: var(--border-default);
+  }
+
+  /* ===== Project Context Dropdown ===== */
+  .project-context-dropdown {
+    position: relative;
+  }
+
+  .project-context-trigger:hover {
+    background: var(--bg-elevated) !important;
+  }
+
+  .project-context-menu.open {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translateY(0) !important;
+  }
+
+  .recent-project-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: background var(--transition-fast);
+  }
+
+  .recent-project-item:hover {
+    background: var(--bg-tertiary);
+  }
+
+  .recent-project-item.active {
+    background: var(--bg-tertiary);
+  }
+
+  .recent-project-cover {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+  }
+
+  .recent-project-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .recent-project-name {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .recent-project-client {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ===== More Button (Mobile/Touch) ===== */
+  .project-more-btn {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.80);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #fff;
+    cursor: pointer;
+    z-index: 10;
+    transition: all var(--transition-fast);
+    opacity: 0;
+  }
+
+  .project-card:hover .project-more-btn,
+  .project-more-btn.open {
+    opacity: 1;
+  }
+
+  .project-more-btn:hover {
+    background: rgba(40, 40, 38, 0.9);
+    transform: scale(1.05);
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .project-more-btn {
+      opacity: 1;
+    }
+  }
+
+  /* ===== Popover Menu ===== */
+  .card-popover-menu {
+    position: absolute;
+    bottom: 48px;
+    right: 12px;
+    min-width: 160px;
+    border-radius: var(--radius-lg);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-xl);
+    z-index: 20;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: all var(--transition-fast);
+    overflow: hidden;
+  }
+
+  .card-popover-menu.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .popover-menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 8px 14px;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background var(--transition-fast);
+    white-space: nowrap;
+  }
+
+  .popover-menu-item:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+
+  .popover-menu-item.danger:hover {
+    color: var(--color-danger);
+    background: rgba(220, 38, 38, 0.10);
+  }
+
+  .popover-menu-item svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  /* ===== Project Detail Sidebar ===== */
+  #projectDetailSidebar.open {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  #projectDetailSidebar.open #sidebarPanel {
+    transform: translateX(0) !important;
+  }
+
+  /* ===== Batch Selection Mode ===== */
+  .project-card.selectable {
+    cursor: pointer;
+  }
+
+  .batch-checkbox {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-sm);
+    background: rgba(0, 0, 0, 0.80);
+    backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,0.3);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+  }
+
+  .batch-mode .batch-checkbox {
+    display: flex;
+  }
+
+  .batch-checkbox.checked {
+    background: var(--brand-accent);
+    border-color: var(--brand-accent);
+  }
+
+  .batch-checkbox svg {
+    width: 12px;
+    height: 12px;
+    color: #fff;
+    stroke-width: 3;
+  }
+
+  .project-card.selected {
+    border-color: var(--brand-accent) !important;
+    box-shadow: 0 0 0 2px var(--brand-accent), var(--shadow-lg);
+  }
+
+  #batchActionBar.visible {
+    display: flex !important;
+  }
+
+  /* ===== Search Enhancements ===== */
+  .search-clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: var(--bg-elevated);
+    color: var(--text-tertiary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+  }
+
+  .search-clear-btn:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+
+  .search-highlight {
+    background: rgba(255, 255, 255, 0.30);
+    color: inherit;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .search-empty-state {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+  }
+
+  .search-empty-state.flex {
+    display: flex;
+  }
+
+  .empty-search-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    color: var(--text-tertiary);
+  }
+
+  .empty-search-title {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .empty-search-desc {
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+    margin-bottom: 20px;
+  }
+
+  .clear-search-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 8px 16px;
+    border-radius: var(--radius-md);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+  }
+
+  .clear-search-btn:hover {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+
+  /* ===== Sort Dropdown ===== */
+  .sort-dropdown {
+    position: relative;
+  }
+
+  .sort-toggle-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    white-space: nowrap;
+  }
+
+  .sort-toggle-btn:hover {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+
+  .sort-order-icon {
+    transition: transform var(--transition-fast);
+  }
+
+  .sort-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 160px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    z-index: 50;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: all var(--transition-fast);
+    overflow: hidden;
+  }
+
+  .sort-menu.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .sort-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 10px 14px;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    text-align: left;
+  }
+
+  .sort-menu-item:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+
+  .sort-menu-item.active {
+    color: var(--brand-accent);
+  }
+
+  /* ===== View Toggle ===== */
+  .view-toggle {
+    display: flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: var(--radius-md);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .view-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    background: none;
+    border: none;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+  }
+
+  .view-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .view-btn.active {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+
+  /* ===== List View ===== */
+  #projectsGrid.list-view {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  #projectsGrid.list-view .project-card {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    aspect-ratio: auto;
+  }
+
+  .project-card.list-item {
+    opacity: 0;
+    transform: translateY(8px);
+    animation: cardFadeIn 300ms ease-out forwards;
+  }
+
+  .list-thumb {
+    width: 140px;
+    min-width: 140px;
+    height: 100px;
+    min-height: 100px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin: 12px;
+    flex-shrink: 0;
+  }
+
+  .list-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .list-info {
+    flex: 1;
+    padding: 12px 12px 12px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .list-title-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: 6px;
+  }
+
+  .list-title-row .project-title {
+    margin-bottom: 0;
+    font-size: var(--text-sm);
+  }
+
+  .list-type-badge,
+  .list-status-badge {
+    position: static;
+    font-size: 10px;
+    padding: 2px 8px;
+  }
+
+  .list-client {
+    margin-bottom: 6px;
+    font-size: var(--text-xs);
+  }
+
+  .list-stats-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .list-updated {
+    margin-top: 0;
+  }
+
+  .list-actions {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-1);
+    padding: 12px;
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+  }
+
+  .project-card:hover .list-actions {
+    opacity: 1;
+  }
+
+  .list-actions .project-action-btn {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  @media (max-width: 768px) {
+    .list-thumb {
+      width: 100px;
+      min-width: 100px;
+      height: 80px;
+      min-height: 80px;
+    }
+
+    .list-stats-row {
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .list-actions {
+      opacity: 1;
+    }
+  }
+
+  /* ===== Selected Card ===== */
+  .project-card.selected {
+    border-color: var(--brand-accent) !important;
+    box-shadow: 0 0 0 2px var(--brand-accent), var(--shadow-lg);
+  }
+
+  /* ===== New Project Pulse Animation ===== */
+  .new-project-pulse {
+    animation: newProjectPulse 2s ease-in-out;
+  }
+
+  @keyframes newProjectPulse {
+    0%, 100% {
+      box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+    }
+    25%, 75% {
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.30);
+    }
+    50% {
+      box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.15);
+    }
+  }
+
+  .creation-tooltip {
+    position: absolute;
+    bottom: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--brand-accent);
+    color: var(--brand-dark);
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+    z-index: 10;
+    animation: tooltipBounce 0.5s ease-out;
+    box-shadow: var(--shadow-md);
+  }
+
+  .creation-tooltip::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-bottom: 6px solid var(--brand-accent);
+  }
+
+  .creation-tooltip.fade-out {
+    opacity: 0;
+    transform: translateX(-50%) translateY(4px);
+    transition: all 0.3s ease;
+  }
+
+  @keyframes tooltipBounce {
+    0% {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-8px);
+    }
+    60% {
+      opacity: 1;
+      transform: translateX(-50%) translateY(2px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  }
+
+  /* ===== Form Validation ===== */
+  .input-error {
+    border-color: var(--color-danger) !important;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15) !important;
+  }
+
+  .field-error {
+    color: var(--color-danger);
+    font-size: var(--text-xs);
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* ===== Tag Clickable ===== */
+  .project-tag {
+    cursor: pointer;
+    transition: all var(--transition-fast);
+  }
+
+  .project-tag:hover {
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+  }
+
+  /* ===== Import/Export Dropdown ===== */
+  .import-export-dropdown {
+    position: relative;
+  }
+
+  .import-export-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    white-space: nowrap;
+  }
+
+  .import-export-toggle:hover {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+
+  .import-export-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    min-width: 180px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    z-index: 50;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: all var(--transition-fast);
+    overflow: hidden;
+  }
+
+  .import-export-menu.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .ie-menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: 10px 14px;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    text-align: left;
+  }
+
+  .ie-menu-item:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+
+  /* ===== Shortcuts Help Button ===== */
+  .shortcuts-help-btn {
+    position: fixed;
+    bottom: 60px;
+    right: 20px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    color: var(--text-tertiary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    z-index: 100;
+    transition: all var(--transition-fast);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .shortcuts-help-btn:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    transform: scale(1.05);
+  }
+
+  .shortcuts-help-btn span {
+    display: none;
+  }
+
+  .shortcuts-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .shortcuts-modal.hidden {
+    display: none;
+  }
+
+  .shortcuts-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 10, 9, 0.8);
+    backdrop-filter: blur(8px);
+  }
+
+  .shortcuts-modal-content {
+    position: relative;
+    width: 90%;
+    max-width: 600px;
+    max-height: 80vh;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    display: flex;
+    flex-direction: column;
+    animation: modalSlideUp 0.3s ease;
+  }
+
+  @keyframes modalSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .shortcuts-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .shortcuts-modal-header h3 {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  .shortcuts-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    background: none;
+    border: none;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+  }
+
+  .shortcuts-modal-close:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+
+  .shortcuts-modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 20px;
+  }
+
+  .shortcut-section {
+    margin-bottom: 20px;
+  }
+
+  .shortcut-section:last-child {
+    margin-bottom: 0;
+  }
+
+  .shortcut-section h4 {
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 0 10px 0;
+  }
+
+  .shortcut-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .shortcut-item:last-child {
+    border-bottom: none;
+  }
+
+  .shortcut-item kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-default);
+    font-size: var(--text-xs);
+    font-family: var(--font-mono);
+    color: var(--text-primary);
+    margin-left: 4px;
+  }
+
+  .shortcut-or {
+    color: var(--text-tertiary);
+    font-size: var(--text-xs);
+    margin: 0 4px;
+  }
+
+  /* ===== Responsive Adjustments ===== */
+  @media (max-width: 768px) {
+    .toolbar-left {
+      flex-wrap: wrap;
+    }
+
+    .sort-toggle-btn .sort-label,
+    .import-export-toggle span:nth-child(2) {
+      display: none;
+    }
+
+    .list-title-row {
+      flex-wrap: wrap;
+    }
+  }
+</style>
+
+<!-- Core Modules -->
+<script src="../js/state-manager.js?v=20260629-fix1"></script>
+<script src="../js/utils/observability.js?v=20260628-obs"></script>
+<script src="../js/ui-components.js?v=20260627-4"></script>
+
+<!-- Project Manager Module -->
+<script src="../js/modules/project-manager.js?v=20260628-fix2"></script>
+
+<!-- Projects Page Logic -->
+<script src="../js/pages/projects-page.js?v=20260627-5"></script>
+
+<!-- New UI Features -->
+<script>
+(function() {
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => document.querySelectorAll(sel);
+
+  let batchMode = false;
+  let selectedProjectIds = new Set();
+  let currentDetailProjectId = null;
+
+  const WORKFLOW_STEPS = [
+    { id: 'import', label: '导入' },
+    { id: 'culling', label: '选片' },
+    { id: 'dedup', label: '去重' },
+    { id: 'retouch', label: '精修' },
+    { id: 'color', label: '调色' },
+    { id: 'delivery', label: '交付' }
+  ];
+
+  function initNewFeatures() {
+    setTimeout(() => {
+      initProjectContext();
+      initMoreButtons();
+      initDetailSidebar();
+      initBatchMode();
+    }, 100);
+  }
+
+  // ========== Task 1: Project Context Dropdown ==========
+  function initProjectContext() {
+    const ctxBtn = $('#projectContextBtn');
+    const ctxMenu = $('#projectContextMenu');
+    const ctxContainer = $('#projectContext');
+
+    if (!ctxBtn || !ctxMenu || !ctxContainer) return;
+
+    updateProjectContext();
+
+    ctxBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = ctxMenu.classList.contains('open');
+      closeAllDropdowns();
+      if (!isOpen) {
+        renderRecentProjects();
+        ctxMenu.classList.add('open');
+      }
+    });
+
+    document.addEventListener('click', () => {
+      ctxMenu.classList.remove('open');
+    });
+
+    const manageBtn = $('#manageAllProjectsBtn');
+    if (manageBtn) {
+      manageBtn.addEventListener('click', () => {
+        ctxMenu.classList.remove('open');
+        if (window.UI && UI.showToast) {
+          UI.showToast('已在项目管理页面', 'info');
+        }
+      });
+    }
+
+    window.updateProjectContext = updateProjectContext;
+  }
+
+  function updateProjectContext() {
+    const ctxContainer = $('#projectContext');
+    const ctxName = ctxContainer.querySelector('.project-context-name');
+    const ctxStatus = $('#projectContextStatus');
+
+    if (!window.ProjectManager) return;
+
+    const current = ProjectManager.getCurrentProject();
+    if (current) {
+      ctxContainer.classList.remove('hidden');
+      ctxName.textContent = current.name;
+      ctxStatus.textContent = getStatusLabel(current.status);
+      ctxStatus.className = 'project-context-status text-[10px] px-1.5 py-0.5 rounded-full font-medium badge badge-' + current.status;
+    } else {
+      ctxContainer.classList.add('hidden');
+    }
+  }
+
+  function getStatusLabel(status) {
+    const labels = { active: '进行中', completed: '已完成', archived: '已归档' };
+    return labels[status] || '未知';
+  }
+
+  function renderRecentProjects() {
+    const list = $('#recentProjectsList');
+    if (!list || !window.ProjectManager) return;
+
+    const projects = ProjectManager.getAllProjects('all')
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+      .slice(0, 5);
+
+    const current = ProjectManager.getCurrentProject();
+
+    list.innerHTML = projects.map(p => `
+      <div class="recent-project-item ${current && current.id === p.id ? 'active' : ''}" data-project-id="${p.id}">
+        <div class="recent-project-cover cover-${p.type}"></div>
+        <div class="recent-project-info">
+          <div class="recent-project-name">${p.name}</div>
+          <div class="recent-project-client">${p.client || '未设置客户'}</div>
+        </div>
+      </div>
+    `).join('');
+
+    list.querySelectorAll('.recent-project-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const projectId = item.dataset.projectId;
+        ProjectManager.setCurrentProject(projectId);
+        updateProjectContext();
+        $('#projectContextMenu').classList.remove('open');
+        if (window.UI && UI.showToast) {
+          const p = ProjectManager.getProject(projectId);
+          UI.showToast(`已切换到项目: ${p.name}`, 'success');
+        }
+      });
+    });
+  }
+
+  function closeAllDropdowns() {
+    $$('.project-context-menu.open').forEach(m => m.classList.remove('open'));
+    $$('.card-popover-menu.open').forEach(m => m.classList.remove('open'));
+  }
+
+  // ========== Task 2: More Button & Popover Menu ==========
+  function initMoreButtons() {
+    injectMoreButtons();
+    const origRender = window.renderProjects;
+    if (typeof origRender === 'function') {
+      const observer = new MutationObserver(() => {
+        injectMoreButtons();
+        bindMoreButtonEvents();
+      });
+      const grid = $('#projectsGrid');
+      if (grid) {
+        observer.observe(grid, { childList: true, subtree: true });
+      }
+    }
+
+    document.addEventListener('click', () => {
+      $$('.card-popover-menu.open').forEach(m => m.classList.remove('open'));
+      $$('.project-more-btn.open').forEach(b => b.classList.remove('open'));
+    });
+  }
+
+  function injectMoreButtons() {
+    $$('.project-card').forEach(card => {
+      if (card.querySelector('.project-more-btn')) return;
+
+      const cover = card.querySelector('.project-cover');
+      if (!cover) return;
+
+      const moreBtn = document.createElement('button');
+      moreBtn.className = 'project-more-btn';
+      moreBtn.innerHTML = `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="1"/>
+          <circle cx="12" cy="5" r="1"/>
+          <circle cx="12" cy="19" r="1"/>
+        </svg>
+      `;
+      cover.appendChild(moreBtn);
+
+      const popover = document.createElement('div');
+      popover.className = 'card-popover-menu';
+      const projectId = card.dataset.projectId;
+      const project = window.ProjectManager ? ProjectManager.getProject(projectId) : null;
+      const isArchived = project && project.status === 'archived';
+
+      popover.innerHTML = `
+        <div class="popover-menu-item action-detail">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          查看详情
+        </div>
+        <div class="popover-menu-item action-open">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          打开项目
+        </div>
+        <div class="popover-menu-item action-edit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+          编辑项目
+        </div>
+        <div class="popover-menu-item action-archive">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="21 8 21 21 3 21 3 8"/>
+            <rect x="1" y="3" width="22" height="5"/>
+            <line x1="10" y1="12" x2="14" y2="12"/>
+          </svg>
+          ${isArchived ? '取消归档' : '归档项目'}
+        </div>
+        <div class="popover-menu-item danger action-delete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+          删除项目
+        </div>
+      `;
+      cover.appendChild(popover);
+    });
+  }
+
+  function bindMoreButtonEvents() {
+    $$('.project-card').forEach(card => {
+      const projectId = card.dataset.projectId;
+      const moreBtn = card.querySelector('.project-more-btn');
+      const popover = card.querySelector('.card-popover-menu');
+
+      if (moreBtn && popover) {
+        moreBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const wasOpen = popover.classList.contains('open');
+          closeAllDropdowns();
+          if (!wasOpen) {
+            popover.classList.add('open');
+            moreBtn.classList.add('open');
+          }
+        });
+
+        popover.addEventListener('click', (e) => {
+          e.stopPropagation();
+        });
+
+        const detailItem = popover.querySelector('.action-detail');
+        if (detailItem) {
+          detailItem.addEventListener('click', () => {
+            popover.classList.remove('open');
+            moreBtn.classList.remove('open');
+            openDetailSidebar(projectId);
+          });
+        }
+
+        const openItem = popover.querySelector('.action-open');
+        if (openItem) {
+          openItem.addEventListener('click', () => {
+            popover.classList.remove('open');
+            moreBtn.classList.remove('open');
+            if (window.ProjectManager) {
+              ProjectManager.setCurrentProject(projectId);
+              window.location.href = 'culling.html';
+            }
+          });
+        }
+
+        const editItem = popover.querySelector('.action-edit');
+        if (editItem) {
+          editItem.addEventListener('click', () => {
+            popover.classList.remove('open');
+            moreBtn.classList.remove('open');
+            if (typeof window.openModal === 'function') {
+              window.openModal(projectId);
+            }
+          });
+        }
+
+        const archiveItem = popover.querySelector('.action-archive');
+        if (archiveItem) {
+          archiveItem.addEventListener('click', () => {
+            popover.classList.remove('open');
+            moreBtn.classList.remove('open');
+            if (typeof window.toggleArchive === 'function') {
+              window.toggleArchive(projectId);
+            }
+          });
+        }
+
+        const deleteItem = popover.querySelector('.action-delete');
+        if (deleteItem) {
+          deleteItem.addEventListener('click', () => {
+            popover.classList.remove('open');
+            moreBtn.classList.remove('open');
+            if (typeof window.confirmDelete === 'function') {
+              window.confirmDelete(projectId);
+            }
+          });
+        }
+      }
+    });
+  }
+
+  // ========== Task 3: Project Detail Sidebar ==========
+  function initDetailSidebar() {
+    const closeBtn = $('#closeSidebarBtn');
+    const backdrop = $('#sidebarBackdrop');
+    const sidebar = $('#projectDetailSidebar');
+
+    if (!closeBtn || !backdrop || !sidebar) return;
+
+    closeBtn.addEventListener('click', closeDetailSidebar);
+    backdrop.addEventListener('click', closeDetailSidebar);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+        closeDetailSidebar();
+      }
+    });
+
+    const editDescBtn = $('#editDescBtn');
+    const cancelDescBtn = $('#cancelDescBtn');
+    const saveDescBtn = $('#saveDescBtn');
+
+    if (editDescBtn) {
+      editDescBtn.addEventListener('click', () => {
+        $('#sidebarDescView').classList.add('hidden');
+        $('#sidebarDescEdit').classList.remove('hidden');
+        $('#descEditActions').classList.remove('hidden');
+        $('#descEditActions').classList.add('flex');
+        $('#sidebarDescEdit').focus();
+      });
+    }
+
+    if (cancelDescBtn) {
+      cancelDescBtn.addEventListener('click', () => {
+        $('#sidebarDescView').classList.remove('hidden');
+        $('#sidebarDescEdit').classList.add('hidden');
+        $('#descEditActions').classList.add('hidden');
+        $('#descEditActions').classList.remove('flex');
+      });
+    }
+
+    if (saveDescBtn) {
+      saveDescBtn.addEventListener('click', () => {
+        const desc = $('#sidebarDescEdit').value.trim();
+        if (currentDetailProjectId && window.ProjectManager) {
+          ProjectManager.updateProject(currentDetailProjectId, { description: desc });
+          $('#sidebarDescView').textContent = desc || '暂无描述';
+        }
+        $('#sidebarDescView').classList.remove('hidden');
+        $('#sidebarDescEdit').classList.add('hidden');
+        $('#descEditActions').classList.add('hidden');
+        $('#descEditActions').classList.remove('flex');
+        if (window.UI && UI.showToast) {
+          UI.showToast('描述已保存', 'success');
+        }
+      });
+    }
+
+    const actionCulling = $('#actionCulling');
+    const actionRetouch = $('#actionRetouch');
+    const actionColor = $('#actionColor');
+    const actionExport = $('#actionExport');
+
+    if (actionCulling) actionCulling.addEventListener('click', () => quickAction('culling'));
+    if (actionRetouch) actionRetouch.addEventListener('click', () => quickAction('retouch'));
+    if (actionColor) actionColor.addEventListener('click', () => quickAction('color'));
+    if (actionExport) actionExport.addEventListener('click', () => quickAction('export'));
+  }
+
+  function openDetailSidebar(projectId) {
+    const sidebar = $('#projectDetailSidebar');
+    if (!sidebar || !window.ProjectManager) return;
+
+    currentDetailProjectId = projectId;
+    const project = ProjectManager.getProject(projectId);
+    if (!project) return;
+
+    $('#sidebarProjectName').textContent = project.name;
+    $('#sidebarClientName').textContent = project.client || '未设置客户';
+
+    const typeInfo = { wedding: '婚礼跟拍', portrait: '人像写真', event: '活动记录', commercial: '商业', other: '其他' };
+    $('#sidebarTypeBadge').textContent = typeInfo[project.type] || '其他';
+    $('#sidebarTypeBadge').className = 'px-2 py-1 rounded-full text-[10px] font-medium type-badge type-badge-' + project.type;
+
+    $('#sidebarStatusBadge').textContent = getStatusLabel(project.status);
+    $('#sidebarStatusBadge').className = 'px-2 py-1 rounded-full text-[10px] font-medium badge badge-' + project.status;
+
+    const coverGradient = $('#sidebarCoverGradient');
+    coverGradient.className = 'absolute inset-0 cover-' + project.type;
+
+    const photoCount = project.photoCount || 0;
+    const keepers = project.keepers || 0;
+    const passRate = photoCount > 0 ? Math.round((keepers / photoCount) * 100) : 0;
+
+    $('#sidebarPhotoCount').textContent = photoCount;
+    $('#sidebarKeepers').textContent = keepers;
+    $('#sidebarPassRate').textContent = passRate + '%';
+
+    const tagsHtml = (project.tags && project.tags.length > 0)
+      ? project.tags.map(t => `<span class="project-tag">${t}</span>`).join('')
+      : '<span class="text-xs text-tertiary-font">暂无标签</span>';
+    $('#sidebarTags').innerHTML = tagsHtml;
+
+    const desc = project.description || '暂无描述';
+    $('#sidebarDescView').textContent = desc;
+    $('#sidebarDescEdit').value = project.description || '';
+
+    const progress = calculateProgress(project);
+    updateWorkflowUI(progress);
+
+    sidebar.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDetailSidebar() {
+    const sidebar = $('#projectDetailSidebar');
+    if (!sidebar) return;
+    sidebar.classList.remove('open');
+    document.body.style.overflow = '';
+    currentDetailProjectId = null;
+  }
+
+  function calculateProgress(project) {
+    const photoCount = project.photoCount || 0;
+    const keepers = project.keepers || 0;
+
+    let step = 0;
+    if (photoCount > 0) step = 1;
+    if (keepers > 0) step = 2;
+    if (project.status === 'completed') step = 6;
+
+    return Math.min(step, 6);
+  }
+
+  function updateWorkflowUI(currentStep) {
+    const steps = $$('.workflow-step');
+    const lines = $$('.workflow-step-line');
+
+    steps.forEach((step, index) => {
+      const circle = step.querySelector('div');
+      if (index < currentStep) {
+        circle.className = 'w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold';
+        circle.style.background = 'var(--brand-green)';
+        circle.style.color = '#fff';
+        circle.style.border = 'none';
+        circle.innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+      } else if (index === currentStep) {
+        circle.className = 'w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold';
+        circle.style.background = 'var(--brand-accent)';
+        circle.style.color = '#fff';
+        circle.style.border = 'none';
+        circle.textContent = index + 1;
+      } else {
+        circle.className = 'w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold';
+        circle.style.background = 'var(--bg-tertiary)';
+        circle.style.color = 'var(--text-tertiary)';
+        circle.style.border = '1px solid var(--border-subtle)';
+        circle.textContent = index + 1;
+      }
+    });
+
+    lines.forEach((line, index) => {
+      if (index < currentStep) {
+        line.style.background = 'var(--brand-green)';
+      } else {
+        line.style.background = 'var(--bg-tertiary)';
+      }
+    });
+
+    const percent = Math.round((currentStep / 6) * 100);
+    const percentEl = $('#sidebarProgressPercent');
+    if (percentEl) percentEl.textContent = percent + '%';
+  }
+
+  function quickAction(action) {
+    if (!currentDetailProjectId || !window.ProjectManager) return;
+
+    ProjectManager.setCurrentProject(currentDetailProjectId);
+
+    const pageMap = {
+      culling: 'culling.html',
+      retouch: 'retouching.html',
+      color: 'colorgrading.html'
+    };
+
+    if (pageMap[action]) {
+      if (window.UI && UI.showToast) {
+        UI.showToast('正在跳转...', 'info');
+      }
+      setTimeout(() => {
+        window.location.href = pageMap[action];
+      }, 300);
+    } else if (action === 'export') {
+      if (window.UI && UI.showToast) {
+        UI.showToast('导出功能开发中...', 'info');
+      }
+    }
+  }
+
+  // ========== Task 4: Batch Mode ==========
+  function initBatchMode() {
+    const batchBtn = $('#batchModeBtn');
+    const exitBtn = $('#exitBatchModeBtn');
+    const selectAll = $('#selectAllCheckbox');
+    const batchArchive = $('#batchArchiveBtn');
+    const batchDelete = $('#batchDeleteBtn');
+    const batchExport = $('#batchExportBtn');
+
+    if (!batchBtn) return;
+
+    batchBtn.addEventListener('click', enterBatchMode);
+    if (exitBtn) exitBtn.addEventListener('click', exitBatchMode);
+
+    if (selectAll) {
+      selectAll.addEventListener('change', (e) => {
+        if (e.target.checked) {
+          selectAllProjects();
+        } else {
+          deselectAllProjects();
+        }
+      });
+    }
+
+    if (batchArchive) {
+      batchArchive.addEventListener('click', () => {
+        if (selectedProjectIds.size === 0) return;
+        const count = selectedProjectIds.size;
+        if (window.UI && UI.showToast) {
+          UI.showToast(`已归档 ${count} 个项目`, 'success');
+        }
+        selectedProjectIds.forEach(id => {
+          if (window.ProjectManager) {
+            const p = ProjectManager.getProject(id);
+            if (p && p.status !== 'archived') {
+              ProjectManager.archiveProject(id);
+            }
+          }
+        });
+        exitBatchMode();
+        refreshProjects();
+      });
+    }
+
+    if (batchDelete) {
+      batchDelete.addEventListener('click', () => {
+        if (selectedProjectIds.size === 0) return;
+        const count = selectedProjectIds.size;
+        if (confirm(`确定要删除选中的 ${count} 个项目吗？此操作无法撤销。`)) {
+          selectedProjectIds.forEach(id => {
+            if (window.ProjectManager) {
+              ProjectManager.deleteProject(id);
+            }
+          });
+          if (window.UI && UI.showToast) {
+            UI.showToast(`已删除 ${count} 个项目`, 'success');
+          }
+          exitBatchMode();
+          refreshProjects();
+        }
+      });
+    }
+
+    if (batchExport) {
+      batchExport.addEventListener('click', () => {
+        if (selectedProjectIds.size === 0) return;
+        if (window.UI && UI.showToast) {
+          UI.showToast(`正在导出 ${selectedProjectIds.size} 个项目...`, 'info');
+        }
+      });
+    }
+
+    const observer = new MutationObserver(() => {
+      if (batchMode) {
+        injectBatchCheckboxes();
+        bindBatchCheckboxEvents();
+      }
+    });
+    const grid = $('#projectsGrid');
+    if (grid) {
+      observer.observe(grid, { childList: true, subtree: true });
+    }
+  }
+
+  function enterBatchMode() {
+    batchMode = true;
+    selectedProjectIds.clear();
+
+    const batchBar = $('#batchActionBar');
+    const normalToolbar = $('#normalToolbar');
+    const grid = $('#projectsGrid');
+
+    if (batchBar) {
+      batchBar.classList.remove('hidden');
+      batchBar.classList.add('visible');
+    }
+    if (normalToolbar) {
+      normalToolbar.classList.add('hidden');
+    }
+    if (grid) {
+      grid.classList.add('batch-mode');
+    }
+
+    injectBatchCheckboxes();
+    bindBatchCheckboxEvents();
+    updateBatchSelectionUI();
+  }
+
+  function exitBatchMode() {
+    batchMode = false;
+    selectedProjectIds.clear();
+
+    const batchBar = $('#batchActionBar');
+    const normalToolbar = $('#normalToolbar');
+    const grid = $('#projectsGrid');
+
+    if (batchBar) {
+      batchBar.classList.add('hidden');
+      batchBar.classList.remove('visible');
+    }
+    if (normalToolbar) {
+      normalToolbar.classList.remove('hidden');
+    }
+    if (grid) {
+      grid.classList.remove('batch-mode');
+    }
+
+    $$('.project-card.selected').forEach(c => c.classList.remove('selected'));
+    $$('.batch-checkbox').forEach(c => c.remove());
+
+    const selectAll = $('#selectAllCheckbox');
+    if (selectAll) selectAll.checked = false;
+  }
+
+  function injectBatchCheckboxes() {
+    if (!batchMode) return;
+
+    $$('.project-card').forEach(card => {
+      if (card.querySelector('.batch-checkbox')) return;
+
+      const checkbox = document.createElement('div');
+      checkbox.className = 'batch-checkbox';
+      checkbox.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      `;
+
+      const cover = card.querySelector('.project-cover');
+      if (cover) {
+        cover.appendChild(checkbox);
+      }
+
+      const projectId = card.dataset.projectId;
+      if (selectedProjectIds.has(projectId)) {
+        checkbox.classList.add('checked');
+        card.classList.add('selected');
+      }
+    });
+  }
+
+  function bindBatchCheckboxEvents() {
+    if (!batchMode) return;
+
+    $$('.project-card').forEach(card => {
+      const projectId = card.dataset.projectId;
+      const checkbox = card.querySelector('.batch-checkbox');
+
+      if (checkbox && !checkbox.dataset.bound) {
+        checkbox.dataset.bound = 'true';
+
+        checkbox.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleProjectSelection(projectId);
+        });
+
+        card.addEventListener('click', (e) => {
+          if (!batchMode) return;
+          if (e.target.closest('.project-more-btn') || e.target.closest('.card-popover-menu')) return;
+          if (e.target.closest('.project-actions-overlay')) return;
+          e.stopPropagation();
+          toggleProjectSelection(projectId);
+        });
+      }
+    });
+  }
+
+  function toggleProjectSelection(projectId) {
+    if (selectedProjectIds.has(projectId)) {
+      selectedProjectIds.delete(projectId);
+    } else {
+      selectedProjectIds.add(projectId);
+    }
+    updateBatchSelectionUI();
+  }
+
+  function selectAllProjects() {
+    $$('.project-card').forEach(card => {
+      selectedProjectIds.add(card.dataset.projectId);
+    });
+    updateBatchSelectionUI();
+  }
+
+  function deselectAllProjects() {
+    selectedProjectIds.clear();
+    updateBatchSelectionUI();
+  }
+
+  function updateBatchSelectionUI() {
+    const count = selectedProjectIds.size;
+    const countEl = $('#selectedCount');
+    if (countEl) countEl.textContent = `已选择 ${count} 个项目`;
+
+    const selectAll = $('#selectAllCheckbox');
+    const totalCards = $$('.project-card').length;
+    if (selectAll) {
+      selectAll.checked = totalCards > 0 && count === totalCards;
+      selectAll.indeterminate = count > 0 && count < totalCards;
+    }
+
+    $$('.project-card').forEach(card => {
+      const id = card.dataset.projectId;
+      const checkbox = card.querySelector('.batch-checkbox');
+      const isSelected = selectedProjectIds.has(id);
+      card.classList.toggle('selected', isSelected);
+      if (checkbox) {
+        checkbox.classList.toggle('checked', isSelected);
+      }
+    });
+  }
+
+  function refreshProjects() {
+    if (typeof window.renderProjects === 'function') {
+      window.renderProjects();
+    }
+    if (typeof window.updateStats === 'function') {
+      window.updateStats();
+    }
+    if (typeof window.updateProjectContext === 'function') {
+      window.updateProjectContext();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNewFeatures);
+  } else {
+    initNewFeatures();
+  }
+})();
+</script>
+
+</body>
+</html>

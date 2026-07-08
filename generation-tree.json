@@ -1,0 +1,61 @@
+{
+  "nodeId": "root",
+  "kind": "project-shell",
+  "pageIds": ["page-culling", "page-arena", "page-retouching", "page-colorgrading", "page-workflow"],
+  "output": "partials/project-shell.html",
+  "sharedRegions": ["header", "tab-navigation", "footer-tips"],
+  "privateRegions": [],
+  "status": "planned",
+  "children": [
+    {
+      "nodeId": "gen-page-culling",
+      "kind": "page-leaf",
+      "pageIds": ["page-culling"],
+      "output": "pages/culling.html",
+      "sharedRegions": [],
+      "privateRegions": ["culling-controls", "gallery-grid", "detail-table", "progress-bar"],
+      "status": "planned",
+      "children": []
+    },
+    {
+      "nodeId": "gen-page-arena",
+      "kind": "page-leaf",
+      "pageIds": ["page-arena"],
+      "output": "pages/arena.html",
+      "sharedRegions": [],
+      "privateRegions": ["arena-compare", "vote-buttons", "group-progress"],
+      "status": "planned",
+      "children": []
+    },
+    {
+      "nodeId": "gen-page-retouching",
+      "kind": "page-leaf",
+      "pageIds": ["page-retouching"],
+      "output": "pages/retouching.html",
+      "sharedRegions": [],
+      "privateRegions": ["retouch-controls", "before-after-slider", "image-preview"],
+      "status": "planned",
+      "children": []
+    },
+    {
+      "nodeId": "gen-page-colorgrading",
+      "kind": "page-leaf",
+      "pageIds": ["page-colorgrading"],
+      "output": "pages/colorgrading.html",
+      "sharedRegions": [],
+      "privateRegions": ["color-controls", "image-comparison", "reference-panel", "audit-log"],
+      "status": "planned",
+      "children": []
+    },
+    {
+      "nodeId": "gen-page-workflow",
+      "kind": "page-leaf",
+      "pageIds": ["page-workflow"],
+      "output": "pages/workflow.html",
+      "sharedRegions": [],
+      "privateRegions": ["workflow-action-bar", "io-params", "progress-preview", "gallery-failures"],
+      "status": "planned",
+      "children": []
+    }
+  ]
+}

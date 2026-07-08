@@ -1,0 +1,232 @@
+{
+  "data": [
+    {
+      "id": "page-culling",
+      "title": "智能选片",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1750886400000,
+      "canvasData": {
+        "x": 0,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/culling.html",
+        "interactions": [
+          {
+            "domId": "tab-arena",
+            "targetPageId": "page-arena"
+          },
+          {
+            "domId": "tab-retouching-back-2",
+            "targetPageId": "page-retouching",
+            "hideEdge": true
+          },
+          {
+            "domId": "tab-colorgrading-back-3",
+            "targetPageId": "page-colorgrading",
+            "hideEdge": true
+          },
+          {
+            "domId": "tab-workflow-back-4",
+            "targetPageId": "page-workflow",
+            "hideEdge": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-arena",
+      "title": "照片去重",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1750886400000,
+      "canvasData": {
+        "x": 620,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/arena.html",
+        "interactions": [
+          {
+            "domId": "tab-retouching",
+            "targetPageId": "page-retouching"
+          },
+          {
+            "domId": "tab-culling-back",
+            "targetPageId": "page-culling",
+            "hideEdge": true
+          },
+          {
+            "domId": "tab-colorgrading-back",
+            "targetPageId": "page-colorgrading",
+            "hideEdge": true
+          },
+          {
+            "domId": "tab-workflow-back",
+            "targetPageId": "page-workflow",
+            "hideEdge": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-retouching",
+      "title": "照片精修",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1750886400000,
+      "canvasData": {
+        "x": 1240,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/retouching.html",
+        "interactions": [
+          {
+            "domId": "tab-colorgrading",
+            "targetPageId": "page-colorgrading"
+          },
+          {
+            "domId": "tab-culling-back-2",
+            "targetPageId": "page-culling",
+            "hideEdge": true
+          },
+          {
+            "domId": "tab-arena-back",
+            "targetPageId": "page-arena",
+            "hideEdge": true
+          },
+          {
+            "domId": "tab-workflow-back-2",
+            "targetPageId": "page-workflow",
+            "hideEdge": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-colorgrading",
+      "title": "AI 调色",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1750886400000,
+      "canvasData": {
+        "x": 1860,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/colorgrading.html",
+        "interactions": [
+          {
+            "domId": "tab-workflow",
+            "targetPageId": "page-workflow"
+          },
+          {
+            "domId": "tab-culling-back-3",
+            "targetPageId": "page-culling",
+            "hideEdge": true
+          },
+          {
+            "domId": "tab-arena-back-2",
+            "targetPageId": "page-arena",
+            "hideEdge": true
+          },
+          {
+            "domId": "tab-retouching-back",
+            "targetPageId": "page-retouching",
+            "hideEdge": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-workflow",
+      "title": "批量工作流",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1750886400000,
+      "canvasData": {
+        "x": 2480,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/workflow.html",
+        "interactions": [
+          {
+            "domId": "tab-culling-back-4",
+            "targetPageId": "page-culling",
+            "hideEdge": true
+          },
+          {
+            "domId": "tab-arena-back-3",
+            "targetPageId": "page-arena",
+            "hideEdge": true
+          },
+          {
+            "domId": "tab-retouching-back-2",
+            "targetPageId": "page-retouching",
+            "hideEdge": true
+          },
+          {
+            "domId": "tab-colorgrading-back",
+            "targetPageId": "page-colorgrading",
+            "hideEdge": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "image-001",
+      "title": "工作室暗色主视觉",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1750886400000,
+      "canvasData": {
+        "x": 0,
+        "y": 458
+      },
+      "devMetadata": {
+        "imageSrc": "assets/hero-studio-dark.jpg"
+      }
+    },
+    {
+      "id": "image-002",
+      "title": "照片精修样片",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1750886400000,
+      "canvasData": {
+        "x": 620,
+        "y": 458
+      },
+      "devMetadata": {
+        "imageSrc": "assets/portrait-sample.jpg"
+      }
+    },
+    {
+      "id": "image-003",
+      "title": "婚礼摄影场景",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1750886400000,
+      "canvasData": {
+        "x": 1240,
+        "y": 458
+      },
+      "devMetadata": {
+        "imageSrc": "assets/wedding-scene.jpg"
+      }
+    }
+  ],
+  "config": {
+    "autoLayout": true,
+    "deviceType": "desktop",
+    "projectName": "AI Photo Studio 智能修图工作站"
+  }
+}
