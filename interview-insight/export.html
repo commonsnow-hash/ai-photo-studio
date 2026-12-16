@@ -126,6 +126,21 @@
             <p class="setting-note">解说由本地 Mock provider 生成，仅使用描述性读数；不含任何判断性表述。</p>
           </section>
 
+          <section class="panel" aria-labelledby="subtitleTitle">
+            <div class="panel-head">
+              <h2 class="panel-title" id="subtitleTitle">字幕来源</h2>
+              <span class="mono-tag" id="subtitleTag">合成脚本</span>
+            </div>
+            <p class="setting-note" id="subtitleStatus">正在读取字幕轨…</p>
+            <div class="result-actions">
+              <button class="btn btn-outline btn-sm" type="button" id="importSubtitleBtn">导入 SRT / VTT</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="speechBtn">浏览器转写</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="clearSubtitleBtn">清除</button>
+            </div>
+            <input type="file" id="subtitleFile" accept=".srt,.vtt,text/vtt" hidden>
+            <p class="setting-note" id="speechNote" hidden></p>
+          </section>
+
           <section class="panel export-panel" aria-labelledby="exportTitle">
             <div class="panel-head">
               <h2 class="panel-title" id="exportTitle">导出</h2>

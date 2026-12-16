@@ -4,7 +4,7 @@
    ========================================================================== */
 
 import {
-  CLIPS, EVENT_TYPES, METRICS, getClip, buildAnalysis, formatTime, formatTimeCs,
+  CLIPS, EVENT_TYPES, METRICS, getClip, buildSampleAnalysis, formatTime, formatTimeCs,
 } from './data.js';
 import {
   mountChrome, icon, faceSceneSvg, escapeHtml, showToast, openModal, closeModal,
@@ -123,7 +123,7 @@ async function bootstrap() {
   }
 
   if (requestedView === 'result') {
-    analysis = buildAnalysis(clip, { granularity: settings.granularity });
+    analysis = await buildSampleAnalysis(clip, { granularity: settings.granularity });
     await saveAnalysis(analysis);
     setView('result');
     renderResult();
@@ -299,7 +299,7 @@ function bindVideoEvents(video) {
 }
 
 /* ==========================================================================
-   Sample analysis（合成样片 · 预置特征）
+   Sample analysis（合成样片 · 真实推理）
    ========================================================================== */
 
 function startSampleAnalysis() {
@@ -319,7 +319,7 @@ function startSampleAnalysis() {
   analysisTimer = window.setInterval(() => {
     const pct = Math.min(100, Math.round(((performance.now() - startedAt) / durationMs) * 100));
     const stepIndex = Math.min(4, Math.floor(pct / 20));
-    updateProgress(pct, stepIndex, '合成样片 · 预置特征 + 真实音轨');
+    updateProgress(pct, stepIndex, '合成样片 · MediaPipe 真实面部推理 + 真实音轨');
     if (pct >= 100) {
       clearInterval(analysisTimer);
       analysisTimer = null;
@@ -330,7 +330,7 @@ function startSampleAnalysis() {
 
 async function finishSampleAnalysis() {
   $('stagePanel').classList.remove('is-scanning');
-  analysis = buildAnalysis(clip, { granularity: settings.granularity });
+  analysis = await buildSampleAnalysis(clip, { granularity: settings.granularity });
   await saveAnalysis(analysis);
   setView('result');
   renderResult();
@@ -539,7 +539,7 @@ function renderResult() {
     </div>`).join('');
 
   $('stageSource').textContent = a.synthetic
-    ? '合成样片 · 真实视频 + 预置特征'
+    ? '合成样片 · 真实视频 + MediaPipe 真实推理'
     : (a.compute?.face === 'mock' ? '本地音频 · 面部模拟' : '本地真实计算');
   renderProvenance(a);
   renderFaceAlert(a);
@@ -577,8 +577,8 @@ function renderProvenance(a) {
   if (a.synthetic) {
     items.push(['video', '合成素材 · AI 生成人物 + 合成音轨']);
     items.push(['wave', '音频 · 离线 YIN / RMS 预计算']);
-    items.push(['scan', '面部 · 与画面切换点对齐的预置轨迹']);
-    items.push(['sparkles', '解读 · 预置描述性文本']);
+    items.push(['scan', `面部 · MediaPipe 本地推理（${a.faceStats?.landmarkCount || 0} 点 / ${a.faceStats?.blendshapeCount || 0} blendshape）`]);
+    items.push(['sparkles', '解读 · 本地规则生成']);
     items.push(['gauge', `${compute.gridStep ? `${Math.round(compute.gridStep * 1000)}ms` : '100ms'} 网格 · ${a.events.length} 个事件`]);
   } else {
     const audioLabel = compute.audio === 'web-audio-yin' ? '音频 · Web Audio + YIN（真实）' : '音频 · 不可用';
@@ -600,7 +600,7 @@ function renderFaceAlert(a) {
   const compute = a.compute || {};
   const messages = [];
   if (a.synthetic) {
-    messages.push('这是一个<strong>合成样片</strong>：人物、语音、字幕均为虚构；音频特征来自真实音轨的离线预计算，面部轨迹为预置描述。');
+    messages.push(`这是一个<strong>合成样片</strong>：人物、语音为合成内容，原话来自<strong>合成脚本</strong>；音频特征取自真实音轨，面部特征由 MediaPipe 在本地真实推理（${a.faceStats?.samples || 0} 帧 / 检出率 ${Math.round((a.faceStats?.detectionRate || 0) * 100)}%）。`);
   }
   if (compute.face === 'mock') {
     messages.push(`面部通道当前为<strong>模拟数据</strong>${compute.faceMockReason ? `（${escapeHtml(compute.faceMockReason)}）` : ''}。面部曲线与标记并不来自真实画面，仅用于验证界面与数据链路。`);
@@ -1019,7 +1019,7 @@ function updatePlayhead(autoScroll = false) {
   if (segment) {
     $('stageSegment').textContent = `${segment.speaker} · ${formatTimeCs(segment.start)}–${formatTimeCs(segment.end)}`;
     const shortRole = segment.role === 'host' ? '主持人' : '受访者';
-    $('stageSpeaker').textContent = highlight ? `${shortRole} · 特写` : shortRole;
+    $('stageSpeaker').textContent = `${highlight ? `${shortRole} · 特写` : shortRole}${analysis.script ? ' · 合成脚本' : ''}`;
     $('stageCaption').innerHTML = highlightCaption(segment.caption, segment.emphasis?.word);
   }
   renderNarrationLine();
@@ -1518,7 +1518,7 @@ function selectEvent(ev, { seek = true } = {}) {
       <div class="detail-cell"><span>置信度</span><strong>${confidence}</strong></div>
     </div>
     <p class="detail-text">${escapeHtml(ev.note)}</p>
-    <p class="detail-disclaimer">描述性提示：面部动作与语音读数可能与表达节奏、话题内容、镜头角度或个体习惯有关，不能用于推断真实状态或表述真伪。${analysis.synthetic ? '当前为合成样片，面部轨迹为预置描述。' : (analysis.compute?.face === 'mock' ? '当前面部通道为模拟数据。' : '')}</p>
+    <p class="detail-disclaimer">描述性提示：面部动作与语音读数可能与表达节奏、话题内容、镜头角度或个体习惯有关，不能用于推断真实状态或表述真伪。${analysis.synthetic ? '当前为合成样片，面部特征为 MediaPipe 本地真实推理结果。' : (analysis.compute?.face === 'unavailable' ? '本次未检出面部，面部通道为空。' : '')}</p>
     <div class="detail-actions">
       <button class="btn btn-soft btn-sm" type="button" data-seek="${ev.t}">
         ${icon('play')}定位到 ${formatTimeCs(ev.t)}

@@ -6,6 +6,7 @@
    ========================================================================== */
 
 import { narrationAt, narrationTokens } from './narration.js';
+import { cueAt } from '../subtitles.js';
 
 export const FILM = { width: 1920, height: 1080, fps: 30, closing: 3 };
 
@@ -98,6 +99,7 @@ export function createComposer({ canvas, video, analysis, clip, narration, optio
   const state = {
     rail: options?.rail !== false,
     subtitles: options?.subtitles !== false,
+    transcript: options?.transcript || null,
   };
 
   const track = analysis?.faceTrack || {};
@@ -449,15 +451,23 @@ export function createComposer({ canvas, video, analysis, clip, narration, optio
       void space;
     });
 
-    // 原话字幕（双轨：解说 + 台词）
+    // 原话轨：真实转写 > 合成脚本 > 未提供转写
+    const cue = state.transcript ? cueAt(state.transcript.cues, t) : null;
     const segment = (analysis.segments || []).find((s) => t >= s.start && t < s.end);
-    if (segment) {
-      const caption = segment.caption.replace(/[{}]/g, '');
-      font(ctx, 15, 400, false);
-      ctx.fillStyle = 'rgba(234, 245, 240, 0.5)';
-      ctx.textAlign = 'center';
-      ctx.fillText(`${segment.role === 'host' ? '主持人' : '受访者'}原话：${caption}`, x + w / 2, y + h - (state.rail ? 8 : 24));
-    }
+    const caption = cue
+      ? cue.text
+      : (analysis.script && segment ? segment.caption.replace(/[{}]/g, '') : null);
+    const prefix = cue
+      ? (state.transcript?.source === 'speech' ? '识别转写：' : '导入字幕：')
+      : (analysis.script && segment ? '原话（合成脚本）：' : '');
+    font(ctx, 15, 400, false);
+    ctx.fillStyle = cue ? 'rgba(234, 245, 240, 0.62)' : 'rgba(234, 245, 240, 0.45)';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      caption ? `${prefix}${caption}` : '未提供转写',
+      x + w / 2,
+      y + h - (state.rail ? 8 : 24),
+    );
   }
 
   /* ---------- 右栏证据卡 ---------- */

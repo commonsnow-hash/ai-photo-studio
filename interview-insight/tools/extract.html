@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>特征提取（开发工具）</title></head>
+<body>
+<video id="v" muted playsinline preload="auto" hidden></video>
+<script type="module">
+import { FaceTracker } from '../js/pipeline/face-tracker.js';
+
+const video = document.getElementById('v');
+const canvas = document.createElement('canvas');
+
+function waitEvent(el, name, timeout = 8000) {
+  return new Promise((resolve) => {
+    const done = () => { el.removeEventListener(name, done); resolve(); };
+    el.addEventListener(name, done, { once: true });
+    setTimeout(done, timeout);
+  });
+}
+
+window.__extract = async (src, { fps = 2 } = {}) => {
+  const tracker = new FaceTracker({ onStatus: (s) => console.log('[extract]', s) });
+  const initStart = performance.now();
+  const backend = await tracker.init();
+  const initMs = performance.now() - initStart;
+
+  // python -m http.server 不支持 Range，先取成 Blob，保证逐点 seek 生效
+  const blob = await fetch(src).then((r) => r.blob());
+  const objectUrl = URL.createObjectURL(blob);
+  video.src = objectUrl;
+  video.load();
+  await waitEvent(video, 'loadedmetadata');
+  const duration = video.duration;
+  if (!video.videoWidth) await waitEvent(video, 'loadeddata');
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  const samples = [];
+  const step = 1 / fps;
+  const started = performance.now();
+  for (let t = 0; t < duration - 0.001; t += step) {
+    video.currentTime = Math.min(duration - 0.05, t);
+    await waitEvent(video, 'seeked', 3000);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    let sample;
+    try {
+      sample = tracker.detect(canvas, Math.max(1, Math.round(t * 1000)));
+    } catch (error) {
+      sample = { present: false, error: String(error.message || error) };
+    }
+    const blendshapes = ['jawOpen', 'mouthSmileLeft', 'mouthSmileRight'];    samples.push({
+      t: Number(t.toFixed(3)),
+      present: Boolean(sample.present),
+      confidence: sample.confidence ?? 0,
+      box: sample.box ?? null,
+      roll: sample.roll ?? 0,
+      signals: sample.signals ?? null,
+      landmarkCount: sample.landmarkCount || 0,
+      blendshapeCount: sample.blendshapeCount || 0,
+      detector: sample.detector || tracker.backend,
+      error: sample.error || null,
+      ...(sample.jawOpen !== undefined ? { jawOpen: sample.jawOpen } : {}),
+      _bs: blendshapes,
+    });
+  }
+  const detectMs = performance.now() - started;
+  const detected = samples.filter((s) => s.present).length;
+  tracker.close();
+  return {
+    backend,
+    duration,
+    videoWidth: video.videoWidth,
+    videoHeight: video.videoHeight,
+    fps,
+    frames: samples.length,
+    detected,
+    detectionRate: samples.length ? Number((detected / samples.length).toFixed(3)) : 0,
+    landmarkCount: Math.max(0, ...samples.map((s) => s.landmarkCount || 0)),
+    blendshapeCount: Math.max(0, ...samples.map((s) => s.blendshapeCount || 0)),
+    initMs: Math.round(initMs),
+    detectMs: Math.round(detectMs),
+    perFrameMs: samples.length ? Math.round(detectMs / samples.length) : 0,
+    samples,
+  };
+};
+window.__ready = true;
+</script>
+</body>
+</html>

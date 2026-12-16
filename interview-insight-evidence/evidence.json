@@ -1,0 +1,101 @@
+{
+  "generatedAt": "2026-12-16T12:17:55.205Z",
+  "environment": {
+    "browser": "Chromium (headless)",
+    "mediapipe": "内置 vendor/mediapipe（tasks-vision 0.10.14 + face_landmarker float16）",
+    "notes": "所有推理在浏览器本地完成，无 CDN、无上传"
+  },
+  "realPipeline": {
+    "elapsedMs": 2658,
+    "duration": 13,
+    "faceSource": "mediapipe-cpu",
+    "faceLabel": "MediaPipe Face Landmarker · CPU",
+    "faceFallbackReason": null,
+    "frames": 131,
+    "faceSamples": 27,
+    "warnings": [],
+    "events": 2,
+    "highlights": 4,
+    "narrationProvider": "rules-v1",
+    "narrationLabel": "本地规则生成",
+    "narrationLines": 5,
+    "audio": {
+      "medianPitch": 172.5,
+      "peakPitch": 236.1,
+      "peakAt": 12.3,
+      "silences": 4,
+      "silenceTotal": 2.1,
+      "pitchGridPoints": 7,
+      "rateMean": 3.55
+    },
+    "faceConfidenceMean": 0.845,
+    "landmarkCount": 478,
+    "blendshapeCount": 52
+  },
+  "featureFiles": [
+    {
+      "clip": "sample-studio-01",
+      "source": "mediapipe-cpu",
+      "fps": 2,
+      "frames": 26,
+      "detected": 26,
+      "detectionRate": 1,
+      "landmarkCount": 478,
+      "blendshapeCount": 52,
+      "perFrameMs": 90,
+      "generatedAt": "2026-12-16T12:10:36.552Z"
+    },
+    {
+      "clip": "sample-studio-02",
+      "source": "mediapipe-cpu",
+      "fps": 2,
+      "frames": 26,
+      "detected": 25,
+      "detectionRate": 0.962,
+      "landmarkCount": 478,
+      "blendshapeCount": 52,
+      "perFrameMs": 86,
+      "generatedAt": "2026-12-16T12:10:38.929Z"
+    },
+    {
+      "clip": "sample-studio-03",
+      "source": "mediapipe-cpu",
+      "fps": 2,
+      "frames": 28,
+      "detected": 27,
+      "detectionRate": 0.964,
+      "landmarkCount": 478,
+      "blendshapeCount": 52,
+      "perFrameMs": 72,
+      "generatedAt": "2026-12-16T12:10:41.072Z"
+    }
+  ],
+  "export": {
+    "file": "interview-insight-film/sample-studio-01-rail.mp4",
+    "meta": [
+      "文件interview-insight-sample-studio-01-rail-20261216T121754.mp4",
+      "格式MP4 · H.264 + Opus 音轨",
+      "画面1920×1080 · 30fps",
+      "时长16.0 秒（片段 13.0s + 免责页 3s）",
+      "音轨样片原声（Opus 128kbps）",
+      "大小2.4 MB",
+      "耗时16.2 秒",
+      "兼容MP4 容器内为 Opus 音轨（Chrome 原生录制限制）；Safari / QuickTime 可能无法播放声音，可在剪辑软件转码为 AAC。"
+    ],
+    "narrationTag": "本地规则生成 · 无 TTS",
+    "subtitleTag": "合成脚本",
+    "ffprobe": {
+      "duration": 16.159792,
+      "size_bytes": 2495102,
+      "video": "h264 1920x1080 ~29.75fps",
+      "audio": "opus 48kHz stereo",
+      "volume": "mean -22.6 dB / max -11.8 dB",
+      "checked_at": "2026-12-16"
+    }
+  },
+  "limitations": [
+    "未找到可下载的公共领域/CC 授权真人访谈视频（wikimedia 等域名不可达），本轮使用 AI 合成样片；但面部、音频特征均由真实推理产生，特征文件与推理日志可复核。",
+    "MP4 容器内音轨为 Opus（Chrome 原生录制限制）。",
+    "模型解说需外部 OpenAI 兼容接口与密钥，未配置时使用本地规则引擎并标注。"
+  ]
+}

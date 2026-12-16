@@ -4,6 +4,7 @@
    ========================================================================== */
 
 import { createInterpreter } from '../pipeline/interpreter.js';
+import { loadModelConfig, requestNarration } from '../insight/model.js';
 
 function formatCs(seconds) {
   const safe = Math.max(0, Number(seconds) || 0);
@@ -32,7 +33,7 @@ const FALLBACK = {
  * @param {object} analysis 合成样片分析结果
  * @param {object} options  { providerId }
  */
-export async function buildNarration(analysis, { providerId = 'mock' } = {}) {
+export async function buildNarration(analysis, { providerId = 'mock', modelConfig = null, signal } = {}) {
   if (!analysis) return { ...FALLBACK, lines: FALLBACK.lines.map((l) => ({ ...l, duration: analysis?.duration })) };
   const context = {
     duration: analysis.duration,
@@ -68,13 +69,53 @@ export async function buildNarration(analysis, { providerId = 'mock' } = {}) {
     }))
     .sort((a, b) => a.start - b.start);
 
-  return {
+  const base = {
     ...result,
+    providerLabel: '本地规则生成',
     duration: analysis.duration,
     lines,
     closing: result.closing || FALLBACK.closing,
     disclaimer: analysis.disclaimer,
+    modelUsed: false,
+    modelError: null,
   };
+
+  // 可选：已配置 OpenAI 兼容接口时，用模型改写文案；失败回退规则引擎并标注
+  const config = modelConfig || loadModelConfig();
+  if (!config) return base;
+
+  try {
+    const context = {
+      clipTitle: analysis.clipTitle,
+      duration: analysis.duration,
+      metrics: {
+        pitchMedian: analysis.pitchStats?.median ?? null,
+        pitchPeak: analysis.pitchStats?.peak ?? null,
+        silences: (analysis.silences || []).length,
+        events: (analysis.events || []).length,
+        faceDetected: analysis.faceStats?.detected ?? 0,
+        faceSamples: analysis.faceStats?.samples ?? 0,
+      },
+    };
+    const texts = await requestNarration(config, { context, lines, signal });
+    return {
+      ...base,
+      provider: `model:${config.model}`,
+      providerLabel: `模型生成 · ${config.model}`,
+      modelUsed: true,
+      lines: lines.map((line, index) => ({
+        ...line,
+        text: texts[index],
+        emphasis: (line.emphasis || []).filter((word) => texts[index].includes(word)),
+      })),
+    };
+  } catch (error) {
+    return {
+      ...base,
+      modelError: error.message,
+      providerLabel: '本地规则生成（模型调用失败已回退）',
+    };
+  }
 }
 
 export function narrationAt(narration, t) {

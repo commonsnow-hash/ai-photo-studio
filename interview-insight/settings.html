@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>模型设置 · 访谈表达节奏观察</title>
+  <meta name="description" content="配置 OpenAI 兼容接口用于生成解说字幕；密钥仅保存在浏览器本地。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fafafa'/%3E%3Cpath d='M4 16h3l2.5-8 4 16 3.5-11 2.5 7 2-4h6' fill='none' stroke='%230a0a0a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="colors_and_type.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/a11y.css">
+  <link rel="stylesheet" href="css/workspace.css">
+  <link rel="stylesheet" href="css/export.css">
+  <style>
+    .settings-wrap { max-width: 760px; margin: 0 auto; }
+    .settings-panel { padding: 18px 20px 20px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+    .field label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary); }
+    .field input {
+      height: 38px; padding: 0 12px; border-radius: 8px;
+      border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.02);
+      color: var(--text-primary); font-size: 13px; font-family: var(--font-mono);
+    }
+    .field input:focus-visible { outline: 2px solid var(--brand-green); outline-offset: 1px; }
+    .settings-actions { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+    .settings-status { margin-top: 14px; font-size: 12px; line-height: 1.7; color: var(--text-tertiary); }
+    .settings-status strong { color: var(--text-secondary); }
+    .settings-list { margin-top: 12px; display: grid; gap: 8px; font-size: 12px; line-height: 1.7; color: var(--text-tertiary); }
+    .settings-list code { font-family: var(--font-mono); color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header id="chrome"></header>
+
+  <main id="main" class="page-main">
+    <div class="page-wrap">
+      <div class="workspace-topbar">
+        <a class="back-link" href="index.html">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          素材库
+        </a>
+        <div class="workspace-heading">
+          <h1>模型设置</h1>
+          <div class="workspace-sub"><span>解说生成</span><span class="dot" aria-hidden="true"></span><span>OpenAI 兼容接口</span></div>
+        </div>
+        <div class="workspace-actions">
+          <span class="status-chip" id="statusChip" role="status" aria-live="polite">
+            <span class="status-dot"></span><span id="statusText">读取中</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="boundary-strip" role="note">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        <div>
+          <strong>技术演示，不构成事实判断。</strong>
+          配置模型仅用于把已算出的描述性指标改写为解说字幕；不上传音视频、不上传逐字稿。未配置或调用失败时，自动使用本地规则引擎并在界面标注。
+        </div>
+        <button class="boundary-link" type="button" data-open-boundary>边界说明</button>
+      </div>
+
+      <div class="settings-wrap">
+        <section class="panel settings-panel" aria-labelledby="modelTitle">
+          <div class="panel-head">
+            <h2 class="panel-title" id="modelTitle">OpenAI 兼容接口</h2>
+            <span class="mono-tag">仅存本机</span>
+          </div>
+
+          <div class="field">
+            <label for="endpointInput">Endpoint</label>
+            <input id="endpointInput" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+              placeholder="https://api.example.com/v1">
+          </div>
+          <div class="field">
+            <label for="modelInput">Model</label>
+            <input id="modelInput" type="text" autocomplete="off" spellcheck="false" placeholder="gpt-4o-mini / qwen-plus …">
+          </div>
+          <div class="field">
+            <label for="keyInput">API Key</label>
+            <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…">
+          </div>
+
+          <div class="settings-actions">
+            <button class="btn btn-accent btn-sm" type="button" id="saveBtn">保存配置</button>
+            <button class="btn btn-outline btn-sm" type="button" id="testBtn">测试连接</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="clearBtn">清除配置</button>
+          </div>
+
+          <p class="settings-status" id="statusBox" role="status" aria-live="polite">密钥只写入浏览器 localStorage，不会上传到任何服务器，也不会写入日志。</p>
+
+          <div class="settings-list">
+            <div>· 请求地址为 <code class="mono">POST {endpoint}/chat/completions</code>，兼容 OpenAI、vLLM、Ollama 等实现。</div>
+            <div>· 只发送已聚合的描述性指标与规则草稿，不发送音视频、逐帧图像或原始逐字稿。</div>
+            <div>· 模型返回内容会经过禁用词校验（说谎 / 可信度 / 测谎 / 情绪识别 等），不通过则回退规则引擎。</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="js/settings.js"></script>
+</body>
+</html>

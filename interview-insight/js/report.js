@@ -141,15 +141,15 @@ function renderReport() {
       </div>
       <div class="report-dims" style="gap: 8px;">
         ${provenanceRow('音频通道', compute.audio === 'web-audio-yin' ? 'Web Audio 解码 16kHz 单声道 + YIN 基频 / RMS / VAD / 停顿' : (a.synthetic ? '合成音轨 · 离线 YIN / RMS / dBFS 预计算' : '不可用'))}
-        ${provenanceRow('面部通道', a.synthetic ? '合成样片 · 与画面切换点对齐的预置轨迹' : (() => {
+        ${provenanceRow('面部通道', a.synthetic ? `MediaPipe 本地推理 · ${a.faceStats?.detected || 0}/${a.faceStats?.samples || 0} 帧 · ${a.faceStats?.landmarkCount || 0} 点` : (() => {
           const label = FACE_SOURCE_LABELS[compute.face] || compute.face || '未知';
           return compute.landmarkCount
             ? `${label} · ${compute.landmarkCount} 关键点 / ${compute.blendshapeCount} blendshape`
             : label;
         })())}
-        ${provenanceRow('解读层', a.synthetic ? '预置描述性文本（不调用模型）' : 'Mock provider（本地生成，不发起真实模型请求）')}
+        ${provenanceRow('解读层', a.synthetic ? '本地规则生成（基于真实指标，不调用模型）' : 'Mock provider（本地生成，不发起真实模型请求）')}
         ${provenanceRow('抽帧 / 网格', a.synthetic ? `统一 ${Math.round((compute.gridStep || 0.1) * 1000)}ms 网格 · ${a.events?.length || 0} 个事件` : `${compute.fps || 0} fps · 检查点 ${compute.frameCount || 0} / ${compute.frameLimit || 4000} · 统一 ${Math.round((compute.gridStep || 0.1) * 1000)}ms 网格${compute.truncated ? ' · 已触达帧上限' : ''}`)}
-        ${provenanceRow('解读请求', a.synthetic ? '无（合成样片预置特征）' : `10 秒窗口 × ${compute.usedWindows || 0} · ${((compute.payloadBytes || 0) / 1024).toFixed(1)} KB · 上传 0 次`)}
+        ${provenanceRow('解读请求', a.synthetic ? '无（合成样片 · 本地真实特征）' : `10 秒窗口 × ${compute.usedWindows || 0} · ${((compute.payloadBytes || 0) / 1024).toFixed(1)} KB · 上传 0 次`)}
       </div>
       ${compute.face === 'mock' ? `
       <div class="report-disclaimer" style="margin-top: 14px;">
@@ -247,7 +247,7 @@ function renderReport() {
           </tbody>
         </table>
       </div>
-      <p class="report-dim-note" style="margin-top: 9px;">曲线按 ${a.voice.step} 秒窗口展示；内部统一 100ms 网格，缺失值为 null，面部特征按零阶保持对齐。${a.synthetic ? '样片为合成素材，音频特征由真实音轨离线预计算，面部轨迹为预置描述。' : '上传素材数值由浏览器本地算法计算。'}</p>
+      <p class="report-dim-note" style="margin-top: 9px;">曲线按 ${a.voice.step} 秒窗口展示；内部统一 100ms 网格，缺失值为 null，面部特征按零阶保持对齐。${a.synthetic ? '样片为合成素材，音频特征由真实音轨离线预计算，面部特征由 MediaPipe 在本地真实推理得到。' : '上传素材数值由浏览器本地算法计算。'}</p>
     </section>` : ''}
 
     <section class="report-section">
@@ -296,7 +296,7 @@ function renderReport() {
 
     <footer class="report-foot">
       <span>${icon('wave')}访谈表达节奏观察 · Interview Rhythm Insight · ${escapeHtml(id)}</span>
-      <span>生成于 ${fmtDateTime(generatedAt)} · 数据版本 ${a.synthetic ? 'synthetic-preset-v1' : 'local-features-v1'} · 不含视频截图</span>
+      <span>生成于 ${fmtDateTime(generatedAt)} · 数据版本 ${a.synthetic ? 'synthetic-sample-real-features-v1' : 'local-features-v1'} · 不含视频截图</span>
       <span>${icon('shield')}技术演示，不构成事实判断</span>
     </footer>`;
 }
@@ -488,7 +488,7 @@ async function buildCsv() {
   ];
   const rows = [columns.join(',')];
   const disclaimer = '"技术演示，不构成事实判断"';
-  const faceSource = analysis.synthetic ? 'synthetic-preset' : (analysis.demo ? 'sample-mock' : (analysis.compute?.face || 'unknown'));
+  const faceSource = analysis.synthetic ? (analysis.compute?.face || 'mediapipe') : (analysis.demo ? 'sample-mock' : (analysis.compute?.face || 'unknown'));
 
   if (features && features.step) {
     const step = features.step;

@@ -65,9 +65,10 @@ export const BLENDSHAPE_MAP = {
 /* ===== 管线状态 ===== */
 
 export const FACE_SOURCE_LABELS = {
-  'mediapipe-gpu': 'MediaPipe · WebGL2',
-  'mediapipe-cpu': 'MediaPipe · CPU',
-  mock: '模拟面部通道',
+  'mediapipe-gpu': 'MediaPipe Face Landmarker · GPU',
+  'mediapipe-cpu': 'MediaPipe Face Landmarker · CPU',
+  'mediapipe-detector': 'MediaPipe Face Detector · BlazeFace CPU',
+  unavailable: '未检出面部（不使用模拟轨迹）',
   disabled: '未启用',
 };
 

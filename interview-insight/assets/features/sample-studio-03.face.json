@@ -1,0 +1,735 @@
+{
+ "clipId": "sample-studio-03",
+ "generatedAt": "2026-12-16T12:10:41.072Z",
+ "source": "mediapipe-cpu",
+ "model": "mediapipe face_landmarker float16（内置 vendor/mediapipe）",
+ "fps": 2,
+ "duration": 14,
+ "video": [
+  1280,
+  720
+ ],
+ "frames": 28,
+ "detected": 27,
+ "detectionRate": 0.964,
+ "landmarkCount": 478,
+ "blendshapeCount": 52,
+ "initMs": 102,
+ "perFrameMs": 72,
+ "samples": [
+  {
+   "t": 0,
+   "present": true,
+   "confidence": 0.926,
+   "box": {
+    "x": 0.437,
+    "y": 0.1863,
+    "w": 0.5553,
+    "h": 0.8137
+   },
+   "roll": 14.7,
+   "signals": {
+    "browRaise": 0.701,
+    "smile": 0,
+    "gazeShift": 0.188,
+    "browFurrow": 0,
+    "lipPress": 0.094,
+    "blink": 0.025,
+    "jawOpen": 0.002,
+    "headTilt": 0.419
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 0.5,
+   "present": true,
+   "confidence": 0.894,
+   "box": {
+    "x": 0.4261,
+    "y": 0.1643,
+    "w": 0.567,
+    "h": 0.8357
+   },
+   "roll": 15.7,
+   "signals": {
+    "browRaise": 0.566,
+    "smile": 0,
+    "gazeShift": 0.31,
+    "browFurrow": 0.001,
+    "lipPress": 0.11,
+    "blink": 0.031,
+    "jawOpen": 0.002,
+    "headTilt": 0.448
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 1,
+   "present": true,
+   "confidence": 0.89,
+   "box": {
+    "x": 0.4174,
+    "y": 0.1579,
+    "w": 0.5752,
+    "h": 0.8421
+   },
+   "roll": 16.3,
+   "signals": {
+    "browRaise": 0.544,
+    "smile": 0,
+    "gazeShift": 0.247,
+    "browFurrow": 0.001,
+    "lipPress": 0.151,
+    "blink": 0.04,
+    "jawOpen": 0.002,
+    "headTilt": 0.464
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 1.5,
+   "present": true,
+   "confidence": 0.884,
+   "box": {
+    "x": 0.4152,
+    "y": 0.1554,
+    "w": 0.5787,
+    "h": 0.8446
+   },
+   "roll": 16.3,
+   "signals": {
+    "browRaise": 0.533,
+    "smile": 0,
+    "gazeShift": 0.304,
+    "browFurrow": 0.001,
+    "lipPress": 0.135,
+    "blink": 0.042,
+    "jawOpen": 0.002,
+    "headTilt": 0.465
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 2,
+   "present": true,
+   "confidence": 0.879,
+   "box": {
+    "x": 0.4166,
+    "y": 0.1546,
+    "w": 0.5769,
+    "h": 0.8454
+   },
+   "roll": 16.5,
+   "signals": {
+    "browRaise": 0.523,
+    "smile": 0,
+    "gazeShift": 0.284,
+    "browFurrow": 0.001,
+    "lipPress": 0.117,
+    "blink": 0.045,
+    "jawOpen": 0.002,
+    "headTilt": 0.472
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 2.5,
+   "present": true,
+   "confidence": 0.877,
+   "box": {
+    "x": 0.4167,
+    "y": 0.1545,
+    "w": 0.5749,
+    "h": 0.8455
+   },
+   "roll": 16.6,
+   "signals": {
+    "browRaise": 0.528,
+    "smile": 0,
+    "gazeShift": 0.289,
+    "browFurrow": 0.001,
+    "lipPress": 0.114,
+    "blink": 0.05,
+    "jawOpen": 0.002,
+    "headTilt": 0.473
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 3,
+   "present": false,
+   "confidence": 0,
+   "box": null,
+   "roll": 0,
+   "signals": null,
+   "landmarkCount": 0,
+   "blendshapeCount": 0,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 3.5,
+   "present": true,
+   "confidence": 0.876,
+   "box": {
+    "x": 0.2573,
+    "y": 0.2696,
+    "w": 0.4779,
+    "h": 0.7304
+   },
+   "roll": -3.2,
+   "signals": {
+    "browRaise": 0.556,
+    "smile": 0,
+    "gazeShift": 0.287,
+    "browFurrow": 0.001,
+    "lipPress": 0.014,
+    "blink": 0.084,
+    "jawOpen": 0.006,
+    "headTilt": 0.092
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 4,
+   "present": true,
+   "confidence": 0.847,
+   "box": {
+    "x": 0.2561,
+    "y": 0.2513,
+    "w": 0.4774,
+    "h": 0.7487
+   },
+   "roll": -3,
+   "signals": {
+    "browRaise": 0.432,
+    "smile": 0,
+    "gazeShift": 0.166,
+    "browFurrow": 0.002,
+    "lipPress": 0.012,
+    "blink": 0.083,
+    "jawOpen": 0.005,
+    "headTilt": 0.086
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 4.5,
+   "present": true,
+   "confidence": 0.84,
+   "box": {
+    "x": 0.2574,
+    "y": 0.2483,
+    "w": 0.4752,
+    "h": 0.7517
+   },
+   "roll": -2.8,
+   "signals": {
+    "browRaise": 0.409,
+    "smile": 0,
+    "gazeShift": 0.188,
+    "browFurrow": 0.003,
+    "lipPress": 0.01,
+    "blink": 0.078,
+    "jawOpen": 0.005,
+    "headTilt": 0.081
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 5,
+   "present": true,
+   "confidence": 0.839,
+   "box": {
+    "x": 0.2573,
+    "y": 0.2471,
+    "w": 0.4742,
+    "h": 0.7529
+   },
+   "roll": -2.6,
+   "signals": {
+    "browRaise": 0.406,
+    "smile": 0,
+    "gazeShift": 0.201,
+    "browFurrow": 0.003,
+    "lipPress": 0.009,
+    "blink": 0.07,
+    "jawOpen": 0.005,
+    "headTilt": 0.075
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 5.5,
+   "present": true,
+   "confidence": 0.836,
+   "box": {
+    "x": 0.2566,
+    "y": 0.2466,
+    "w": 0.4733,
+    "h": 0.7534
+   },
+   "roll": -2.6,
+   "signals": {
+    "browRaise": 0.399,
+    "smile": 0,
+    "gazeShift": 0.168,
+    "browFurrow": 0.003,
+    "lipPress": 0.008,
+    "blink": 0.067,
+    "jawOpen": 0.005,
+    "headTilt": 0.073
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 6,
+   "present": true,
+   "confidence": 0.836,
+   "box": {
+    "x": 0.2565,
+    "y": 0.2466,
+    "w": 0.4734,
+    "h": 0.7534
+   },
+   "roll": -2.6,
+   "signals": {
+    "browRaise": 0.401,
+    "smile": 0,
+    "gazeShift": 0.18,
+    "browFurrow": 0.003,
+    "lipPress": 0.008,
+    "blink": 0.067,
+    "jawOpen": 0.005,
+    "headTilt": 0.073
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 6.5,
+   "present": true,
+   "confidence": 0.833,
+   "box": {
+    "x": 0.2552,
+    "y": 0.2456,
+    "w": 0.4726,
+    "h": 0.7544
+   },
+   "roll": -2.5,
+   "signals": {
+    "browRaise": 0.387,
+    "smile": 0,
+    "gazeShift": 0.17,
+    "browFurrow": 0.003,
+    "lipPress": 0.007,
+    "blink": 0.068,
+    "jawOpen": 0.004,
+    "headTilt": 0.071
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 7,
+   "present": true,
+   "confidence": 0.833,
+   "box": {
+    "x": 0.255,
+    "y": 0.2459,
+    "w": 0.4728,
+    "h": 0.7541
+   },
+   "roll": -2.5,
+   "signals": {
+    "browRaise": 0.39,
+    "smile": 0,
+    "gazeShift": 0.19,
+    "browFurrow": 0.003,
+    "lipPress": 0.008,
+    "blink": 0.069,
+    "jawOpen": 0.004,
+    "headTilt": 0.072
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 7.5,
+   "present": true,
+   "confidence": 0.834,
+   "box": {
+    "x": 0.2547,
+    "y": 0.246,
+    "w": 0.4732,
+    "h": 0.754
+   },
+   "roll": -2.5,
+   "signals": {
+    "browRaise": 0.395,
+    "smile": 0,
+    "gazeShift": 0.2,
+    "browFurrow": 0.003,
+    "lipPress": 0.008,
+    "blink": 0.069,
+    "jawOpen": 0.005,
+    "headTilt": 0.072
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 8,
+   "present": true,
+   "confidence": 0.835,
+   "box": {
+    "x": 0.2539,
+    "y": 0.2459,
+    "w": 0.4726,
+    "h": 0.7541
+   },
+   "roll": -2.5,
+   "signals": {
+    "browRaise": 0.395,
+    "smile": 0,
+    "gazeShift": 0.167,
+    "browFurrow": 0.003,
+    "lipPress": 0.008,
+    "blink": 0.069,
+    "jawOpen": 0.005,
+    "headTilt": 0.072
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 8.5,
+   "present": true,
+   "confidence": 0.835,
+   "box": {
+    "x": 0.2537,
+    "y": 0.2463,
+    "w": 0.4728,
+    "h": 0.7537
+   },
+   "roll": -2.5,
+   "signals": {
+    "browRaise": 0.397,
+    "smile": 0,
+    "gazeShift": 0.173,
+    "browFurrow": 0.003,
+    "lipPress": 0.008,
+    "blink": 0.068,
+    "jawOpen": 0.005,
+    "headTilt": 0.072
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 9,
+   "present": true,
+   "confidence": 0.837,
+   "box": {
+    "x": 0.2534,
+    "y": 0.2445,
+    "w": 0.4733,
+    "h": 0.7555
+   },
+   "roll": -2.7,
+   "signals": {
+    "browRaise": 0.403,
+    "smile": 0,
+    "gazeShift": 0.177,
+    "browFurrow": 0.003,
+    "lipPress": 0.008,
+    "blink": 0.063,
+    "jawOpen": 0.005,
+    "headTilt": 0.076
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 9.5,
+   "present": true,
+   "confidence": 0.834,
+   "box": {
+    "x": 0.2522,
+    "y": 0.243,
+    "w": 0.4725,
+    "h": 0.757
+   },
+   "roll": -2.5,
+   "signals": {
+    "browRaise": 0.388,
+    "smile": 0,
+    "gazeShift": 0.173,
+    "browFurrow": 0.003,
+    "lipPress": 0.007,
+    "blink": 0.063,
+    "jawOpen": 0.005,
+    "headTilt": 0.071
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 10,
+   "present": true,
+   "confidence": 0.921,
+   "box": {
+    "x": 0.2758,
+    "y": 0.2087,
+    "w": 0.4745,
+    "h": 0.7913
+   },
+   "roll": -0.3,
+   "signals": {
+    "browRaise": 0.749,
+    "smile": 0.069,
+    "gazeShift": 0.257,
+    "browFurrow": 0,
+    "lipPress": 0.02,
+    "blink": 0.059,
+    "jawOpen": 0.088,
+    "headTilt": 0.009
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 10.5,
+   "present": true,
+   "confidence": 0.916,
+   "box": {
+    "x": 0.2758,
+    "y": 0.2068,
+    "w": 0.4735,
+    "h": 0.7932
+   },
+   "roll": 0.8,
+   "signals": {
+    "browRaise": 0.754,
+    "smile": 0.04,
+    "gazeShift": 0.166,
+    "browFurrow": 0,
+    "lipPress": 0.022,
+    "blink": 0.062,
+    "jawOpen": 0.047,
+    "headTilt": 0.023
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 11,
+   "present": true,
+   "confidence": 0.914,
+   "box": {
+    "x": 0.2753,
+    "y": 0.2072,
+    "w": 0.4738,
+    "h": 0.7928
+   },
+   "roll": 0.8,
+   "signals": {
+    "browRaise": 0.752,
+    "smile": 0.04,
+    "gazeShift": 0.168,
+    "browFurrow": 0,
+    "lipPress": 0.023,
+    "blink": 0.058,
+    "jawOpen": 0.046,
+    "headTilt": 0.024
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 11.5,
+   "present": true,
+   "confidence": 0.913,
+   "box": {
+    "x": 0.2752,
+    "y": 0.2073,
+    "w": 0.4736,
+    "h": 0.7927
+   },
+   "roll": 0.9,
+   "signals": {
+    "browRaise": 0.755,
+    "smile": 0.043,
+    "gazeShift": 0.171,
+    "browFurrow": 0,
+    "lipPress": 0.021,
+    "blink": 0.057,
+    "jawOpen": 0.04,
+    "headTilt": 0.025
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 12,
+   "present": true,
+   "confidence": 0.913,
+   "box": {
+    "x": 0.2747,
+    "y": 0.2073,
+    "w": 0.4724,
+    "h": 0.7927
+   },
+   "roll": 0.8,
+   "signals": {
+    "browRaise": 0.755,
+    "smile": 0.047,
+    "gazeShift": 0.167,
+    "browFurrow": 0,
+    "lipPress": 0.022,
+    "blink": 0.055,
+    "jawOpen": 0.04,
+    "headTilt": 0.024
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 12.5,
+   "present": true,
+   "confidence": 0.913,
+   "box": {
+    "x": 0.2741,
+    "y": 0.2078,
+    "w": 0.4726,
+    "h": 0.7922
+   },
+   "roll": 0.9,
+   "signals": {
+    "browRaise": 0.758,
+    "smile": 0.046,
+    "gazeShift": 0.164,
+    "browFurrow": 0,
+    "lipPress": 0.023,
+    "blink": 0.054,
+    "jawOpen": 0.045,
+    "headTilt": 0.024
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 13,
+   "present": true,
+   "confidence": 0.913,
+   "box": {
+    "x": 0.2741,
+    "y": 0.208,
+    "w": 0.4726,
+    "h": 0.792
+   },
+   "roll": 0.8,
+   "signals": {
+    "browRaise": 0.76,
+    "smile": 0.044,
+    "gazeShift": 0.167,
+    "browFurrow": 0,
+    "lipPress": 0.02,
+    "blink": 0.054,
+    "jawOpen": 0.038,
+    "headTilt": 0.023
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  },
+  {
+   "t": 13.5,
+   "present": true,
+   "confidence": 0.912,
+   "box": {
+    "x": 0.274,
+    "y": 0.208,
+    "w": 0.4726,
+    "h": 0.792
+   },
+   "roll": 0.8,
+   "signals": {
+    "browRaise": 0.76,
+    "smile": 0.042,
+    "gazeShift": 0.168,
+    "browFurrow": 0,
+    "lipPress": 0.019,
+    "blink": 0.055,
+    "jawOpen": 0.034,
+    "headTilt": 0.023
+   },
+   "landmarkCount": 478,
+   "blendshapeCount": 52,
+   "detector": "landmarker",
+   "error": null
+  }
+ ]
+}

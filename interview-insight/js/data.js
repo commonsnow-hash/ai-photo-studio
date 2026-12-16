@@ -2,7 +2,7 @@
    表达信号台 · 数据层
    3 个合成访谈样片：画面与音轨为本地合成素材，人物与字幕均为虚构。
    音频特征（基频 / 能量 / dBFS / 起音 / 静音）由真实音轨离线预计算，
-   面部轨迹为与画面切换点对齐的预置描述，不来自真实人物。
+   面部特征由 MediaPipe 在浏览器内对样片逐帧真实推理（478 关键点 / 52 blendshape），结果为预计算特征文件；原话为合成脚本。
    ========================================================================== */
 
 import { SAMPLE_SIGNALS } from './sample-signals.js';
@@ -48,7 +48,7 @@ export function bandOf(score) {
 export const CAVEATS = [
   '面部动作与语音特征只描述可观察到的信号，不能等同于内心状态、表述真实性或对个人的评价。',
   '镜头角度、光线、遮挡、剪辑、设备、语言与文化差异、个体表达习惯都会影响数值。',
-  '样片人物、剧情与字幕均为虚构合成内容；音频特征由合成音轨离线预计算，面部轨迹为与画面切换点对齐的预置描述。',
+  '样片人物、剧情与字幕均为虚构合成内容；音频特征由合成音轨离线预计算，面部特征由 MediaPipe 本地真实推理后落盘为特征文件。',
   '不得将本报告用于审讯、招聘、保险、司法、内容审核等对个人产生实质影响的决策。',
   '如需用于研究，请先完成设备校准、基线采集与伦理审查，并保留人工复核环节。',
 ];
@@ -227,30 +227,95 @@ function peakAround(values, step, t, radius = 0.5) {
   return best;
 }
 
-/* 预置面部轨迹：与画面切换点对齐，仅描述可见的姿态变化 */
-function buildFaceTrack(clip) {
-  const length = Math.round(clip.duration * 10) + 1;
+/* 真实面部特征：由 MediaPipe 在浏览器内推理后落盘到 assets/features/*.face.json */
+export function faceTrackFromFeatures(features) {
+  const samples = features?.samples || [];
+  const step = 1 / (features?.fps || 2);
   const box = [];
   const roll = [];
   const confidence = [];
   const lip = [];
-  const tiltRanges = clip.faceMarks.filter((m) => m.type === 'head_tilt' || m.type === 'gaze_shift');
-  for (let i = 0; i < length; i += 1) {
-    const t = i / 10;
-    const w = 0.46 + Math.sin(t * 0.42) * 0.006;
-    const h = 0.82 + Math.cos(t * 0.36) * 0.008;
-    const x = 0.5 - w / 2 + Math.sin(t * 0.72) * 0.007 + Math.cos(t * 0.31) * 0.005;
-    const y = 0.5 - h / 2 + Math.sin(t * 0.53) * 0.006;
-    box.push({ x: round(x, 3), y: round(y, 3), w: round(w, 3), h: round(h, 3) });
-    const tilting = tiltRanges.some((m) => t >= m.start && t <= m.end + 0.2);
-    const base = Math.sin(t * 0.63) * 1.4;
-    roll.push(round(base + (tilting ? 3.1 : 0), 1));
-    confidence.push(0.94);
-    const lipMark = clip.faceMarks.find((m) => m.type === 'lip_corner_up' && t >= m.start && t <= m.end);
-    const mouthBase = 0.16 + Math.sin(t * 5.4) * 0.028 + Math.cos(t * 2.1) * 0.012;
-    lip.push(round(clamp(mouthBase + (lipMark ? lipMark.intensity * 0.62 : 0), 0.02, 1), 3));
-  }
-  return { box, roll, confidence, lip, step: 0.1, present: true, keypoints: { eyeY: 0.5, mouthY: 0.91 } };
+  const activity = [];
+  const signals = { smile: [], browRaise: [], gazeShift: [], browFurrow: [], headTilt: [], lipPress: [] };
+  samples.forEach((sample) => {
+    box.push(sample.box || { x: 0.27, y: 0.09, w: 0.46, h: 0.82 });
+    roll.push(Number.isFinite(sample.roll) ? sample.roll : 0);
+    confidence.push(sample.present ? (sample.confidence ?? 0) : 0);
+    const s = sample.signals || {};
+    lip.push(s.jawOpen ?? 0);
+    signals.smile.push(s.smile ?? 0);
+    signals.browRaise.push(s.browRaise ?? 0);
+    signals.gazeShift.push(s.gazeShift ?? 0);
+    signals.browFurrow.push(s.browFurrow ?? 0);
+    signals.headTilt.push(s.headTilt ?? 0);
+    signals.lipPress.push(s.lipPress ?? 0);
+    activity.push(round(clamp(
+      (s.smile || 0) * 0.4 + (s.browRaise || 0) * 0.25 +
+      (s.gazeShift || 0) * 0.2 + (s.browFurrow || 0) * 0.15,
+      0, 1,
+    ), 3));
+  });
+  return {
+    box, roll, confidence, lip, activity, signals, step,
+    present: samples.some((s) => s.present),
+    keypoints: { eyeY: 0.5, mouthY: 0.91 },
+    sampleCount: samples.length,
+    detected: samples.filter((s) => s.present).length,
+    landmarkCount: features?.landmarkCount || 0,
+    blendshapeCount: features?.blendshapeCount || 0,
+    source: features?.source || 'mediapipe-cpu',
+    fps: features?.fps || 2,
+    generatedAt: features?.generatedAt || null,
+  };
+}
+
+export async function loadFaceFeatures(clipId) {
+  const response = await fetch(new URL(`assets/features/${clipId}.face.json`, document.baseURI));
+  if (!response.ok) throw new Error(`缺失真实面部特征文件：${clipId}`);
+  return response.json();
+}
+
+/** 由真实面部信号序列提取可见动作事件（阈值 + 最短持续） */
+function faceEventsFromTrack(track, nextId) {
+  if (!track) return [];
+  const defs = [
+    { key: 'smile', type: 'lip_corner_up', label: '嘴角上扬', threshold: 0.35 },
+    { key: 'browRaise', type: 'brow_raise', label: '眉毛上抬', threshold: 0.45 },
+    { key: 'gazeShift', type: 'gaze_shift', label: '视线偏移', threshold: 0.45 },
+    { key: 'headTilt', type: 'head_tilt', label: '头部侧倾', threshold: 0.55 },
+  ];
+  const events = [];
+  defs.forEach((def) => {
+    const series = track.signals?.[def.key] || [];
+    let start = null;
+    let sum = 0;
+    let count = 0;
+    const flush = (endIndex) => {
+      if (start === null) return;
+      const end = endIndex * track.step;
+      if (end - start >= track.step * 0.9) {
+        events.push({
+          id: nextId(), type: def.type, t: round(start, 1), end: round(end, 1),
+          dur: round(end - start, 1),
+          intensity: round(clamp(count ? sum / count : 0, 0.2, 0.95), 2),
+          confidence: 0.9,
+          label: EVENT_TYPES[def.type]?.label || def.label,
+          note: `真实推理：${def.label}持续约 ${round(end - start, 1)} 秒，峰值 ${round(Math.max(0, sum / Math.max(1, count)), 2)}（blendshape 读数）。`,
+        });
+      }
+      start = null; sum = 0; count = 0;
+    };
+    series.forEach((value, index) => {
+      if (value >= def.threshold) {
+        if (start === null) start = index * track.step;
+        sum += value; count += 1;
+      } else {
+        flush(index);
+      }
+    });
+    flush(series.length);
+  });
+  return events;
 }
 
 /* 由能量包络生成对称波形（展示用降采样数据） */
@@ -271,9 +336,20 @@ function buildWaveform(clip, signals) {
    合成样片分析构建
    ========================================================================== */
 
-export function buildAnalysis(clip, { createdAt = new Date().toISOString(), granularity = 'standard' } = {}) {
+export function buildAnalysis(clip, {
+  createdAt = new Date().toISOString(),
+  granularity = 'standard',
+  features = null,
+} = {}) {
   const signals = SAMPLE_SIGNALS[clip.id];
   if (!signals) throw new Error(`缺少样片特征数据：${clip.id}`);
+
+  const faceTrack = features ? faceTrackFromFeatures(features) : null;
+  const faceActivityAt = (t) => {
+    if (!faceTrack?.activity?.length) return 0;
+    const index = clamp(Math.round(t / faceTrack.step), 0, faceTrack.activity.length - 1);
+    return faceTrack.activity[index] || 0;
+  };
 
   const step = signals.step;
   const duration = signals.duration;
@@ -297,7 +373,7 @@ export function buildAnalysis(clip, { createdAt = new Date().toISOString(), gran
     const silent = !Number.isFinite(signals.energy[i]) || signals.energy[i] < 0.02;
     const localPitch = pitch.slice(Math.max(0, i - 10), i + 1).filter((v) => Number.isFinite(v));
     const localVar = std(localPitch);
-    const faceHit = clip.faceMarks.some((m) => t >= m.start && t <= m.end);
+    const faceHit = faceActivityAt(t) > 0.3;
     let score = 26 + clamp(dev * 120, 0, 34) + clamp(localVar / 1.6, 0, 12);
     if (silent) score += 12;
     if (faceHit) score += 10;
@@ -342,32 +418,46 @@ export function buildAnalysis(clip, { createdAt = new Date().toISOString(), gran
     });
   });
 
-  clip.faceMarks.forEach((mark) => {
-    events.push({
-      id: nextId(), type: mark.type, t: mark.start, end: mark.end,
-      dur: round(mark.end - mark.start, 1), intensity: mark.intensity, confidence: 0.92,
-      label: EVENT_TYPES[mark.type]?.label || '面部动作', note: mark.note,
-    });
-  });
+  const faceEvents = faceEventsFromTrack(faceTrack, nextId);
+  faceEvents.forEach((event) => events.push(event));
 
   events.sort((a, b) => a.t - b.t);
 
-  const highlights = (clip.highlightPlan || []).map((plan, index) => {
-    const start = Math.max(0, round(plan.t, 1));
-    const nextStart = clip.highlightPlan[index + 1]?.t ?? duration;
-    const end = Math.min(duration, round(Math.min(plan.t + plan.dur, nextStart - 0.1), 1));
+  // 特写：由真实事件强度挑选，间隔至少 1.8 秒，最多 5 个
+  const candidates = events
+    .filter((e) => ['pitch_accent', 'pause_gap', 'lip_corner_up', 'brow_raise', 'gaze_shift', 'head_tilt'].includes(e.type))
+    .slice()
+    .sort((a, b) => b.intensity - a.intensity);
+  const picked = [];
+  candidates.forEach((event) => {
+    if (picked.length >= 5) return;
+    if (picked.some((item) => Math.abs(item.t - event.t) < 1.8)) return;
+    picked.push(event);
+  });
+  picked.sort((a, b) => a.t - b.t);
+
+  const highlights = picked.map((event, index) => {
+    const start = Math.max(0, round(event.t - 0.4, 1));
+    const nextStart = picked[index + 1]?.t ?? duration;
+    const end = Math.min(duration, round(Math.max(start + 1.2, Math.min(event.end + 1.6, nextStart - 0.1)), 1));
     const localValues = tension.slice(Math.floor(start / step), Math.ceil(end / step));
     const localTension = Math.round(avg(localValues.filter(Number.isFinite)));
-    const caption = (clip.segments.find((s) => plan.t >= s.start && plan.t < s.end) || clip.segments[0]).caption;
+    const segment = clip.segments.find((s) => event.t >= s.start && event.t < s.end) || clip.segments[0];
+    const tags = [event.label];
+    if (event.type === 'pitch_accent' && event.word) tags.push(`强调词「${event.word}」`);
+    if (event.dur) tags.push(`持续 ${round(event.dur, 1)}s`);
+    tags.push(`强度 ${Math.round(event.intensity * 100)}`);
     return {
       id: `hl-${clip.id}-${index + 1}`,
       start, end, center: round((start + end) / 2, 1),
       impact: Math.round(clamp(localTension - 30, 8, 32)),
-      title: plan.title, tags: plan.tags, localTension,
-      summary: `${plan.note} 以上为时间对齐后的描述性统计，需结合原始语境回看。`,
-      quote: caption.replace(/[{}]/g, ''),
-      note: plan.note,
+      title: `${event.label} · ${formatTime(event.t)}`,
+      tags, localTension,
+      summary: `${event.note} 以上为时间对齐后的描述性统计，需结合原始语境回看。`,
+      quote: segment.caption.replace(/[{}]/g, ''),
+      note: event.note,
       real: true,
+      sourceEvent: event.type,
     };
   });
 
@@ -388,7 +478,7 @@ export function buildAnalysis(clip, { createdAt = new Date().toISOString(), gran
   const overall = Math.round(stats.mean * 0.45 + stats.p90 * 0.55);
   const band = bandOf(overall);
   const pitchValues = pitch.filter(Number.isFinite);
-  const face = Math.round(clamp(avg(clip.faceMarks.map((m) => m.intensity)) * 100, 18, 96));
+  const face = Math.round(clamp(avg(faceTrack?.activity || [0]) * 100 * 1.7, 8, 96));
   const voiceScore = Math.round(clamp(38 + std(pitchValues) * 1.8 + std(signals.rate) * 10, 16, 96));
   const rhythm = Math.round(clamp(32 + signals.silences.reduce((sum, [s, e]) => sum + (e - s), 0) * 12 + signals.silences.length * 3, 16, 96));
 
@@ -406,22 +496,29 @@ export function buildAnalysis(clip, { createdAt = new Date().toISOString(), gran
     mode: 'sample',
     demo: true,
     synthetic: true,
+    script: true,
+    scriptLabel: '合成脚本',
     granularity,
     displayStep: step,
     overall,
     band,
     disclaimer: DEMO_DISCLAIMER,
     summary: clip.summary,
-    observations: clip.observations,
+    observations: buildObservations(events, duration),
     caveats: CAVEATS,
     compute: {
       audio: 'offline-yin-preset',
-      face: 'synthetic-preset',
-      faceLabel: '合成样片 · 预置面部轨迹',
-      interpretation: 'preset-v1',
+      face: faceTrack?.source || 'unavailable',
+      faceLabel: faceTrack
+        ? `MediaPipe 本地推理 · ${faceTrack.source} · ${faceTrack.landmarkCount} 点 / ${faceTrack.blendshapeCount} blendshape`
+        : '未提供面部特征文件',
+      interpretation: 'rules-v1',
       gridStep: step,
-      fps: 0,
-      frameCount: 0,
+      fps: faceTrack?.fps || 0,
+      frameCount: faceTrack?.sampleCount || 0,
+      detectedFrames: faceTrack?.detected || 0,
+      landmarkCount: faceTrack?.landmarkCount || 0,
+      blendshapeCount: faceTrack?.blendshapeCount || 0,
       payloadBytes: 0,
       usedWindows: 0,
       uploads: 0,
@@ -429,7 +526,7 @@ export function buildAnalysis(clip, { createdAt = new Date().toISOString(), gran
     },
     stats,
     dimensions: {
-      face: { label: '面部活动', value: face, note: '按预置面部轨迹的动作强度计算' },
+      face: { label: '面部活动', value: face, note: '按 MediaPipe 本地推理的 blendshape 强度均值计算' },
       voice: { label: '语音起伏', value: voiceScore, note: '按离线基频与语速离散程度计算' },
       rhythm: { label: '节奏变化', value: rhythm, note: '按静音段时长与次数计算' },
     },
@@ -456,11 +553,57 @@ export function buildAnalysis(clip, { createdAt = new Date().toISOString(), gran
       peakAt: signals.peakAt,
       deltaPct: medianPitch ? Math.round(((signals.peak - medianPitch) / medianPitch) * 100) : 0,
     },
-    faceTrack: buildFaceTrack(clip),
+    faceTrack,
+    faceStats: faceTrack
+      ? {
+        source: faceTrack.source,
+        fps: faceTrack.fps,
+        samples: faceTrack.sampleCount,
+        detected: faceTrack.detected,
+        detectionRate: faceTrack.sampleCount ? round(faceTrack.detected / faceTrack.sampleCount, 3) : 0,
+        landmarkCount: faceTrack.landmarkCount,
+        blendshapeCount: faceTrack.blendshapeCount,
+        generatedAt: faceTrack.generatedAt,
+      }
+      : null,
     video: clip.video,
     poster: clip.poster,
     source: SYNTHETIC_SOURCE,
   };
+}
+
+/** 由真实事件生成观察条目（不写死面部时间点） */function buildObservations(events, duration) {
+  const list = events
+    .filter((event) => ['pitch_accent', 'pause_gap', 'lip_corner_up', 'brow_raise', 'gaze_shift'].includes(event.type))
+    .slice()
+    .sort((a, b) => b.intensity - a.intensity)
+    .slice(0, 4)
+    .sort((a, b) => a.t - b.t);
+  return list.map((event) => ({
+    t: event.t,
+    text: `${formatTimeCs(event.t)} ${event.label}：${event.note.replace(/^真实推理：/, '')}`,
+  }));
+}
+
+/* ==========================================================================
+   样片入口：先加载真实面部特征文件，再构建分析
+   ========================================================================== */
+
+export async function buildSampleAnalysis(clip, options = {}) {
+  let features = null;
+  let error = null;
+  try {
+    features = await loadFaceFeatures(clip.id);
+  } catch (err) {
+    error = err.message;
+  }
+  const analysis = buildAnalysis(clip, { ...options, features });
+  if (error) {
+    analysis.compute.face = 'unavailable';
+    analysis.compute.faceLabel = `未找到真实面部特征文件：${error}`;
+    analysis.faceStats = null;
+  }
+  return analysis;
 }
 
 /* ==========================================================================

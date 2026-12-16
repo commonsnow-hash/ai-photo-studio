@@ -162,7 +162,7 @@ MockInterpretationProvider.prototype.narrate = async function narrate(context = 
   }
 
   return {
-    provider: 'mock-narration-v1',
+    provider: 'rules-v1',
     title: '解说稿（字幕）',
     tts: false,
     lines: lines.map((line, index) => ({

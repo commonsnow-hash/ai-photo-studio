@@ -4,13 +4,16 @@
    失败或不支持时降级为分镜帧 PNG 包 + 解说稿 Markdown。
    ========================================================================== */
 
-import { getClip, buildAnalysis } from './data.js';
+import { getClip, buildSampleAnalysis } from './data.js';
 import { mountChrome, showToast, escapeHtml } from './common.js';
 import { loadSettings } from './store.js';
 import { createComposer, detectRecordingSupport, FILM } from './export/composer.js';
 import { buildNarration, narrationMarkdown, formatCs, narrationTokens } from './export/narration.js';
 import { recordFilm } from './export/recorder.js';
 import { buildZip } from './export/zip.js';
+import {
+  readSubtitleFile, loadTranscript, saveTranscript, clearTranscript, createRecognizer,
+} from './subtitles.js';
 
 mountChrome('workspace');
 
@@ -34,6 +37,8 @@ let previewing = false;
 let previewRaf = 0;
 let filmUrl = null;
 let lastFileName = '';
+let transcript = null;
+let recognizer = null;
 
 $('backLink').href = `analysis.html?clip=${encodeURIComponent(clip.id)}&view=result`;
 $('exportSub').innerHTML = `<span>${escapeHtml(clip.title)}</span><span class="dot" aria-hidden="true"></span><span>1920×1080 · 30fps</span>`;
@@ -48,18 +53,20 @@ async function boot() {
   support = detectRecordingSupport();
   renderSupport(support);
 
-  analysis = buildAnalysis(clip, { granularity: settings.granularity || 'standard' });
+  analysis = await buildSampleAnalysis(clip, { granularity: settings.granularity || "standard" });
   narration = await buildNarration(analysis);
   renderNarration(narration);
 
+  transcript = loadTranscript(clip.id);
   composer = createComposer({
     canvas,
     video,
     analysis,
     clip,
     narration,
-    options: { rail: true, subtitles: true },
+    options: { rail: true, subtitles: true, transcript },
   });
+  renderSubtitleStatus();
 
   const range = $('previewRange');
   range.max = String(analysis.duration);
@@ -116,7 +123,7 @@ async function loadVideo(url) {
 }
 
 function renderNarration(data) {
-  $('narrationTag').textContent = data.provider === 'mock-narration-v1' ? 'Mock · 无 TTS' : '本地模板';
+  $('narrationTag').textContent = data.modelUsed ? `模型生成 · ${data.provider.replace(/^model:/, '')}` : '本地规则生成 · 无 TTS';
   $('narrationList').innerHTML = data.lines.map((line) => {
     const text = narrationTokens(line)
       .map((token) => (token.em ? `<em>${escapeHtml(token.text)}</em>` : escapeHtml(token.text)))
@@ -171,6 +178,98 @@ function bindEvents() {
     updatePreviewTime(0);
   });
   $('fallbackBtn').addEventListener('click', exportStoryboard);
+
+  // 字幕轨
+  $('importSubtitleBtn').addEventListener('click', () => $('subtitleFile').click());
+  $('subtitleFile').addEventListener('change', async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const cues = await readSubtitleFile(file);
+      if (!cues.length) {
+        showToast('未解析到字幕条目，请检查文件格式。', 'warning');
+        return;
+      }
+      transcript = { source: 'file', name: file.name, cues };
+      saveTranscript(clip.id, transcript);
+      composer.setOptions({ transcript });
+      renderSubtitleStatus();
+      redraw();
+      showToast(`已导入 ${cues.length} 条字幕`, 'success');
+    } catch (error) {
+      showToast(`导入失败：${error.message}`, 'warning');
+    } finally {
+      event.target.value = '';
+    }
+  });
+  $('clearSubtitleBtn').addEventListener('click', () => {
+    clearTranscript(clip.id);
+    transcript = null;
+    composer.setOptions({ transcript: null });
+    renderSubtitleStatus();
+    redraw();
+  });
+  $('speechBtn').addEventListener('click', toggleSpeech);
+}
+
+function renderSubtitleStatus() {
+  const tag = $('subtitleTag');
+  const box = $('subtitleStatus');
+  if (!tag || !box) return;
+  if (transcript?.cues?.length) {
+    tag.textContent = transcript.source === 'speech' ? '语音识别' : '导入字幕';
+    box.textContent = `已载入 ${transcript.cues.length} 条字幕${transcript.name ? `（${transcript.name}）` : ''}，预览与成片使用这条真实字幕轨。`;
+    return;
+  }
+  if (analysis.script) {
+    tag.textContent = '合成脚本';
+    box.textContent = '当前使用合成样片的脚本原话，画面标注为「合成脚本」；导入 SRT/VTT 后可替换为真实字幕，未提供时显示「未提供转写」。';
+    return;
+  }
+  tag.textContent = '未提供转写';
+  box.textContent = '未提供转写：本素材没有字幕来源，画面原话轨显示「未提供转写」而不是编造台词。';
+}
+
+async function toggleSpeech() {
+  if (recognizer) {
+    const cues = recognizer.stop();
+    recognizer = null;
+    $('speechBtn').textContent = '浏览器转写';
+    stopPreview();
+    $('speechNote').hidden = true;
+    if (cues.length) {
+      transcript = { source: 'speech', name: '浏览器语音识别', cues };
+      saveTranscript(clip.id, transcript);
+      composer.setOptions({ transcript });
+      renderSubtitleStatus();
+      redraw();
+      showToast(`转写完成：${cues.length} 条`, 'success');
+    } else {
+      showToast('未获得识别结果（需麦克风权限与网络）。', 'warning');
+    }
+    return;
+  }
+  const instance = createRecognizer({
+    lang: 'zh-CN',
+    onError: (code) => showToast(`语音识别不可用：${code}`, 'warning'),
+  });
+  if (!instance) {
+    $('speechNote').hidden = false;
+    $('speechNote').textContent = '当前浏览器不支持 SpeechRecognition；可改用导入 SRT/VTT。';
+    return;
+  }
+  recognizer = instance;
+  $('speechBtn').textContent = '停止转写';
+  $('speechNote').hidden = false;
+  $('speechNote').textContent = '转写使用浏览器语音识别：需要麦克风权限与网络，识别的是本机麦克风采集到的声音（请外放样片原声），不保证准确率。';
+  try {
+    instance.start();
+    video.muted = false;
+    video.currentTime = 0;
+    await video.play();
+  } catch (error) {
+    showToast(`无法开始转写：${error.message}`, 'warning');
+  }
 }
 
 function redraw() {

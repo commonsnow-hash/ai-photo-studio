@@ -13,7 +13,7 @@ import {
   alignAudioGrid, alignFaceGrid, median, mean, quantile, round, std,
 } from './grid.js';
 import { extractAudioFeatures } from './audio-features.js';
-import { FaceTracker, generateMockFaceSamples } from './face-tracker.js';
+import { FaceTracker } from './face-tracker.js';
 import { probeVideo, sampleVideo, VideoSamplerError } from './frame-sampler.js';
 import {
   buildDimensions, buildHighlights, buildSegments, buildSignalIntegrity,
@@ -162,7 +162,7 @@ export async function analyzeVideoFile(file, {
   emit('frames', 0.02, '准备面部模型');
   let faceTracker = null;
   let faceSource = 'disabled';
-  let faceMockReason = null;
+  let faceFallbackReason = null;
   if (settings.face) {
     try {
       faceTracker = new FaceTracker({ onStatus: (detail) => onStatus(detail) });
@@ -170,9 +170,9 @@ export async function analyzeVideoFile(file, {
       faceSource = faceTracker.source;
     } catch (error) {
       if (error?.name === 'AbortError') throw error;
-      faceMockReason = error.message;
-      faceSource = 'mock';
-      warnings.push(`面部模型不可用，已启用明确标注的模拟面部通道：${error.message}`);
+      faceFallbackReason = error.message;
+      faceSource = 'unavailable';
+      warnings.push(`两条真实面部路径均不可用，本次仅使用音频特征：${error.message}`);
       onCheckpoint('face-init', { ok: false, error: error.message });
       faceTracker = null;
     }
@@ -209,19 +209,11 @@ export async function analyzeVideoFile(file, {
 
   if (settings.face) {
     if (sampling.presentCount === 0) {
-      if (!faceMockReason) faceMockReason = '抽帧期间未检测到可用面部关键点';
-      faceSource = 'mock';
-      warnings.push('未检测到稳定面部，已使用模拟面部通道兜底；面部曲线不代表真实画面。');
-      const audioForMock = alignAudioGrid(audio, sampling.duration);
-      faceSamples = generateMockFaceSamples({
-        duration: sampling.duration,
-        fps: sampling.effectiveFps || DEFAULT_FPS,
-        audioGrid: audioForMock,
-        maxFrames: MAX_CHECKPOINTS,
-      });
-    } else if (faceSource === 'mock' && sampling.faceSource !== 'mock') {
-      // 初始化失败但模型意外产出了结果，仍以真实结果为优先
-      faceSource = sampling.faceSource;
+      if (!faceFallbackReason) faceFallbackReason = '抽帧期间未检测到面部关键点';
+      faceSource = 'unavailable';
+      warnings.push('本次未检测到面部，面部通道留空（不使用任何模拟轨迹）。');
+    } else {
+      faceSource = sampling.faceSource || faceSource;
     }
   } else {
     faceSamples = [];
@@ -320,7 +312,7 @@ export async function analyzeVideoFile(file, {
       audio: audio ? 'web-audio-yin' : (settings.voice ? 'failed' : 'disabled'),
       face: faceSource,
       faceLabel: FACE_SOURCE_LABELS[faceSource] || faceSource,
-      faceMockReason,
+      faceFallbackReason,
       landmarkCount: sampling.landmarkCount,
       blendshapeCount: sampling.blendshapeCount,
       interpretation: 'mock-v1',
