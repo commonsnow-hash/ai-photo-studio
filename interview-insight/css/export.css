@@ -14,6 +14,10 @@
 
 .film-panel { padding: 14px; }
 
+@media (min-width: 1181px) {
+  .film-panel { position: sticky; top: calc(var(--app-header-height) + 14px); }
+}
+
 .film-panel .panel-head { margin-bottom: 12px; }
 
 .film-frame {

@@ -123,7 +123,7 @@ async function loadVideo(url) {
 }
 
 function renderNarration(data) {
-  $('narrationTag').textContent = data.modelUsed ? `模型生成 · ${data.provider.replace(/^model:/, '')}` : '本地规则生成 · 无 TTS';
+  $('narrationTag').textContent = data.providerLabel || (data.modelUsed ? `模型生成 · ${data.provider.replace(/^model:/, '')}` : '本地规则生成 · 无 TTS');
   $('narrationList').innerHTML = data.lines.map((line) => {
     const text = narrationTokens(line)
       .map((token) => (token.em ? `<em>${escapeHtml(token.text)}</em>` : escapeHtml(token.text)))
@@ -407,6 +407,7 @@ async function startExport() {
 
     $('exportProgress').hidden = true;
     $('exportResult').hidden = false;
+    composer.draw(Number($('previewRange').value) || 0);
     $('exportStart').hidden = false;
     $('exportStart').disabled = false;
     setStatus('导出完成');

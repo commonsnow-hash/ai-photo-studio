@@ -503,7 +503,11 @@ export function buildAnalysis(clip, {
     overall,
     band,
     disclaimer: DEMO_DISCLAIMER,
-    summary: clip.summary,
+    summary: (() => {
+      const pauses = signals.silences || [];
+      const totalPause = pauses.reduce((sum, item) => sum + (Array.isArray(item) ? item[1] - item[0] : (item.end - item.start)), 0);
+      return `这段 ${Math.round(duration)} 秒的合成样片中，语音中位基频约 ${Math.round(signals.median)}Hz，峰值 ${Math.round(signals.peak)}Hz（${formatTimeCs(signals.peakAt)}），检测到 ${pauses.length} 段静音共 ${totalPause.toFixed(1)} 秒；面部由 MediaPipe 本地推理，检出 ${faceTrack?.detected || 0}/${faceTrack?.sampleCount || 0} 帧。以上均为时间对齐后的描述性统计，不构成对表述真实性或个人状态的判断。`;
+    })(),
     observations: buildObservations(events, duration),
     caveats: CAVEATS,
     compute: {
