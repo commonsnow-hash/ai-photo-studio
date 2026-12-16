@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>分析报告 · 访谈表达节奏观察</title>
+  <meta name="description" content="访谈表达节奏的描述性分析报告，可打印、可下载。包含方法、术语与边界声明。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fafafa'/%3E%3Cpath d='M4 16h3l2.5-8 4 16 3.5-11 2.5 7 2-4h6' fill='none' stroke='%230a0a0a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/a11y.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/report.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div id="appHeader"></div>
+
+  <main id="main" class="page-main">
+    <div class="report-wrap">
+      <div class="report-actions">
+        <div class="report-actions-left">
+          <a class="back-link" href="index.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            素材库
+          </a>
+          <a class="back-link" href="analysis.html?clip=sample-founder&amp;view=result" id="backToAnalysis">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg>
+            返回工作台
+          </a>
+        </div>
+        <span class="meta" id="reportMeta">报告准备中</span>
+        <div class="report-actions-right">
+          <button class="btn btn-outline btn-sm" type="button" id="printBtn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+            打印 / 存为 PDF
+          </button>
+          <button class="btn btn-outline btn-sm" type="button" id="downloadHtmlBtn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            下载 HTML
+          </button>
+          <button class="btn btn-outline btn-sm" type="button" id="downloadCsvBtn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+            下载 CSV
+          </button>
+          <button class="btn btn-soft btn-sm" type="button" id="downloadJsonBtn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+            下载 JSON
+          </button>
+        </div>
+      </div>
+
+      <section class="empty-state" id="reportEmpty" hidden>
+        <div class="empty-icon">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        </div>
+        <h3>还没有可展示的报告</h3>
+        <p>请先在分析工作台完成一次分析，再通过「导出报告」生成。也可以直接查看示例样片的完整结果。</p>
+        <a class="btn btn-accent btn-sm" href="analysis.html?clip=sample-founder&amp;view=result">查看示例结果</a>
+      </section>
+
+      <article class="report-doc" id="reportDoc" aria-label="访谈表达节奏分析报告" aria-busy="true">
+        <div class="skeleton-shell" style="padding: 34px 38px;">
+          <div class="skeleton skeleton-title" style="width: 36%;"></div>
+          <div class="skeleton skeleton-text" style="width: 72%;"></div>
+          <div class="skeleton skeleton-text" style="width: 54%;"></div>
+          <div class="skeleton skeleton-bar" style="margin-top: 24px;"></div>
+          <div class="skeleton skeleton-bar" style="margin-top: 10px; width: 82%;"></div>
+        </div>
+      </article>
+
+      <p class="muted" style="margin-top: 14px; font-size: 9.5px; line-height: 1.7;">
+        本报告由纯前端演示应用「访谈表达节奏观察」生成。上传素材的特征在浏览器本地计算，
+        解读文本来自本地 Mock provider；报告不包含视频截图，不构成对任何个人或表述的事实判断。
+      </p>
+    </div>
+  </main>
+
+  <script type="module" src="js/report.js"></script>
+</body>
+</html>

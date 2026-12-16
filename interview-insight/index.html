@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>访谈表达节奏观察 · 技术演示</title>
+  <meta name="description" content="把访谈视频拆成语音活动段、面部动作标记、声学特征曲线与表达波动指数。纯前端技术演示，不构成事实判断。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fafafa'/%3E%3Cpath d='M4 16h3l2.5-8 4 16 3.5-11 2.5 7 2-4h6' fill='none' stroke='%230a0a0a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/a11y.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/library.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div id="appHeader"></div>
+
+  <main id="main" class="page-main">
+    <div class="page-wrap">
+
+      <section class="library-hero" aria-labelledby="heroTitle">
+        <div>
+          <p class="eyebrow">Interview rhythm analysis · technical demo</p>
+          <h1 id="heroTitle">把一段访谈，拆成<span class="dim">可回看的表达节奏</span></h1>
+          <p class="hero-lead">
+            在浏览器内抽帧、提取面部动作与声学特征，按统一时间轴对齐，
+            生成描述性的「表达波动」视图。它帮你找到值得回看的段落，
+            不评价人物，也不判断真伪。
+          </p>
+          <div class="hero-chips">
+            <span class="tag">2 fps 抽帧</span>
+            <span class="tag">MediaPipe 面部关键点</span>
+            <span class="tag">16kHz YIN / RMS / VAD</span>
+            <span class="tag tag-warn">技术演示 · 不构成事实判断</span>
+          </div>
+        </div>
+
+        <aside class="hero-preview" aria-label="示例分析视图预览">
+          <div class="preview-head">
+            <span>EXPRESSION INDEX / PREVIEW</span>
+            <span>00:04:24</span>
+          </div>
+          <div class="preview-score">
+            <strong>64</strong>
+            <div class="preview-band">
+              <b>中等偏高</b>
+              <span>表达波动 · 0–100</span>
+            </div>
+          </div>
+          <div class="preview-spark" aria-hidden="true">
+            <svg viewBox="0 0 320 78" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="heroFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(250,250,250,0.22)"/>
+                  <stop offset="100%" stop-color="rgba(250,250,250,0)"/>
+                </linearGradient>
+              </defs>
+              <path d="M0 60 L16 57 L30 59 L44 50 L58 54 L72 42 L86 48 L98 44 L110 30 L124 38 L138 35 L150 46 L164 41 L178 52 L190 47 L200 40 L210 26 L220 34 L232 42 L246 44 L258 36 L270 39 L284 34 L298 43 L320 38 L320 78 L0 78 Z" fill="url(#heroFill)"/>
+              <path d="M0 60 L16 57 L30 59 L44 50 L58 54 L72 42 L86 48 L98 44 L110 30 L124 38 L138 35 L150 46 L164 41 L178 52 L190 47 L200 40 L210 26 L220 34 L232 42 L246 44 L258 36 L270 39 L284 34 L298 43 L320 38" fill="none" stroke="#fafafa" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+              <line x1="210" y1="0" x2="210" y2="78" stroke="rgba(250,250,250,0.28)" stroke-width="1" stroke-dasharray="2 3"/>
+              <circle cx="210" cy="26" r="3" fill="#fafafa"/>
+              <circle cx="110" cy="30" r="2" fill="rgba(250,250,250,0.7)"/>
+            </svg>
+          </div>
+          <div class="preview-legend">
+            <span><i class="legend-dot face"></i>面部动作</span>
+            <span><i class="legend-dot voice"></i>语音特征</span>
+            <span><i class="legend-dot pause"></i>停顿</span>
+          </div>
+          <div class="preview-marks" aria-hidden="true">
+            <span class="mark-dot">眉部抬起</span>
+            <span class="mark-dot">视线偏移</span>
+            <span class="mark-dot hot">长停顿 1.9s</span>
+            <span class="mark-dot">语速变化</span>
+          </div>
+          <p class="preview-boundary">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-3 8-10V5l-8-3-8 3v7c0 7 8 10 8 10z"/></svg>
+            描述性指标 · 技术演示，不构成事实判断
+          </p>
+        </aside>
+      </section>
+
+      <div class="boundary-strip" role="note">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        <div>
+          <strong>技术演示，不构成事实判断。</strong>
+          上传素材的画面与音轨只在本地浏览器计算；3 个示例样片为虚构 Mock 数据。全程只描述面部动作与语音节奏，不输出真伪、动机或人格相关的结论。
+        </div>
+        <button class="boundary-link" type="button" data-open-boundary>查看边界</button>
+      </div>
+
+      <section class="library-section" aria-labelledby="samplesTitle">
+        <div class="section-heading">
+          <div>
+            <h2 id="samplesTitle">选择访谈素材</h2>
+            <p>3 个虚构演示样片可直接查看完整结果；上传本地视频会运行真实浏览器分析管线。</p>
+          </div>
+          <span class="panel-hint">本地计算 · 无后端</span>
+        </div>
+
+        <div class="clip-grid" id="clipGrid"></div>
+
+        <div class="upload-panel" id="uploadPanel">
+          <div class="upload-icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 9 5-5 5 5"/><path d="M12 4v12"/></svg>
+          </div>
+          <div class="upload-copy">
+            <strong>上传一段本地访谈视频，运行真实分析</strong>
+            <span>支持 MP4 / WebM / MOV。建议 ≤ 20 分钟 / 300MB，硬上限 60 分钟 / 1GB。文件不会离开浏览器；抽帧、面部与音频特征均在本地计算。</span>
+          </div>
+          <button class="btn btn-outline" type="button" id="chooseFileBtn">选择文件</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="demoVideoBtn">载入示例视频</button>
+          <input type="file" id="fileInput" accept="video/*" hidden>
+        </div>
+
+        <div class="file-chip" id="fileChip">
+          <div class="file-icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-4v12l-6-4"/></svg>
+          </div>
+          <div class="file-chip-copy">
+            <strong id="fileName">—</strong>
+            <span id="fileMeta">—</span>
+          </div>
+          <button class="btn btn-soft btn-sm" type="button" id="replaceFileBtn">更换</button>
+          <button class="btn btn-accent btn-sm" type="button" id="analyzeUploadBtn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg>
+            开始分析
+          </button>
+        </div>
+        <label class="consent-row" id="consentRow">
+          <input type="checkbox" id="consentCheck">
+          <span>
+            <strong>我已了解：这是技术演示，不构成事实判断。</strong>
+            <small>结果仅描述可观察的面部动作与语音节奏，不用于判断真伪、动机或人格，不用于审讯、招聘、保险、司法等场景。</small>
+          </span>
+        </label>
+        <p class="field-error" id="uploadError" hidden></p>
+      </section>
+
+      <section class="library-lower" aria-label="分析设置与最近分析">
+        <div class="panel settings-panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+              分析设置
+            </div>
+            <span class="panel-hint">决定启用的分析通道与采样粒度</span>
+          </div>
+          <div class="panel-body settings-controls">
+            <div class="toggle-row">
+              <div class="toggle-copy">
+                <strong>面部动作通道</strong>
+                <span>MediaPipe Face Landmarker · 478 关键点 + 52 blendshape；不可用时降级为明确标注的模拟通道</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="faceToggle" checked>
+                <span class="toggle-track"></span><span class="toggle-knob"></span>
+                <span class="sr-only">启用人脸通道</span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-copy">
+                <strong>语音特征通道</strong>
+                <span>16kHz 单声道 · YIN 基频、RMS 能量、VAD、停顿（≥300ms）与近似语速</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="voiceToggle" checked>
+                <span class="toggle-track"></span><span class="toggle-knob"></span>
+                <span class="sr-only">启用语音通道</span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-copy">
+                <strong>时间轴采样粒度</strong>
+                <span>内部统一 100ms 网格；此处只影响曲线展示密度（2s / 1s）与刻度</span>
+              </div>
+              <div class="segmented" id="granularity" role="group" aria-label="时间轴采样粒度">
+                <button type="button" data-value="standard" class="is-active">标准 2s</button>
+                <button type="button" data-value="fine">精细 1s</button>
+              </div>
+            </div>
+            <div class="pipeline-spec" aria-label="分析管线参数">
+              <span><b>抽帧</b> 2 fps · 上限 4000 帧</span>
+              <span><b>网格</b> 100ms</span>
+              <span><b>音频</b> 16kHz 单声道</span>
+              <span><b>解读</b> 10s 窗口 · Mock</span>
+            </div>
+            <p class="field-error" id="settingsError" hidden>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+              <span>至少开启一个分析通道，才能生成时间轴。</span>
+            </p>
+          </div>
+          <div class="settings-footer">
+            <span class="settings-note">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3 8-10V5l-8-3-8 3v7c0 7 8 10 8 10z"/></svg>
+              不上传文件 · 只存特征与元数据 · 技术演示
+            </span>
+            <a class="btn btn-accent" id="demoResultBtn" href="analysis.html?clip=sample-founder&view=result">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 12 4 0 2-7 4 14 2-7h6"/></svg>
+              查看示例结果
+            </a>
+          </div>
+        </div>
+
+        <div class="panel recent-panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              最近分析
+            </div>
+            <div class="recent-head-actions">
+              <span class="panel-hint" id="recentCount">0 条</span>
+              <button class="btn btn-ghost btn-sm" type="button" id="clearRecentBtn">清空</button>
+            </div>
+          </div>
+          <div class="panel-body" id="recentBody"></div>
+        </div>
+      </section>
+      <section class="pipeline-panel" id="pipelinePanel" hidden aria-labelledby="pipelineTitle">
+        <div class="pipeline-panel-head">
+          <div class="modal-heading">
+            <span class="modal-kicker">LOCAL PIPELINE</span>
+            <h3 id="pipelineTitle">本地分析中</h3>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" id="cancelPipelineBtn">取消分析</button>
+        </div>
+        <div class="panel-body">
+          <p class="export-lead" id="pipelineDetail">正在读取媒体与音轨…</p>
+          <div class="analyzing-progress">
+            <div class="progress-head">
+              <span id="pipelineStage">读取媒体与音轨</span>
+              <strong id="pipelinePercent">0%</strong>
+            </div>
+            <div class="progress-track" id="pipelineProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="progress-fill" id="pipelineFill"></div>
+            </div>
+          </div>
+          <ol class="pipeline-steps" id="pipelineSteps">
+            <li>读取媒体与音轨</li>
+            <li>计算语音特征</li>
+            <li>抽帧与面部特征</li>
+            <li>对齐 100ms 网格</li>
+            <li>聚合窗口与 Mock 解读</li>
+          </ol>
+          <p class="export-note">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3 8-10V5l-8-3-8 3v7c0 7 8 10 8 10z"/></svg>
+            全程在本机浏览器完成 · 技术演示，不构成事实判断
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/library.js"></script>
+</body>
+</html>
