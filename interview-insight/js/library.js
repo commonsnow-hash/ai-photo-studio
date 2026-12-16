@@ -55,15 +55,17 @@ function waveSvg() {
 }
 
 function clipCard(clip) {
+  const eventCount = clip.faceMarks?.length || clip.events?.length || 0;
+  const momentCount = clip.highlightPlan?.length || clip.highlights?.length || 0;
   return `
     <article class="clip-card">
       <div class="clip-thumb">
-        ${faceSceneSvg('face-abstract', clip.id)}
-        <div class="thumb-scan" aria-hidden="true"></div>
+        <img src="${escapeHtml(clip.poster || '')}" alt="${escapeHtml(clip.title)}的合成访谈画面" loading="lazy">
         <div class="thumb-top">
-          <span class="thumb-live">SAMPLE · MOCK</span>
+          <span class="thumb-live">SYNTHETIC · 合成</span>
           <span class="thumb-time">${formatTime(clip.duration)}</span>
         </div>
+        <span class="thumb-synthetic">AI 生成人物 · 合成音轨</span>
         <div class="thumb-wave" aria-hidden="true">${waveSvg()}</div>
       </div>
       <div class="clip-body">
@@ -75,8 +77,8 @@ function clipCard(clip) {
         </div>
         <div class="clip-tags">
           <span class="tag">${escapeHtml(clip.guest)}</span>
-          <span class="tag tag-ghost">${clip.events.length} 个面部标记</span>
-          <span class="tag tag-ghost">${clip.highlights.length} 个关键片段</span>
+          <span class="tag tag-ghost">${eventCount} 个面部标记</span>
+          <span class="tag tag-ghost">${momentCount} 个特写</span>
         </div>
       </div>
       <div class="clip-actions">
@@ -253,12 +255,12 @@ demoVideoBtn.addEventListener('click', async (e) => {
   e.stopPropagation();
   demoVideoBtn.disabled = true;
   try {
-    const response = await fetch('assets/demo-interview.mp4');
+    const response = await fetch('assets/sample-studio-01.mp4');
     if (!response.ok) throw new Error('示例视频不可用');
     const blob = await response.blob();
-    const file = new File([blob], 'demo-interview.mp4', { type: 'video/mp4' });
+    const file = new File([blob], 'synthetic-sample-01.mp4', { type: 'video/mp4' });
     await handleFile(file);
-    showToast('已载入示例视频，可点击「开始分析」运行真实管线。', 'success');
+    showToast('已载入合成样例，可点击「开始分析」运行真实管线。', 'success');
   } catch (error) {
     showToast(`示例视频加载失败：${error.message}`, 'error');
   } finally {
@@ -358,7 +360,7 @@ function recentItemHtml(item) {
       <div class="recent-score" aria-hidden="true">${item.overall}</div>
       <div class="recent-copy">
         <strong>${escapeHtml(item.clipTitle)}</strong>
-        <span>${escapeHtml(item.bandLabel)} · ${item.eventCount} 个标记 · ${item.realCompute ? '真实计算' : 'Mock 样片'} · ${fmtDateTime(item.createdAt)}</span>
+        <span>${escapeHtml(item.bandLabel)} · ${item.eventCount} 个标记 · ${item.realCompute ? '真实计算' : '合成样片'} · ${fmtDateTime(item.createdAt)}</span>
       </div>
       <button class="recent-open" type="button" data-open-recent="${item.id}"
         aria-label="打开 ${escapeHtml(item.clipTitle)} 的分析结果">
@@ -377,7 +379,7 @@ function renderRecent() {
         <div class="empty-icon">${icon('activity')}</div>
         <h3>还没有分析记录</h3>
         <p>运行一个示例样片或上传本地视频，结果会自动保存在浏览器本地，方便再次打开。</p>
-        <a class="btn btn-soft btn-sm" href="analysis.html?clip=sample-founder&view=result">${icon('play')}查看示例结果</a>
+        <a class="btn btn-soft btn-sm" href="analysis.html?clip=sample-studio-01&view=result">${icon('play')}查看示例结果</a>
       </div>`;
     return;
   }

@@ -133,6 +133,12 @@ export function mountChrome(active = 'library') {
       </div>
     </header>
     <div class="toast-stack" id="toastStack" role="region" aria-label="通知" aria-live="polite"></div>
+    <button class="judgment-pill" type="button" data-open-boundary
+      aria-label="本片段不作出判断，打开边界说明">
+      <span class="judgment-dot" aria-hidden="true"></span>
+      <span class="judgment-text">本片段不作出判断</span>
+      <span class="judgment-sub" aria-hidden="true">DESCRIPTIVE</span>
+    </button>
   `;
 
   document.body.insertAdjacentHTML('beforeend', boundaryModalHtml());

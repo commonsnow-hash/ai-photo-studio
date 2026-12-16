@@ -20,6 +20,9 @@ import {
   buildStats, buildTensionGrid, buildVoiceDisplay, extractFaceEvents,
 } from './analysis-core.js';
 import { buildInterpretationPayload, createInterpreter } from './interpreter.js';
+import {
+  buildEmphasis, buildPitchStats, buildSilences, buildWaveform,
+} from './metrics.js';
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
@@ -291,6 +294,7 @@ export async function analyzeVideoFile(file, {
     createdAt: new Date().toISOString(),
     mode: 'upload',
     demo: false,
+    synthetic: false,
     granularity: settings.granularity,
     displayStep,
     overall,
@@ -303,6 +307,11 @@ export async function analyzeVideoFile(file, {
     highlights,
     voice,
     tension,
+    waveform: buildWaveform(audio ? audioGrid : null, sampling.duration),
+    dbfs: audio?.dbfs || [],
+    silences: buildSilences(audio),
+    pitchStats: buildPitchStats(audio ? audioGrid : null),
+    emphasis: buildEmphasis(audio ? audioGrid : null, sampling.duration),
     summary: interpretation.summary,
     observations,
     caveats: realCaveats(),
@@ -338,8 +347,18 @@ export async function analyzeVideoFile(file, {
           step: GRID_STEP,
           confidence: faceGrid.confidence,
           box: faceGrid.box,
+          roll: faceGrid.roll,
+          lip: faceGrid.signals.lipPress.map((value, i) => {
+            const smile = faceGrid.signals.smile[i];
+            if (!Number.isFinite(value) && !Number.isFinite(smile)) return null;
+            return round((Number.isFinite(value) ? value : 0) * 0.6 + (Number.isFinite(smile) ? smile : 0) * 0.4, 3);
+          }),
+          keypoints: { eyeY: 0.42, mouthY: 0.8 },
         }
       : null,
+    video: null,
+    poster: null,
+    source: '上传素材 · 浏览器本地计算',
   };
 
   const features = {

@@ -255,22 +255,36 @@ export function buildHighlights(tension, step, events, audio, duration) {
   const average = mean(values) ?? 0;
   const deviation = std(values);
   const threshold = Math.max(average + deviation * 0.35, quantile(values, 0.72));
-  const candidates = tension
-    .map((value, index) => ({ value, t: index * step }))
-    .filter((item) => Number.isFinite(item.value) && item.value >= threshold)
-    .sort((a, b) => b.value - a.value);
+  // 候选 = 高于阈值的点 + 局部极大值（短素材显示步长较粗，避免只产出 1 个特写）
+  const candidates = [];
+  tension.forEach((value, index) => {
+    if (!Number.isFinite(value)) return;
+    const prev = tension[index - 1];
+    const next = tension[index + 1];
+    const isLocalMax = (prev === undefined || value >= prev) && (next === undefined || value >= next);
+    if (value >= threshold || (isLocalMax && value >= average * 0.92)) {
+      candidates.push({ value, t: index * step });
+    }
+  });
+  (audio?.pauseEvents || []).forEach((pause) => {
+    candidates.push({ value: average + Math.min(12, pause.dur * 8), t: pause.start });
+  });
+  candidates.sort((a, b) => b.value - a.value);
 
   const picked = [];
+  // 短素材按比例缩小最小间隔与窗口，避免 10–20 秒片段只产出 1 个特写
+  const separation = Math.max(1.6, Math.min(12, duration / 6));
   candidates.forEach((item) => {
     if (picked.length >= 5) return;
-    if (picked.some((p) => Math.abs(p.t - item.t) < Math.max(12, step * 3))) return;
+    if (picked.some((p) => Math.abs(p.t - item.t) < separation)) return;
     picked.push(item);
   });
 
+  const win = Math.max(2.4, Math.min(10, duration / 3));
   const eventsList = events || [];
   return picked.sort((a, b) => a.t - b.t).map((peak, index) => {
-    const start = Math.max(0, Math.min(duration - 10, peak.t - 5));
-    const end = Math.min(duration, start + 10);
+    const start = Math.max(0, Math.min(duration - win, peak.t - win / 2));
+    const end = Math.min(duration, start + win);
     const inWindow = eventsList.filter((e) => e.t >= start - 1 && e.t <= end + 1);
     const tags = [];
     const labels = [...new Set(inWindow.map((e) => e.label))];

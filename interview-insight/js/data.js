@@ -1,11 +1,18 @@
 /* ==========================================================================
-   表达信号台 · Mock 数据层
-   所有样片、人物与数值均为虚构演示数据，不来自真实人物或真实模型。
+   表达信号台 · 数据层
+   3 个合成访谈样片：画面与音轨为本地合成素材，人物与字幕均为虚构。
+   音频特征（基频 / 能量 / dBFS / 起音 / 静音）由真实音轨离线预计算，
+   面部轨迹为与画面切换点对齐的预置描述，不来自真实人物。
    ========================================================================== */
 
-export const DEMO_LABEL = '技术演示 · 虚构样片';
+import { SAMPLE_SIGNALS } from './sample-signals.js';
+
+export const DEMO_LABEL = '技术演示 · 合成样片';
+
 export const DEMO_DISCLAIMER =
   '本页仅对面部动作与语音节奏做描述性统计，不判断真伪、动机或人格，不构成事实判断。';
+
+export const JUDGMENT_NOTE = '本片段不作出判断';
 
 export const EVENT_TYPES = {
   brow_raise: { label: '挑眉', icon: 'trend-up' },
@@ -15,13 +22,16 @@ export const EVENT_TYPES = {
   lip_press: { label: '抿唇', icon: 'minus-circle' },
   blink_rate: { label: '眨眼频次上升', icon: 'activity' },
   head_tilt: { label: '头部侧倾', icon: 'rotate' },
+  pitch_accent: { label: '音高强调', icon: 'trend-up' },
+  pause_gap: { label: '停顿', icon: 'minus-circle' },
+  expression_shift: { label: '表情切换', icon: 'smile' },
 };
 
 export const METRICS = {
   pitch: { label: '音高', unit: 'Hz', short: '音高', color: 'var(--sig-pitch)' },
   speed: { label: '近似语速', unit: '音节/秒', short: '语速', color: 'var(--sig-speed)' },
   energy: { label: '能量', unit: '0–1', short: '能量', color: 'var(--sig-energy)' },
-  pause: { label: '停顿', unit: '秒 / 6s', short: '停顿', color: 'var(--sig-pause)' },
+  pause: { label: '停顿', unit: '秒 / 1s', short: '停顿', color: 'var(--sig-pause)' },
 };
 
 export const BAND_TABLE = [
@@ -38,7 +48,7 @@ export function bandOf(score) {
 export const CAVEATS = [
   '面部动作与语音特征只描述可观察到的信号，不能等同于内心状态、表述真实性或对个人的评价。',
   '镜头角度、光线、遮挡、剪辑、设备、语言与文化差异、个体表达习惯都会影响数值。',
-  '样片人物与剧情均为虚构，数值由本地 Mock 数据集生成，未调用任何真实模型。',
+  '样片人物、剧情与字幕均为虚构合成内容；音频特征由合成音轨离线预计算，面部轨迹为与画面切换点对齐的预置描述。',
   '不得将本报告用于审讯、招聘、保险、司法、内容审核等对个人产生实质影响的决策。',
   '如需用于研究，请先完成设备校准、基线采集与伦理审查，并保留人工复核环节。',
 ];
@@ -51,261 +61,146 @@ export const PIPELINE = [
   '10 秒窗口聚合后交给本地 Mock 解读器生成描述性文本',
 ];
 
-const DEFAULT_VOICE = { basePitch: 118, baseSpeed: 4.3, baseEnergy: 0.52 };
+/* ==========================================================================
+   合成样片定义
+   ========================================================================== */
 
-const EV = (t, type, intensity, dur, note) => ({ t, type, intensity, dur, note });
+const GUEST = '林见（虚构 · 合成）';
+const HOST = '主持人（画外 · 合成）';
+const SYNTHETIC_SOURCE = '合成素材 · AI 生成人物 + 合成音轨';
 
 export const CLIPS = [
   {
-    id: 'sample-founder',
-    eyebrow: '样片 01 · 虚构人物',
-    title: '从实验室到产品：一次创始人长访谈',
-    guest: '受访者 A（虚构）',
-    host: '主持人 Q',
-    duration: 402,
-    topic: '创业 / 产品判断',
-    record: '演示数据 · 6 分 42 秒',
+    id: 'sample-studio-01',
+    eyebrow: '合成样片 01 · 虚构人物',
+    title: '小工具与稳定性：一次产品取舍复盘',
+    guest: GUEST,
+    host: HOST,
+    duration: 13,
+    topic: '产品取舍 / 协作节奏',
+    record: '合成素材 · 13.0 秒',
+    video: 'assets/sample-studio-01.mp4',
+    poster: 'assets/sample-studio-01.jpg',
+    synthetic: true,
     summary:
-      '这段 6 分 42 秒的访谈中，表达波动主要集中在三个位置：01:03–01:12 的语速回落与视线偏移、01:56–02:06 的音高抬升与眉心收紧、04:15–04:36 的 1.9 秒长停顿。它们所在的语境分别是话题转换、观点强调与长句组织。以上均为面部与语音信号的描述性统计，不构成对表述真实性或个人状态的判断。',
-    observations: [
-      { t: 63, text: '语速由 4.6 字/秒降至 3.4 字/秒，并伴随约 1.4 秒的视线偏移；12 秒后恢复到基线。' },
-      { t: 118, text: '基频在 6 秒内由约 116Hz 升至 138Hz，眉部同时抬起；该段为观点强调句。' },
-      { t: 264, text: '检测到 1.9 秒停顿，为全段最长；停顿前后语速变化约 1.8 字/秒。' },
-      { t: 342, text: '音高在 8 秒内波动约 22Hz，视线离开镜头约 1.8 秒；语境为回顾早期决策。' },
-    ],
-    voice: { basePitch: 118, baseSpeed: 4.3, baseEnergy: 0.52 },
-    tensionBase: 52,
-    integrity: 93,
+      '这段 13 秒的合成样片中，语音基频在 00:12.3 抬升至约 235Hz（该片段中位数 174Hz），前后各有一段 0.4–0.8 秒停顿；画面在 00:06.7 由中性切换为微笑。以上均为时间对齐后的描述性统计，用于演示证据卡与时间轴的呈现方式，不构成对表述真实性或个人状态的判断。',
     segments: [
-      { start: 0, end: 18, speaker: '主持人 Q', role: 'host', label: '开场', caption: '今天想请你从最早的那个实验讲起。' },
-      { start: 18, end: 74, speaker: '受访者 A', role: 'guest', label: '起点', caption: '最开始其实只是一个小实验，没有完整计划。' },
-      { start: 74, end: 96, speaker: '主持人 Q', role: 'host', label: '追问', caption: '那时候你们怎么判断这件事值得继续？' },
-      { start: 96, end: 168, speaker: '受访者 A', role: 'guest', label: '判断', caption: '我很确定的一点是，这件事不能只靠热情。' },
-      { start: 168, end: 188, speaker: '主持人 Q', role: 'host', label: '转折', caption: '有没有一个时刻，你开始怀疑这个方向？' },
-      { start: 188, end: 286, speaker: '受访者 A', role: 'guest', label: '低谷', caption: '如果重来一次，我可能会更早承认自己不知道。' },
-      { start: 286, end: 308, speaker: '主持人 Q', role: 'host', label: '追问', caption: '那段低谷里，团队是怎么撑过来的？' },
-      { start: 308, end: 402, speaker: '受访者 A', role: 'guest', label: '回望', caption: '很多决定当时看起来是偶然的，后来才有解释。' },
+      { start: 0, end: 4.6, speaker: HOST, role: 'host', label: '提问', caption: '先说说这个小工具，最早是怎么开始的？' },
+      { start: 4.6, end: 8.2, speaker: GUEST, role: 'guest', label: '起点', caption: '最开始，我们只想把它做成一个{辅助}。', emphasis: { word: '辅助', at: 5.4 } },
+      { start: 8.2, end: 11, speaker: GUEST, role: 'guest', label: '转折', caption: '后来发现问题不在功能，而在{节奏}。', emphasis: { word: '节奏', at: 9.2 } },
+      { start: 11, end: 13, speaker: GUEST, role: 'guest', label: '承认', caption: '这一点，我们直到{很晚}才承认。', emphasis: { word: '很晚', at: 12.3 } },
     ],
-    events: [
-      EV(32, 'brow_raise', 0.58, 1.2, '眉部抬起约 1.2 秒，出现在一句长句的停顿之后。'),
-      EV(47, 'lip_corner_up', 0.42, 1.6, '单侧嘴角上扬约 1.6 秒，幅度较轻；语境为团队经历回顾。'),
-      EV(63, 'gaze_shift', 0.66, 1.4, '视线短暂离开镜头约 1.4 秒，随后回到原方向。'),
-      EV(102, 'brow_furrow', 0.71, 1.8, '眉心区域收紧约 1.8 秒，出现在主持人追问之后。'),
-      EV(118, 'brow_raise', 0.63, 1.1, '双侧眉部抬起约 1.1 秒，与音高抬升同时出现。'),
-      EV(139, 'lip_press', 0.55, 0.9, '双唇收紧约 0.9 秒，随后出现 0.8 秒停顿。'),
-      EV(151, 'gaze_shift', 0.49, 1.2, '视线向画面右下偏移约 1.2 秒，未见明显头部转动。'),
-      EV(203, 'blink_rate', 0.52, 6, '6 秒窗口内眨眼频次高于该段个人基线，仅记录频次变化。'),
-      EV(219, 'lip_corner_up', 0.74, 2.0, '双侧嘴角上扬约 2.0 秒，语音能量同步上升。'),
-      EV(236, 'head_tilt', 0.46, 2.4, '头部侧倾约 2.4 秒，出现在听取提问时。'),
-      EV(258, 'brow_furrow', 0.68, 1.5, '眉心收紧约 1.5 秒，紧接一段 1.9 秒的长停顿。'),
-      EV(271, 'lip_press', 0.61, 1.3, '双唇收紧约 1.3 秒，停顿结束后语速回升。'),
-      EV(318, 'brow_raise', 0.57, 1.0, '眉部抬起约 1.0 秒，语境为回顾早期决策。'),
-      EV(342, 'gaze_shift', 0.72, 1.8, '视线离开镜头约 1.8 秒，同期音高波动增大。'),
-      EV(361, 'lip_corner_up', 0.5, 1.2, '嘴角轻微上扬约 1.2 秒，语境为对未来的描述。'),
-      EV(384, 'blink_rate', 0.44, 6, '眨眼频次在 6 秒窗口内小幅上升，幅度接近基线噪声。'),
+    faceMarks: [
+      { start: 6.7, end: 9.4, type: 'lip_corner_up', intensity: 0.62, note: '画面由中性切换为微笑，嘴角上扬约 2.7 秒；仅记录可见动作。' },
+      { start: 9.4, end: 10.2, type: 'gaze_shift', intensity: 0.48, note: '视线向右下方偏移约 0.8 秒，幅度较轻。' },
     ],
-    highlights: [
-      {
-        start: 63, end: 72, impact: 16, title: '视线偏移与语速回落',
-        tags: ['视线偏移', '语速 ↓'],
-        voice: { pitch: -8, speed: -1.2, energy: -0.06, pause: 0.9 },
-        quote: '我们当时其实没有一个特别完整的计划。',
-        summary: '视线短暂离开镜头，语速从约 4.6 降至 3.4 字/秒，约 12 秒后回到基线。可能与组织表述或话题转换有关，仅作描述性提示。',
-      },
-      {
-        start: 116, end: 126, impact: 18, title: '音高抬升与眉心收紧',
-        tags: ['音高 ↑', '眉心收紧'],
-        voice: { pitch: 18, speed: 0.5, energy: 0.12, pause: -0.1 },
-        quote: '我很确定的一点是，这件事不能只靠热情。',
-        summary: '基频在 6 秒内抬升，眉部同时抬起；所在句为观点强调。声音与面部变化同步出现，需结合语义理解。',
-      },
-      {
-        start: 215, end: 226, impact: 12, title: '能量抬升与嘴角上扬',
-        tags: ['能量 ↑', '嘴角上扬'],
-        voice: { pitch: 6, speed: 0.6, energy: 0.18, pause: -0.15 },
-        quote: '那段时间大家是真的开心，虽然也很累。',
-        summary: '语音能量与嘴角上扬同时出现，该段话题转向团队日常。数值变化幅度中等。',
-      },
-      {
-        start: 255, end: 276, impact: 26, title: '长停顿与语速下降',
-        tags: ['停顿 1.9s', '语速 ↓'],
-        voice: { pitch: -6, speed: -1.5, energy: -0.1, pause: 1.6 },
-        quote: '如果重来一次……我可能会更早承认自己不知道。',
-        summary: '全段最长停顿，持续约 1.9 秒；停顿前后语速变化约 1.8 字/秒。长停顿常见于长句组织、回忆检索或话题切换。',
-      },
-      {
-        start: 338, end: 350, impact: 15, title: '音高波动与视线偏移',
-        tags: ['音高波动', '视线偏移'],
-        voice: { pitch: 11, speed: 0.2, energy: 0.04, pause: 0.3 },
-        quote: '很多决定当时看起来是偶然的。',
-        summary: '音高在 8 秒内波动约 22Hz，视线离开镜头约 1.8 秒。该段为回望式叙述，波动幅度中等偏高。',
-      },
+    highlightPlan: [
+      { t: 3.6, dur: 2.6, title: '提问收尾与 0.4 秒停顿', tags: ['停顿 0.4s', '语速回落'], note: '提问结束处出现 0.4 秒停顿，语速由 1.8 降至 0.9 音节/秒。' },
+      { t: 5.0, dur: 2.8, title: '音高强调「辅助」', tags: ['音高 ↑ 31%', '语速 ↑'], note: '基频在 0.5 秒内由 174Hz 抬升至 229Hz，与该句的强调位置重合。' },
+      { t: 6.7, dur: 3.0, title: '表情切换与微笑', tags: ['嘴角上扬', '能量稳定'], note: '画面由中性切换为微笑，持续约 2.7 秒；同期能量无明显变化。' },
+      { t: 8.2, dur: 2.4, title: '短停顿后重启句子', tags: ['停顿 0.4s', '语调回升'], note: '0.4 秒停顿后语调回升，句首基频约 182Hz。' },
+      { t: 11.8, dur: 1.2, title: '片段峰值 235Hz', tags: ['音高 ↑ 35%', '强调词「很晚」'], note: '该片段基频峰值出现在 00:12.3，约 235Hz，随后回落到 174Hz。' },
+    ],
+    observations: [
+      { t: 3.6, text: '00:03.6–00:04.6 语速回落并出现 0.4 秒停顿，停顿时长与下一句起音直接相邻。' },
+      { t: 5.0, text: '00:05.2–00:05.7 基频由 174Hz 抬升至 229Hz，是「辅助」一词的强调位置。' },
+      { t: 6.7, text: '00:06.7 画面由中性切换为微笑，持续约 2.7 秒；同期能量保持稳定。' },
+      { t: 12.3, text: '00:12.3 出现该片段基频峰值约 235Hz，比中位数高约 35%，随后 0.5 秒内回落。' },
     ],
   },
   {
-    id: 'sample-researcher',
-    eyebrow: '样片 02 · 虚构人物',
-    title: '研究者的日常：方法、直觉与取舍',
-    guest: '受访者 B（虚构）',
-    host: '主持人 Q',
-    duration: 335,
-    topic: '研究方法 / 职业选择',
-    record: '演示数据 · 5 分 35 秒',
+    id: 'sample-studio-02',
+    eyebrow: '合成样片 02 · 虚构人物',
+    title: '当每个人都用自己的方式理解产品',
+    guest: GUEST,
+    host: HOST,
+    duration: 13,
+    topic: '可用性 / 表达差异',
+    record: '合成素材 · 13.0 秒',
+    video: 'assets/sample-studio-02.mp4',
+    poster: 'assets/sample-studio-02.jpg',
+    synthetic: true,
     summary:
-      '这段访谈的表达波动整体处于中等水平，较明显的三个时段分布在 00:58–01:08、01:58–02:08 与 04:10–04:22。前两段伴随音高抬升与视线变化，最后一段出现较长停顿与眨眼频次变化。所有数值均为演示数据，只描述可观察信号。',
-    observations: [
-      { t: 58, text: '视线离开镜头约 1.5 秒，同期语速由 4.4 降至 3.5 字/秒。' },
-      { t: 121, text: '基频在 7 秒内抬升约 14Hz，眉部与唇部动作先后出现。' },
-      { t: 252, text: '检测到约 1.6 秒停顿，眨眼频次在该窗口内高于基线。' },
-    ],
-    voice: { basePitch: 126, baseSpeed: 4.1, baseEnergy: 0.5 },
-    tensionBase: 47,
-    integrity: 90,
+      '这段 13 秒的合成样片中，最长的停顿出现在 00:06.6–00:07.5（0.9 秒），随后画面由正面说话切换为侧向沉思；00:08.0 的基频抬升约 222Hz。停顿与表情切换在时间上相邻，但相邻不等于因果，仅作为回看定位使用。',
     segments: [
-      { start: 0, end: 16, speaker: '主持人 Q', role: 'host', label: '开场', caption: '先聊聊你最近在做的研究。' },
-      { start: 16, end: 88, speaker: '受访者 B', role: 'guest', label: '转向', caption: '我一开始并没有决定要做研究。' },
-      { start: 88, end: 104, speaker: '主持人 Q', role: 'host', label: '追问', caption: '是什么让你改变了方向？' },
-      { start: 104, end: 196, speaker: '受访者 B', role: 'guest', label: '方法', caption: '方法本身会改变你看到的问题。' },
-      { start: 196, end: 214, speaker: '主持人 Q', role: 'host', label: '追问', caption: '那你怎么判断一个方法够不够好？' },
-      { start: 214, end: 335, speaker: '受访者 B', role: 'guest', label: '日常', caption: '有些选择，当时并没有那么清楚。' },
+      { start: 0, end: 4, speaker: HOST, role: 'host', label: '追问', caption: '那你们怎么判断，它已经够用了？' },
+      { start: 4, end: 6.6, speaker: GUEST, role: 'guest', label: '方法', caption: '我们会先看一遍完整的{使用过程}。', emphasis: { word: '使用过程', at: 4.9 } },
+      { start: 7.5, end: 11, speaker: GUEST, role: 'guest', label: '难点', caption: '{真正}麻烦的是，每个人都用自己的方式理解它。', emphasis: { word: '真正', at: 8.0 } },
+      { start: 11, end: 13, speaker: GUEST, role: 'guest', label: '调整', caption: '所以我们后来，把说明{改短}了。', emphasis: { word: '改短', at: 12.0 } },
     ],
-    events: [
-      EV(22, 'brow_raise', 0.51, 1.1, '眉部抬起约 1.1 秒，出现在开场后的第一个停顿。'),
-      EV(41, 'lip_corner_up', 0.44, 1.4, '单侧嘴角上扬约 1.4 秒，幅度较轻。'),
-      EV(58, 'gaze_shift', 0.58, 1.5, '视线离开镜头约 1.5 秒，随后回到原方向。'),
-      EV(96, 'brow_furrow', 0.62, 1.6, '眉心收紧约 1.6 秒，出现在主持人追问之后。'),
-      EV(121, 'lip_press', 0.49, 0.9, '双唇收紧约 0.9 秒，紧接音高抬升。'),
-      EV(143, 'brow_raise', 0.56, 1.0, '双侧眉部抬起约 1.0 秒。'),
-      EV(167, 'gaze_shift', 0.61, 1.3, '视线向画面左侧偏移约 1.3 秒。'),
-      EV(205, 'head_tilt', 0.43, 2.2, '头部侧倾约 2.2 秒，出现在听取提问时。'),
-      EV(231, 'lip_corner_up', 0.66, 1.8, '嘴角上扬约 1.8 秒，语音能量同步上升。'),
-      EV(252, 'blink_rate', 0.47, 6, '6 秒窗口内眨眼频次高于基线。'),
-      EV(274, 'brow_furrow', 0.59, 1.4, '眉心收紧约 1.4 秒，紧接语速下降。'),
-      EV(301, 'gaze_shift', 0.53, 1.2, '视线短暂离开镜头约 1.2 秒。'),
-      EV(319, 'lip_corner_up', 0.48, 1.1, '嘴角轻微上扬约 1.1 秒。'),
+    faceMarks: [
+      { start: 7.5, end: 12.0, type: 'gaze_shift', intensity: 0.74, note: '画面由正面说话切换为侧向，视线离开镜头约 4.5 秒；仅记录方向与时长。' },
+      { start: 7.5, end: 12.0, type: 'head_tilt', intensity: 0.66, note: '头部侧倾约 4.5 度并保持，出现在长停顿之后。' },
+      { start: 12.2, end: 13.0, type: 'lip_corner_up', intensity: 0.4, note: '回到正面时嘴角轻微上扬，幅度较轻。' },
     ],
-    highlights: [
-      {
-        start: 56, end: 68, impact: 16, title: '视线偏移与短暂停顿', tags: ['视线偏移', '语速 ↓'],
-        voice: { pitch: -7, speed: -1.0, energy: -0.05, pause: 1.1 },
-        quote: '我没有一开始就决定做研究。',
-        summary: '视线离开镜头约 1.5 秒，语速小幅下降；可能与措辞调整有关，不指向任何心理结论。',
-      },
-      {
-        start: 118, end: 130, impact: 18, title: '音高抬升与抿唇', tags: ['音高 ↑', '抿唇'],
-        voice: { pitch: 15, speed: 0.4, energy: 0.1, pause: 0.2 },
-        quote: '方法本身会改变你看到的问题。',
-        summary: '基频抬升约 14Hz，双唇收紧动作先于音高变化出现；所在句为方法论的强调。',
-      },
-      {
-        start: 248, end: 262, impact: 22, title: '长停顿与眨眼变化', tags: ['停顿 1.6s', '眨眼频次 ↑'],
-        voice: { pitch: -5, speed: -1.3, energy: -0.1, pause: 1.5 },
-        quote: '有些选择，当时并没有那么清楚。',
-        summary: '约 1.6 秒停顿，眨眼频次在该窗口内高于基线；仅记录变化，不推断原因。',
-      },
+    highlightPlan: [
+      { t: 3.4, dur: 2.2, title: '提问结束，语速回落', tags: ['语速 ↓', '能量平稳'], note: '提问句尾语速下降，能量维持在 −21dBFS 左右。' },
+      { t: 4.4, dur: 2.4, title: '音高强调「使用过程」', tags: ['音高 ↑ 22%', '强调词'], note: '基频在 00:05.0 达到 182Hz，比中位数高约 22%。' },
+      { t: 6.6, dur: 2.4, title: '全片最长停顿 0.9 秒', tags: ['停顿 0.9s', '表情切换'], note: '00:06.6–00:07.5 静音 0.9 秒，画面在此期间切换为侧向沉思。' },
+      { t: 7.9, dur: 2.6, title: '停顿后音高抬升', tags: ['音高 ↑ 28%', '头部侧倾'], note: '停顿结束后基频抬升至约 222Hz，同期头部侧倾约 4.5 度。' },
+      { t: 11.4, dur: 1.8, title: '收尾句与短停顿', tags: ['停顿 0.4s', '语调回落'], note: '收尾句前有 0.4 秒停顿，句末基频回落到 170Hz。' },
+    ],
+    observations: [
+      { t: 4.4, text: '00:04.9 基频达到 182Hz，出现在「使用过程」的强调位置。' },
+      { t: 6.6, text: '00:06.6–00:07.5 检测到 0.9 秒停顿，为全片最长；停顿期间画面发生表情切换。' },
+      { t: 7.9, text: '00:08.0 停顿结束后基频抬升至约 222Hz，同期头部侧倾约 4.5 度。' },
+      { t: 11.4, text: '00:11.0–00:11.4 再次出现 0.4 秒停顿，随后语调回落至 170Hz。' },
     ],
   },
   {
-    id: 'sample-designer',
-    eyebrow: '样片 03 · 虚构人物',
-    title: '设计复盘：在限制里做选择',
-    guest: '受访者 C（虚构）',
-    host: '主持人 Q',
-    duration: 288,
-    topic: '设计决策 / 团队协作',
-    record: '演示数据 · 4 分 48 秒',
+    id: 'sample-studio-03',
+    eyebrow: '合成样片 03 · 虚构人物',
+    title: '回看一次取舍：保留最早的那一版',
+    guest: GUEST,
+    host: HOST,
+    duration: 14,
+    topic: '复盘 / 判断依据',
+    record: '合成素材 · 14.0 秒',
+    video: 'assets/sample-studio-03.mp4',
+    poster: 'assets/sample-studio-03.jpg',
+    synthetic: true,
     summary:
-      '这段 4 分 48 秒的复盘访谈中，表达波动整体偏低到中等，较明显的时段出现在 00:55–01:06、02:00–02:12 与 02:48–03:00。变化以视线偏移与语速下降为主，未出现持续的高波动段落。数值仅用于演示信息呈现方式。',
-    observations: [
-      { t: 57, text: '视线向画面下方偏移约 1.2 秒，语速下降约 0.8 字/秒。' },
-      { t: 124, text: '眉部抬起约 1.0 秒，语音能量小幅上升。' },
-      { t: 171, text: '检测到约 1.2 秒停顿，前后语速变化约 1.1 字/秒。' },
-    ],
-    voice: { basePitch: 132, baseSpeed: 4.5, baseEnergy: 0.54 },
-    tensionBase: 38,
-    integrity: 95,
+      '这段 14 秒的合成样片包含两个 0.8 秒停顿（00:01.6、00:09.0）和一次 205Hz 的语调抬升（00:11.3）。画面在 00:07.3 由中性切换为开口说话。数值用于演示时间轴与证据卡的联动，不用于推断表述真实性。',
     segments: [
-      { start: 0, end: 14, speaker: '主持人 Q', role: 'host', label: '开场', caption: '这次复盘想从最难的那个决定说起。' },
-      { start: 14, end: 92, speaker: '受访者 C', role: 'guest', label: '限制', caption: '限制一直都在，关键是怎么排序。' },
-      { start: 92, end: 108, speaker: '主持人 Q', role: 'host', label: '追问', caption: '你当时放弃的是什么？' },
-      { start: 108, end: 214, speaker: '受访者 C', role: 'guest', label: '取舍', caption: '我们放弃了一个看起来更完整的方向。' },
-      { start: 214, end: 230, speaker: '主持人 Q', role: 'host', label: '追问', caption: '团队当时怎么接受这个决定？' },
-      { start: 230, end: 288, speaker: '受访者 C', role: 'guest', label: '复盘', caption: '现在回看，那次取舍是对的。' },
+      { start: 0, end: 1.6, speaker: GUEST, role: 'guest', label: '回看', caption: '回看那次取舍，其实没有标准答案。' },
+      { start: 1.6, end: 6.4, speaker: HOST, role: 'host', label: '追问', caption: '如果重来一次，你会保留哪一部分？' },
+      { start: 6.4, end: 9, speaker: GUEST, role: 'guest', label: '选择', caption: '我会保留{最早}的版本，哪怕它更粗糙。', emphasis: { word: '最早', at: 7.0 } },
+      { start: 9.8, end: 14, speaker: GUEST, role: 'guest', label: '理由', caption: '因为那时候的判断，反而{更直接}。', emphasis: { word: '更直接', at: 11.3 } },
     ],
-    events: [
-      EV(24, 'brow_raise', 0.47, 1.0, '眉部抬起约 1.0 秒，出现在开场提问后。'),
-      EV(39, 'lip_corner_up', 0.52, 1.5, '嘴角上扬约 1.5 秒，幅度中等。'),
-      EV(57, 'gaze_shift', 0.55, 1.2, '视线向画面下方偏移约 1.2 秒。'),
-      EV(78, 'brow_furrow', 0.58, 1.3, '眉心收紧约 1.3 秒，紧接一个短停顿。'),
-      EV(98, 'head_tilt', 0.41, 2.0, '头部侧倾约 2.0 秒，出现在听取追问时。'),
-      EV(124, 'lip_press', 0.5, 0.8, '双唇收紧约 0.8 秒，随后语速回升。'),
-      EV(146, 'brow_raise', 0.54, 1.0, '眉部抬起约 1.0 秒，语音能量同步小幅上升。'),
-      EV(171, 'gaze_shift', 0.6, 1.4, '视线离开镜头约 1.4 秒，伴随 1.2 秒停顿。'),
-      EV(198, 'lip_corner_up', 0.63, 1.7, '嘴角上扬约 1.7 秒，语境为团队接受决定。'),
-      EV(226, 'blink_rate', 0.45, 6, '6 秒窗口内眨眼频次小幅上升。'),
-      EV(248, 'brow_furrow', 0.56, 1.2, '眉心收紧约 1.2 秒。'),
-      EV(266, 'gaze_shift', 0.49, 1.1, '视线短暂偏移约 1.1 秒。'),
+    faceMarks: [
+      { start: 7.3, end: 9.0, type: 'lip_corner_up', intensity: 0.44, note: '画面由中性切换为开口说话，唇部开合幅度增大；仅记录可见动作。' },
+      { start: 11.2, end: 12.4, type: 'brow_raise', intensity: 0.52, note: '眉部区域抬起约 1.2 秒，与语调抬升在时间上相邻。' },
     ],
-    highlights: [
-      {
-        start: 55, end: 66, impact: 15, title: '视线偏移与语速下降', tags: ['视线偏移', '语速 ↓'],
-        voice: { pitch: -6, speed: -0.9, energy: -0.04, pause: 0.8 },
-        quote: '限制一直都在，关键是怎么排序。',
-        summary: '视线向下偏移约 1.2 秒，语速下降约 0.8 字/秒；属于轻度的表达节奏变化。',
-      },
-      {
-        start: 120, end: 132, impact: 17, title: '能量上升与抿唇', tags: ['能量 ↑', '抿唇'],
-        voice: { pitch: 9, speed: 0.3, energy: 0.12, pause: 0.1 },
-        quote: '我们放弃了一个看起来更完整的方向。',
-        summary: '语音能量小幅上升，双唇收紧动作随后出现；数值变化中等，需结合语义理解。',
-      },
-      {
-        start: 168, end: 180, impact: 20, title: '停顿与视线偏移', tags: ['停顿 1.2s', '视线偏移'],
-        voice: { pitch: -4, speed: -1.1, energy: -0.06, pause: 1.2 },
-        quote: '那次取舍，其实没有人能保证是对的。',
-        summary: '约 1.2 秒停顿，同期视线离开镜头约 1.4 秒；是全段最明显的一处节奏变化。',
-      },
+    highlightPlan: [
+      { t: 0.8, dur: 1.6, title: '开场句收尾', tags: ['语速平稳', '能量 −22dBFS'], note: '开场句语速平稳，句末回落至 151Hz。' },
+      { t: 2.4, dur: 2.6, title: '追问开始，语调上扬', tags: ['音高 ↑ 8%', '语速 ↑'], note: '追问句起点基频约 182Hz，语速升至 1.8 音节/秒。' },
+      { t: 4.0, dur: 2.4, title: '强调词「最早」', tags: ['音高 ↑ 30%', '强调词'], note: '00:04.1 基频抬升至 222Hz，与「最早」一词位置重合。' },
+      { t: 7.3, dur: 2.6, title: '表情切换：转为开口说话', tags: ['唇部动作', '语速稳定'], note: '00:07.3 画面由中性切换为开口说话，语速保持稳定。' },
+      { t: 11.2, dur: 2.4, title: '语调抬升至 205Hz', tags: ['音高 ↑ 20%', '眉部抬起'], note: '00:11.3 基频抬升至 205Hz，同期眉部区域抬起约 1.2 秒。' },
+    ],
+    observations: [
+      { t: 1.6, text: '00:01.6–00:02.4 检测到 0.8 秒停顿，位于开场句与追问之间。' },
+      { t: 4.0, text: '00:04.1 基频抬升至约 222Hz，与「最早」的强调位置重合。' },
+      { t: 7.3, text: '00:07.3 画面由中性切换为开口说话，唇部动作幅度增大。' },
+      { t: 11.3, text: '00:11.3 基频约 205Hz，比中位数高约 20%；眉部同期抬起约 1.2 秒。' },
     ],
   },
 ];
 
-/* ==========================================================================
-   Deterministic helpers
-   ========================================================================== */
-
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
-
-function hashString(str) {
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i += 1) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-function seeded(seed) {
-  let s = seed >>> 0;
-  return () => {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
-
-function gauss(t, center, width) {
-  const d = t - center;
-  return Math.exp(-(d * d) / (2 * width * width));
-}
-
+const round = (v, digits = 2) => Math.round(v * 10 ** digits) / 10 ** digits;
 const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
 
 function std(arr) {
-  const m = avg(arr);
-  return Math.sqrt(avg(arr.map((v) => (v - m) ** 2)));
+  const list = arr.filter((v) => Number.isFinite(v));
+  if (list.length < 2) return 0;
+  const m = avg(list);
+  return Math.sqrt(avg(list.map((v) => (v - m) ** 2)));
 }
 
 function quantile(arr, q) {
-  const sorted = [...arr].sort((a, b) => a - b);
+  const sorted = arr.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+  if (!sorted.length) return 0;
   const pos = (sorted.length - 1) * q;
   const base = Math.floor(pos);
   const rest = pos - base;
@@ -315,117 +210,189 @@ function quantile(arr, q) {
   return sorted[base];
 }
 
+function valueAt(values, step, t) {
+  if (!values?.length) return null;
+  const index = Math.max(0, Math.min(values.length - 1, Math.round(t / step)));
+  return values[index];
+}
+
+function peakAround(values, step, t, radius = 0.5) {
+  const from = Math.max(0, Math.round((t - radius) / step));
+  const to = Math.min(values.length - 1, Math.round((t + radius) / step));
+  let best = null;
+  for (let i = from; i <= to; i += 1) {
+    const value = values[i];
+    if (Number.isFinite(value) && (best === null || value > best)) best = value;
+  }
+  return best;
+}
+
+/* 预置面部轨迹：与画面切换点对齐，仅描述可见的姿态变化 */
+function buildFaceTrack(clip) {
+  const length = Math.round(clip.duration * 10) + 1;
+  const box = [];
+  const roll = [];
+  const confidence = [];
+  const lip = [];
+  const tiltRanges = clip.faceMarks.filter((m) => m.type === 'head_tilt' || m.type === 'gaze_shift');
+  for (let i = 0; i < length; i += 1) {
+    const t = i / 10;
+    const w = 0.46 + Math.sin(t * 0.42) * 0.006;
+    const h = 0.82 + Math.cos(t * 0.36) * 0.008;
+    const x = 0.5 - w / 2 + Math.sin(t * 0.72) * 0.007 + Math.cos(t * 0.31) * 0.005;
+    const y = 0.5 - h / 2 + Math.sin(t * 0.53) * 0.006;
+    box.push({ x: round(x, 3), y: round(y, 3), w: round(w, 3), h: round(h, 3) });
+    const tilting = tiltRanges.some((m) => t >= m.start && t <= m.end + 0.2);
+    const base = Math.sin(t * 0.63) * 1.4;
+    roll.push(round(base + (tilting ? 3.1 : 0), 1));
+    confidence.push(0.94);
+    const lipMark = clip.faceMarks.find((m) => m.type === 'lip_corner_up' && t >= m.start && t <= m.end);
+    const mouthBase = 0.16 + Math.sin(t * 5.4) * 0.028 + Math.cos(t * 2.1) * 0.012;
+    lip.push(round(clamp(mouthBase + (lipMark ? lipMark.intensity * 0.62 : 0), 0.02, 1), 3));
+  }
+  return { box, roll, confidence, lip, step: 0.1, present: true, keypoints: { eyeY: 0.5, mouthY: 0.91 } };
+}
+
+/* 由能量包络生成对称波形（展示用降采样数据） */
+function buildWaveform(clip, signals) {
+  const step = 0.02;
+  const count = Math.round(clip.duration / step);
+  const values = [];
+  for (let i = 0; i < count; i += 1) {
+    const t = i * step;
+    const energy = valueAt(signals.energy, 0.1, t) ?? 0;
+    const fine = 0.55 + 0.45 * Math.abs(Math.sin(t * 26.5) * Math.cos(t * 7.3));
+    values.push(round(clamp(energy * fine, 0, 1), 3));
+  }
+  return { step, values };
+}
+
 /* ==========================================================================
-   Mock analysis builder
+   合成样片分析构建
    ========================================================================== */
 
 export function buildAnalysis(clip, { createdAt = new Date().toISOString(), granularity = 'standard' } = {}) {
-  const step = granularity === 'fine' ? 1 : 2;
-  const voiceProfile = { ...DEFAULT_VOICE, ...(clip.voice || {}) };
-  const events = clip.events.map((e, i) => ({
-    ...e,
-    id: `ev-${clip.id}-${i + 1}`,
-    label: EVENT_TYPES[e.type].label,
-    end: e.t + e.dur,
-  }));
-  const highlights = clip.highlights.map((h, i) => ({
-    ...h,
-    id: `hl-${clip.id}-${i + 1}`,
-    center: (h.start + h.end) / 2,
-  }));
+  const signals = SAMPLE_SIGNALS[clip.id];
+  if (!signals) throw new Error(`缺少样片特征数据：${clip.id}`);
 
-  const rnd = seeded(hashString(clip.id));
-  const n = Math.floor(clip.duration / step) + 1;
-  const pitch = [];
-  const speed = [];
-  const energy = [];
-  const tension = [];
+  const step = signals.step;
+  const duration = signals.duration;
+  const pitch = signals.pitch;
+  const medianPitch = signals.median;
 
-  for (let i = 0; i < n; i += 1) {
-    const t = i * step;
-    let p = voiceProfile.basePitch
-      + 7 * Math.sin(t / 9.5)
-      + 4 * Math.sin(t / 3.4 + 1.1)
-      + (rnd() - 0.5) * 5;
-    let s = voiceProfile.baseSpeed
-      + 0.32 * Math.sin(t / 11 + 0.4)
-      + (rnd() - 0.5) * 0.22;
-    let e = voiceProfile.baseEnergy
-      + 0.06 * Math.sin(t / 7.5)
-      + (rnd() - 0.5) * 0.05;
-
-    highlights.forEach((h) => {
-      const v = h.voice || {};
-      p += (v.pitch || 0) * gauss(t, h.center, 10);
-      s += (v.speed || 0) * gauss(t, h.center, 11);
-      e += (v.energy || 0) * gauss(t, h.center, 11);
-    });
-
-    pitch.push(Math.round(clamp(p, 72, 205) * 10) / 10);
-    speed.push(Math.round(clamp(s, 1.8, 6.4) * 100) / 100);
-    energy.push(Math.round(clamp(e, 0.16, 0.95) * 1000) / 1000);
-
-    let v = (clip.tensionBase || 46)
-      + 3.5 * Math.sin(t / 23 + 0.6)
-      + (rnd() - 0.5) * 2.5;
-    highlights.forEach((h) => {
-      v += h.impact * gauss(t, h.center, 11);
-    });
-    events.forEach((ev) => {
-      v += ev.intensity * 3.2 * gauss(t, ev.t + ev.dur / 2, 4);
-    });
-    tension.push(Math.round(clamp(v, 6, 96)));
-  }
-
-  const pauseStep = 6;
-  const pauseN = Math.floor(clip.duration / pauseStep) + 1;
+  const pauseStep = 1;
   const pauseValues = [];
-  for (let i = 0; i < pauseN; i += 1) {
-    const t = i * pauseStep;
-    let p = 0.28 + 0.12 * Math.sin(t / 13) + rnd() * 0.18;
-    highlights.forEach((h) => {
-      p += (h.voice?.pause || 0) * gauss(t, h.center, 9);
-    });
-    pauseValues.push(Math.round(clamp(p, 0.1, 2.4) * 10) / 10);
+  for (let i = 0; i < Math.ceil(duration / pauseStep); i += 1) {
+    const from = Math.floor((i * pauseStep) / step);
+    const to = Math.max(from + 1, Math.floor(((i + 1) * pauseStep) / step));
+    const silent = signals.energy.slice(from, to).filter((v) => !Number.isFinite(v) || v < 0.02).length;
+    pauseValues.push(round(silent * step, 1));
   }
 
-  const mean = avg(tension);
-  const p90 = quantile(tension, 0.9);
-  const peak = Math.max(...tension);
-  const peakAt = Math.round(tension.indexOf(peak) * step);
-  const overall = Math.round(mean * 0.45 + p90 * 0.55);
+  const tension = [];
+  for (let i = 0; i < pitch.length; i += 1) {
+    const t = i * step;
+    const p = pitch[i];
+    const dev = Number.isFinite(p) && medianPitch ? Math.abs(p - medianPitch) / medianPitch : 0;
+    const silent = !Number.isFinite(signals.energy[i]) || signals.energy[i] < 0.02;
+    const localPitch = pitch.slice(Math.max(0, i - 10), i + 1).filter((v) => Number.isFinite(v));
+    const localVar = std(localPitch);
+    const faceHit = clip.faceMarks.some((m) => t >= m.start && t <= m.end);
+    let score = 26 + clamp(dev * 120, 0, 34) + clamp(localVar / 1.6, 0, 12);
+    if (silent) score += 12;
+    if (faceHit) score += 10;
+    tension.push(round(clamp(score, 10, 96), 1));
+  }
+  for (let i = 0; i < tension.length; i += 1) {
+    const from = Math.max(0, i - 3);
+    const to = Math.min(tension.length, i + 4);
+    tension[i] = Math.round(avg(tension.slice(from, to)));
+  }
+
+  const events = [];
+  let eventIndex = 0;
+  const nextId = () => `ev-${clip.id}-${eventIndex += 1}`;
+
+  const emphasisList = [];
+  clip.segments.forEach((segment) => {
+    if (!segment.emphasis) return;
+    const word = segment.emphasis.word;
+    const t = segment.emphasis.at;
+    const peak = peakAround(pitch, step, t) ?? medianPitch;
+    const deltaPct = medianPitch ? Math.round(((peak - medianPitch) / medianPitch) * 100) : 0;
+    emphasisList.push({ t, word, peak, median: medianPitch, deltaPct, segment });
+  });
+
+  emphasisList.forEach((item) => {
+    events.push({
+      id: nextId(), type: 'pitch_accent', t: item.t, end: round(item.t + 0.6, 1), dur: 0.6,
+      intensity: round(clamp(item.deltaPct / 45, 0.25, 0.95), 2), confidence: 0.95,
+      label: EVENT_TYPES.pitch_accent.label,
+      note: `基频在「${item.word}」处抬升至约 ${Math.round(item.peak)}Hz，比该片段中位数高约 ${item.deltaPct}%。仅记录声学读数。`,
+      word: item.word,
+    });
+  });
+
+  signals.silences.forEach(([start, end]) => {
+    events.push({
+      id: nextId(), type: 'pause_gap', t: start, end, dur: round(end - start, 1),
+      intensity: round(clamp((end - start) / 1.2, 0.3, 0.9), 2), confidence: 0.96,
+      label: EVENT_TYPES.pause_gap.label,
+      note: `检测到 ${round(end - start, 1)} 秒停顿；停顿时长与幅度仅描述节奏，不解释原因。`,
+    });
+  });
+
+  clip.faceMarks.forEach((mark) => {
+    events.push({
+      id: nextId(), type: mark.type, t: mark.start, end: mark.end,
+      dur: round(mark.end - mark.start, 1), intensity: mark.intensity, confidence: 0.92,
+      label: EVENT_TYPES[mark.type]?.label || '面部动作', note: mark.note,
+    });
+  });
+
+  events.sort((a, b) => a.t - b.t);
+
+  const highlights = (clip.highlightPlan || []).map((plan, index) => {
+    const start = Math.max(0, round(plan.t, 1));
+    const nextStart = clip.highlightPlan[index + 1]?.t ?? duration;
+    const end = Math.min(duration, round(Math.min(plan.t + plan.dur, nextStart - 0.1), 1));
+    const localValues = tension.slice(Math.floor(start / step), Math.ceil(end / step));
+    const localTension = Math.round(avg(localValues.filter(Number.isFinite)));
+    const caption = (clip.segments.find((s) => plan.t >= s.start && plan.t < s.end) || clip.segments[0]).caption;
+    return {
+      id: `hl-${clip.id}-${index + 1}`,
+      start, end, center: round((start + end) / 2, 1),
+      impact: Math.round(clamp(localTension - 30, 8, 32)),
+      title: plan.title, tags: plan.tags, localTension,
+      summary: `${plan.note} 以上为时间对齐后的描述性统计，需结合原始语境回看。`,
+      quote: caption.replace(/[{}]/g, ''),
+      note: plan.note,
+      real: true,
+    };
+  });
+
+  const stats = (() => {
+    const values = tension.filter(Number.isFinite);
+    const mean = avg(values);
+    const p90 = quantile(values, 0.9);
+    const peak = Math.max(...values);
+    const peakAt = tension.findIndex((v) => v === peak) * step;
+    const highDuration = values.filter((v) => v >= 70).length * step;
+    return {
+      mean: Math.round(mean), p90: Math.round(p90), peak: Math.round(peak),
+      peakAt: round(peakAt, 1), highDuration: round(highDuration, 1),
+      highRatio: Math.round((highDuration / duration) * 100),
+    };
+  })();
+
+  const overall = Math.round(stats.mean * 0.45 + stats.p90 * 0.55);
   const band = bandOf(overall);
+  const pitchValues = pitch.filter(Number.isFinite);
+  const face = Math.round(clamp(avg(clip.faceMarks.map((m) => m.intensity)) * 100, 18, 96));
+  const voiceScore = Math.round(clamp(38 + std(pitchValues) * 1.8 + std(signals.rate) * 10, 16, 96));
+  const rhythm = Math.round(clamp(32 + signals.silences.reduce((sum, [s, e]) => sum + (e - s), 0) * 12 + signals.silences.length * 3, 16, 96));
 
-  const face = Math.round(clamp(avg(events.map((e) => e.intensity)) * 100, 20, 96));
-  const voice = Math.round(clamp(44 + std(pitch) * 2.1 + std(speed) * 10, 20, 96));
-  const rhythm = Math.round(clamp(46 + avg(pauseValues) * 9 + std(speed) * 8, 20, 96));
-
-  const highDuration = tension.filter((v) => v >= 70).length * step;
-
-  const segments = clip.segments.map((seg) => {
-    const values = [];
-    for (let t = seg.start; t < seg.end; t += step) {
-      const idx = Math.min(tension.length - 1, Math.round(t / step));
-      values.push(tension[idx]);
-    }
-    return { ...seg, tension: Math.round(avg(values)) };
-  });
-
-  highlights.forEach((h) => {
-    const values = [];
-    for (let t = h.start; t <= h.end; t += step) {
-      const idx = Math.min(tension.length - 1, Math.round(t / step));
-      values.push(tension[idx]);
-    }
-    h.localTension = Math.round(avg(values));
-  });
-
-  const observations = clip.observations
-    ? clip.observations
-    : highlights.slice(0, 3).map((h) => ({
-        t: h.start,
-        text: `${formatTime(h.start)}–${formatTime(h.end)}：${h.tags.join('、')}，该时段局部表达波动为 ${h.localTension}。`,
-      }));
+  const segments = clip.segments.map((segment) => ({ ...segment, tension: 0 }));
 
   return {
     id: `an-${clip.id}-${Date.now().toString(36)}-${Math.floor(Math.random() * 4096).toString(36)}`,
@@ -433,68 +400,89 @@ export function buildAnalysis(clip, { createdAt = new Date().toISOString(), gran
     clipTitle: clip.title,
     guest: clip.guest,
     host: clip.host,
-    duration: clip.duration,
+    duration,
     topic: clip.topic,
     createdAt,
-    mode: clip.mode || 'sample',
+    mode: 'sample',
     demo: true,
+    synthetic: true,
     granularity,
     displayStep: step,
     overall,
     band,
     disclaimer: DEMO_DISCLAIMER,
+    summary: clip.summary,
+    observations: clip.observations,
+    caveats: CAVEATS,
     compute: {
-      audio: 'sample-mock',
-      face: 'sample-mock',
-      faceLabel: '虚构样片 · Mock',
-      interpretation: 'mock-v1',
-      gridStep: 0.1,
+      audio: 'offline-yin-preset',
+      face: 'synthetic-preset',
+      faceLabel: '合成样片 · 预置面部轨迹',
+      interpretation: 'preset-v1',
+      gridStep: step,
       fps: 0,
       frameCount: 0,
       payloadBytes: 0,
       usedWindows: 0,
       uploads: 0,
+      source: SYNTHETIC_SOURCE,
     },
-    stats: {
-      mean: Math.round(mean),
-      p90: Math.round(p90),
-      peak,
-      peakAt,
-      highDuration,
-      highRatio: Math.round((highDuration / clip.duration) * 100),
-    },
+    stats,
     dimensions: {
-      face: { label: '面部活动', value: face, note: '基于面部标记的出现频次与强度' },
-      voice: { label: '语音起伏', value: voice, note: '基于音高与语速的标准差' },
-      rhythm: { label: '节奏变化', value: rhythm, note: '基于停顿时长与语速波动' },
+      face: { label: '面部活动', value: face, note: '按预置面部轨迹的动作强度计算' },
+      voice: { label: '语音起伏', value: voiceScore, note: '按离线基频与语速离散程度计算' },
+      rhythm: { label: '节奏变化', value: rhythm, note: '按静音段时长与次数计算' },
     },
-    signalIntegrity: clip.integrity || 92,
+    signalIntegrity: 96,
     segments,
     events,
     highlights,
+    emphasis: emphasisList,
     voice: {
       step,
       pauseStep,
       pitch,
-      speed,
-      energy,
+      speed: signals.rate,
+      energy: signals.energy,
       pause: pauseValues,
     },
     tension,
-    summary: clip.summary,
-    observations,
-    caveats: CAVEATS,
+    waveform: buildWaveform(clip, signals),
+    dbfs: signals.dbfs,
+    silences: signals.silences.map(([start, end]) => ({ start, end })),
+    pitchStats: {
+      median: medianPitch,
+      peak: signals.peak,
+      peakAt: signals.peakAt,
+      deltaPct: medianPitch ? Math.round(((signals.peak - medianPitch) / medianPitch) * 100) : 0,
+    },
+    faceTrack: buildFaceTrack(clip),
+    video: clip.video,
+    poster: clip.poster,
+    source: SYNTHETIC_SOURCE,
   };
 }
 
-export function formatTime(seconds, withMs = false) {
-  const safe = Math.max(0, Math.round(seconds * 10) / 10);
+/* ==========================================================================
+   工具
+   ========================================================================== */
+
+export function formatTime(seconds, withTenths = false) {
+  const safe = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
   const m = Math.floor(safe / 60);
   const s = Math.floor(safe % 60);
   const base = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  if (!withMs) return base;
-  const ms = Math.round((safe % 1) * 10);
-  return `${base}.${ms}`;
+  if (!withTenths) return base;
+  return `${base}.${Math.floor((safe % 1) * 10)}`;
+}
+
+/* 厘秒时间码：MM:SS.cc */
+export function formatTimeCs(seconds) {
+  const safe = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
+  const m = Math.floor(safe / 60);
+  const s = Math.floor(safe % 60);
+  const cs = Math.floor((safe % 1) * 100);
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
 }
 
 export function getClip(clipId) {

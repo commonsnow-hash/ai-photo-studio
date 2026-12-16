@@ -208,6 +208,7 @@ export async function extractAudioFeatures(file, { signal, onProgress = () => {}
   const step = GRID_STEP;
   const length = gridLength(duration, step);
   const energyGrid = new Array(length).fill(null);
+  const dbfsGrid = new Array(length).fill(null);
   const vadGrid = new Array(length).fill(null);
   const rateGrid = new Array(length).fill(null);
   const pauseGrid = new Array(length).fill(null);
@@ -230,16 +231,23 @@ export async function extractAudioFeatures(file, { signal, onProgress = () => {}
     const to = Math.max(from + 1, Math.floor((t + step) * 100));
 
     const energyValues = [];
+    const rawValues = [];
     const vadValues = [];
     const rateValues = [];
     let pausedSeconds = 0;
     for (let f = from; f < Math.min(to, frameCount); f += 1) {
       energyValues.push(normalized(rms[f]));
+      rawValues.push(rms[f]);
       vadValues.push(voiced[f]);
       rateValues.push(onsets[f]);
       if (!voiced[f]) pausedSeconds += hop / sr;
     }
     if (energyValues.length) energyGrid[i] = round(energyValues.reduce((a, b) => a + b, 0) / energyValues.length, 3);
+    if (rawValues.length) {
+      const meanRms = rawValues.reduce((a, b) => a + b, 0) / rawValues.length;
+      // dBFS 相对满刻度 1.0；静音钳制到 −60，避免 −Infinity 进入图表
+      dbfsGrid[i] = round(Math.max(-60, 20 * Math.log10(meanRms + 1e-9)), 1);
+    }
     if (vadValues.length) vadGrid[i] = round(vadValues.reduce((a, b) => a + b, 0) / vadValues.length, 3);
     if (rateValues.length) {
       // 1 秒滑窗内的起音数 → 近似语速（音节/秒）
@@ -310,6 +318,7 @@ export async function extractAudioFeatures(file, { signal, onProgress = () => {}
     pitch: pitchGrid,
     pitchConfidence,
     energy: energyGrid,
+    dbfs: dbfsGrid,
     vad: vadGrid,
     rate: rateGrid,
     pause: pauseGrid,

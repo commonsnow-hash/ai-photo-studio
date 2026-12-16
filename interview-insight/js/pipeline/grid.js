@@ -112,6 +112,7 @@ export function alignFaceGrid(samples, durationSec, { step = GRID_STEP, maxHoldS
   };
   const confidence = new Array(length).fill(null);
   const box = new Array(length).fill(null);
+  const roll = new Array(length).fill(null);
   const held = new Array(length).fill(false);
 
   let lastPresent = null;
@@ -131,6 +132,7 @@ export function alignFaceGrid(samples, durationSec, { step = GRID_STEP, maxHoldS
     const conf = (lastPresent.confidence ?? 0.5) * holdFactor;
     confidence[i] = round(conf, 3);
     box[i] = lastPresent.box || null;
+    roll[i] = Number.isFinite(lastPresent.roll) ? lastPresent.roll : null;
     held[i] = age > step * 1.5;
     Object.keys(signals).forEach((key) => {
       const value = lastPresent.signals?.[key];
@@ -144,6 +146,7 @@ export function alignFaceGrid(samples, durationSec, { step = GRID_STEP, maxHoldS
     signals,
     confidence,
     box,
+    roll,
     held,
     sampleCount: usable.length,
     presentCount: usable.filter((s) => s.present).length,

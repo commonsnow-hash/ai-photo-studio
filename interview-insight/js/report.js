@@ -79,7 +79,7 @@ function renderReport() {
 
   reportDoc.innerHTML = `
     <header class="report-cover">
-      <div class="cover-eyebrow">Interview rhythm report · ${escapeHtml(a.mode === 'upload' ? '本地上传 · 真实计算 + Mock 解读' : '虚构演示样片 · Mock')}</div>
+      <div class="cover-eyebrow">Interview rhythm report · ${escapeHtml(a.mode === 'upload' ? '本地上传 · 真实计算 + Mock 解读' : '合成样片 · 虚构人物 + 合成音轨')}</div>
       <h1>${escapeHtml(a.clipTitle)}</h1>
       <p class="cover-lead">${escapeHtml(a.disclaimer || DEMO_DISCLAIMER)}</p>
       <div class="report-stamp">
@@ -140,16 +140,16 @@ function renderReport() {
         <span class="head-note">本地计算 · 不上传原始音视频</span>
       </div>
       <div class="report-dims" style="gap: 8px;">
-        ${provenanceRow('音频通道', compute.audio === 'web-audio-yin' ? 'Web Audio 解码 16kHz 单声道 + YIN 基频 / RMS / VAD / 停顿' : (a.demo ? '虚构样片 · Mock 曲线' : '不可用'))}
-        ${provenanceRow('面部通道', a.demo ? '虚构样片 · Mock 曲线' : (() => {
+        ${provenanceRow('音频通道', compute.audio === 'web-audio-yin' ? 'Web Audio 解码 16kHz 单声道 + YIN 基频 / RMS / VAD / 停顿' : (a.synthetic ? '合成音轨 · 离线 YIN / RMS / dBFS 预计算' : '不可用'))}
+        ${provenanceRow('面部通道', a.synthetic ? '合成样片 · 与画面切换点对齐的预置轨迹' : (() => {
           const label = FACE_SOURCE_LABELS[compute.face] || compute.face || '未知';
           return compute.landmarkCount
             ? `${label} · ${compute.landmarkCount} 关键点 / ${compute.blendshapeCount} blendshape`
             : label;
         })())}
-        ${provenanceRow('解读层', 'Mock provider（本地生成，不发起真实模型请求）')}
-        ${provenanceRow('抽帧 / 网格', a.demo ? '展示用 2s / 1s 采样' : `${compute.fps || 0} fps · 检查点 ${compute.frameCount || 0} / ${compute.frameLimit || 4000} · 统一 ${Math.round((compute.gridStep || 0.1) * 1000)}ms 网格${compute.truncated ? ' · 已触达帧上限' : ''}`)}
-        ${provenanceRow('解读请求', a.demo ? '无（样片直接生成）' : `10 秒窗口 × ${compute.usedWindows || 0} · ${(compute.payloadBytes / 1024).toFixed(1)} KB · 上传 0 次`)}
+        ${provenanceRow('解读层', a.synthetic ? '预置描述性文本（不调用模型）' : 'Mock provider（本地生成，不发起真实模型请求）')}
+        ${provenanceRow('抽帧 / 网格', a.synthetic ? `统一 ${Math.round((compute.gridStep || 0.1) * 1000)}ms 网格 · ${a.events?.length || 0} 个事件` : `${compute.fps || 0} fps · 检查点 ${compute.frameCount || 0} / ${compute.frameLimit || 4000} · 统一 ${Math.round((compute.gridStep || 0.1) * 1000)}ms 网格${compute.truncated ? ' · 已触达帧上限' : ''}`)}
+        ${provenanceRow('解读请求', a.synthetic ? '无（合成样片预置特征）' : `10 秒窗口 × ${compute.usedWindows || 0} · ${((compute.payloadBytes || 0) / 1024).toFixed(1)} KB · 上传 0 次`)}
       </div>
       ${compute.face === 'mock' ? `
       <div class="report-disclaimer" style="margin-top: 14px;">
@@ -167,7 +167,7 @@ function renderReport() {
       <div class="report-snapshot">
         ${snapshotSvg(a)}
         <div class="snapshot-legend">
-          <span class="l-face"><i></i>面部标记（琥珀色为强度 ≥ 65）</span>
+          <span class="l-face"><i></i>事件标记（琥珀色为强度 ≥ 65）</span>
           <span class="l-voice"><i></i>语音活动段</span>
           <span class="l-tension"><i></i>表达波动曲线</span>
           <span>虚线：波动峰值 ${a.stats.peak} @ ${formatTime(a.stats.peakAt)}</span>
@@ -247,7 +247,7 @@ function renderReport() {
           </tbody>
         </table>
       </div>
-      <p class="report-dim-note" style="margin-top: 9px;">曲线按 ${a.voice.step} 秒窗口展示；内部统一 100ms 网格，缺失值为 null，面部特征按零阶保持对齐。${a.demo ? '样片数值由本地 Mock 数据集生成。' : '上传素材数值由浏览器本地算法计算。'}</p>
+      <p class="report-dim-note" style="margin-top: 9px;">曲线按 ${a.voice.step} 秒窗口展示；内部统一 100ms 网格，缺失值为 null，面部特征按零阶保持对齐。${a.synthetic ? '样片为合成素材，音频特征由真实音轨离线预计算，面部轨迹为预置描述。' : '上传素材数值由浏览器本地算法计算。'}</p>
     </section>` : ''}
 
     <section class="report-section">
@@ -296,7 +296,7 @@ function renderReport() {
 
     <footer class="report-foot">
       <span>${icon('wave')}访谈表达节奏观察 · Interview Rhythm Insight · ${escapeHtml(id)}</span>
-      <span>生成于 ${fmtDateTime(generatedAt)} · 数据版本 ${a.demo ? 'sample-mock-v1' : 'local-features-v1'} · 不含视频截图</span>
+      <span>生成于 ${fmtDateTime(generatedAt)} · 数据版本 ${a.synthetic ? 'synthetic-preset-v1' : 'local-features-v1'} · 不含视频截图</span>
       <span>${icon('shield')}技术演示，不构成事实判断</span>
     </footer>`;
 }
@@ -462,6 +462,7 @@ function bindActions() {
         topic: analysis.topic,
         mode: analysis.mode,
         demo: Boolean(analysis.demo),
+        synthetic: Boolean(analysis.synthetic),
       },
       compute: analysis.compute,
       reportOptions: options,
@@ -487,7 +488,7 @@ async function buildCsv() {
   ];
   const rows = [columns.join(',')];
   const disclaimer = '"技术演示，不构成事实判断"';
-  const faceSource = analysis.demo ? 'sample-mock' : (analysis.compute?.face || 'unknown');
+  const faceSource = analysis.synthetic ? 'synthetic-preset' : (analysis.demo ? 'sample-mock' : (analysis.compute?.face || 'unknown'));
 
   if (features && features.step) {
     const step = features.step;
@@ -538,7 +539,7 @@ function num(value) {
 async function buildStandaloneHtml() {
   const cssFiles = [
     'colors_and_type.css', 'css/components.css', 'css/a11y.css',
-    'css/base.css', 'css/report.css',
+    'css/base.css', 'css/report.css', 'css/instrument.css',
   ];
   const cssTexts = await Promise.all(cssFiles.map(async (href) => {
     try {
@@ -550,11 +551,11 @@ async function buildStandaloneHtml() {
   }));
   const style = cssTexts.join('\n');
   const extra = `
-    body { background: #0a0a0a; color: #fafafa; }
+    body { background: #f5f2ea; color: #16241f; }
     .standalone-wrap { max-width: 1000px; margin: 0 auto; padding: 32px 24px 48px; }
-    .report-actions, .app-header, .skip-link { display: none !important; }
+    .report-actions, .app-header, .skip-link, .judgment-pill { display: none !important; }
     .report-doc { box-shadow: none; }
-    .standalone-note { margin-top: 16px; font-size: 9.5px; color: #a1a1aa; line-height: 1.7; }
+    .standalone-note { margin-top: 16px; font-size: 9.5px; color: #6b7b74; line-height: 1.7; }
   `;
   return `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -564,7 +565,7 @@ async function buildStandaloneHtml() {
   <title>${escapeHtml(analysis.clipTitle)} · 访谈表达节奏分析报告</title>
   <style>${style}\n${extra}</style>
 </head>
-<body>
+<body class="page-report">
   <main class="standalone-wrap">
     ${reportDoc.outerHTML}
     <p class="standalone-note">${escapeHtml(analysis.disclaimer || DISCLAIMER_FULL)} 本文件为自包含报告，不包含视频截图或原始音视频。</p>
