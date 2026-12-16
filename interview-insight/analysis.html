@@ -40,6 +40,10 @@
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>
             <span id="reanalyzeLabel">重新分析</span>
           </button>
+          <button class="btn btn-soft btn-sm" type="button" id="filmBtn" disabled>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m10 9 5 3-5 3V9z"/></svg>
+            导出成片
+          </button>
           <button class="btn btn-accent btn-sm" type="button" id="exportBtn" disabled>
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
             导出报告
@@ -267,6 +271,7 @@
               </div>
               <div class="stage-subtitle" id="stageSubtitle">
                 <span class="sub-speaker" id="stageSpeaker">受访者</span>
+                <p class="sub-line sub-narration" id="stageNarration" hidden>…</p>
                 <p class="sub-line" id="stageCaption">…</p>
               </div>
               <div class="scan-overlay" aria-hidden="true"></div>
@@ -292,6 +297,10 @@
                 </button>
                 <button class="btn btn-ghost btn-icon btn-sm" type="button" id="forward5Btn" aria-label="前进 5 秒">
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m13 5 8 7-8 7V5z"/><path d="M3 5l8 7-8 7V5z"/></svg>
+                </button>
+                <button class="btn btn-ghost btn-icon btn-sm" type="button" id="narrationToggle"
+                  aria-label="显示或隐藏解说字幕" aria-pressed="true">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 13h4"/><path d="M13 13h4"/><path d="M7 16h10"/></svg>
                 </button>
                 <button class="btn btn-ghost btn-icon btn-sm" type="button" id="landmarkToggle"
                   aria-label="显示或隐藏叠加层" aria-pressed="true">

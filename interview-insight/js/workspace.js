@@ -15,6 +15,7 @@ import {
 import { analyzeVideoFile } from './pipeline/analyzer.js';
 import { probeVideo } from './pipeline/frame-sampler.js';
 import { LIMITS, FACE_SOURCE_LABELS } from './pipeline/constants.js';
+import { buildNarration, narrationAt, narrationTokens } from './export/narration.js';
 
 mountChrome('workspace');
 
@@ -51,6 +52,8 @@ let abortController = null;
 let analyzing = false;
 let lastError = null;
 let overlayEnabled = true;
+let narrationOn = true;
+let narration = null;
 let soundOn = false;
 let videoBound = false;
 let lastSliceAt = -1;
@@ -189,6 +192,7 @@ function setView(view) {
 
   $('reanalyzeBtn').disabled = !['empty', 'result', 'error'].includes(view) || analyzing;
   $('exportBtn').disabled = view !== 'result' || analyzing;
+  $('filmBtn').disabled = view !== 'result' || analyzing || isUpload;
   $('reanalyzeLabel').textContent = view === 'result' ? '重新分析' : '开始分析';
 
   if (view !== 'result' && playing) pause();
@@ -527,6 +531,7 @@ function renderResult() {
   $('integrity').textContent = `${a.signalIntegrity}%`;
 
   $('readingSummary').textContent = a.summary;
+  loadNarration(a);
   $('observationList').innerHTML = (a.observations || []).slice(0, 4).map((item) => `
     <div class="observation">
       <time>${formatTimeCs(item.t)}</time>
@@ -1017,6 +1022,7 @@ function updatePlayhead(autoScroll = false) {
     $('stageSpeaker').textContent = highlight ? `${shortRole} · 特写` : shortRole;
     $('stageCaption').innerHTML = highlightCaption(segment.caption, segment.emphasis?.word);
   }
+  renderNarrationLine();
 
   const tensionIndex = Math.min(analysis.tension.length - 1, Math.round(currentTime / analysis.voice.step));
   const liveTension = analysis.tension[tensionIndex];
@@ -1078,6 +1084,37 @@ function highlightCaption(caption, word) {
     escapedWord,
     `<mark>${escapedWord}</mark>`,
   );
+}
+
+/* ==========================================================================
+   解说字幕（Mock provider 逐段解说，与导出成片共用）
+   ========================================================================== */
+
+async function loadNarration(target) {
+  try {
+    narration = await buildNarration(target);
+  } catch {
+    narration = null;
+  }
+  renderNarrationLine();
+}
+
+function renderNarrationLine() {
+  const el = $('stageNarration');
+  if (!el) return;
+  const line = narrationOn ? narrationAt(narration, currentTime) : null;
+  const subtitle = $('stageSubtitle');
+  if (!line) {
+    el.hidden = true;
+    subtitle?.classList.remove('has-narration');
+    return;
+  }
+  el.hidden = false;
+  subtitle?.classList.add('has-narration');
+  const tokens = narrationTokens(line)
+    .map((token) => (token.em ? `<em>${escapeHtml(token.text)}</em>` : escapeHtml(token.text)))
+    .join('');
+  el.innerHTML = `<span class="narration-tag">解说</span>${tokens}`;
 }
 
 /* ==========================================================================
@@ -1566,6 +1603,16 @@ function bindStaticEvents() {
     overlayEnabled = !overlayEnabled;
     $('landmarkToggle').setAttribute('aria-pressed', String(overlayEnabled));
     drawStageOverlay();
+  });
+
+  $('narrationToggle').addEventListener('click', () => {
+    narrationOn = !narrationOn;
+    $('narrationToggle').setAttribute('aria-pressed', String(narrationOn));
+    renderNarrationLine();
+  });
+
+  $('filmBtn').addEventListener('click', () => {
+    window.location.href = `export.html?clip=${encodeURIComponent(clip.id)}`;
   });
 
   const stageProgress = $('stageProgress');

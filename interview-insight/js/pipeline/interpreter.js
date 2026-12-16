@@ -102,6 +102,86 @@ export class MockInterpretationProvider extends InterpretationProvider {
   }
 }
 
+/* ==========================================================================
+   Mock 解说稿：逐段字幕文案（本地模板，不调用任何模型）
+   ========================================================================== */
+
+MockInterpretationProvider.prototype.narrate = async function narrate(context = {}) {
+  const duration = Math.max(1, context.duration || 0);
+  const highlights = (context.highlights || []).slice(0, 5);
+  const emphasis = context.emphasis || [];
+  const pauses = context.pauses || [];
+  const longest = pauses.slice().sort((a, b) => (b.end - b.start) - (a.end - a.start))[0];
+  const lines = [];
+  const secondLabel = (value) => (duration >= 60 ? formatCs(value) : `${Number(value.toFixed(1))}`);
+
+  const anchors = highlights.map((h) => Math.min(duration - 1.2, Math.max(1.4, h.center ?? h.start)));
+  const cuts = [0, ...anchors, duration];
+
+  const introLead = context.synthetic
+    ? '合成样片：虚构人物与合成语音。'
+    : '上传素材：以下读数由本机算法计算。';
+  lines.push({
+    start: 0,
+    end: Math.max(1.6, cuts[1] ?? Math.min(2.8, duration)),
+    kind: 'intro',
+    text: `${introLead}下面观察「${context.clipTitle || '这段回答'}」的表达节奏。`,
+    emphasis: [context.synthetic ? '合成样片' : '上传素材'],
+  });
+
+  const usedEmphasis = new Set();
+  for (let i = 0; i < highlights.length; i += 1) {
+    const h = highlights[i];
+    const start = Math.max(lines[lines.length - 1].end, anchors[i]);
+    const end = i + 1 < highlights.length ? anchors[i + 1] : duration;
+    const hit = emphasis
+      .filter((e) => e.t >= h.start - 0.2 && e.t <= h.end + 0.2 && !usedEmphasis.has(e.t))
+      .sort((a, b) => Math.abs(a.t - h.center) - Math.abs(b.t - h.center))[0];
+    if (hit) usedEmphasis.add(hit.t);
+    const text = hit
+      ? `第 ${secondLabel(hit.t)} 秒，${h.title}：强调词「${hit.word}」基频约 ${Math.round(hit.peak)} Hz，比全段中位数 ${Math.round(hit.median)} Hz 高约 ${hit.deltaPct}%。`
+      : `第 ${secondLabel(h.center ?? h.start)} 秒，${h.title}：该时段波动读数 ${h.localTension}，停顿累计 ${Number(h.pauseTotal || 0).toFixed(1)} 秒。`;
+    lines.push({
+      start,
+      end: Math.max(start + 1.2, end),
+      kind: 'evidence',
+      text,
+      emphasis: hit ? [hit.word, `${Math.round(hit.peak)} Hz`] : [],
+    });
+  }
+
+  const tail = lines[lines.length - 1];
+  const tailText = longest
+    ? `全片检测到 ${pauses.length} 段静音，最长 ${(longest.end - longest.start).toFixed(1)} 秒。以上只描述节奏，不构成任何判断。`
+    : '以上只描述音高、停顿与画面动作，不构成任何判断。';
+  if (tail.end >= duration - 0.4) {
+    tail.end = duration;
+    tail.text = `${tail.text}${tailText}`;
+  } else {
+    lines.push({ start: Math.max(tail.end, duration - 2.6), end: duration, kind: 'caveat', text: tailText, emphasis: ['不构成任何判断'] });
+  }
+
+  return {
+    provider: 'mock-narration-v1',
+    title: '解说稿（字幕）',
+    tts: false,
+    lines: lines.map((line, index) => ({
+      index,
+      start: round(line.start, 2),
+      end: round(Math.max(line.start + 0.8, line.end), 2),
+      kind: line.kind,
+      text: line.text,
+      emphasis: line.emphasis || [],
+    })),
+    closing: {
+      duration: 3,
+      title: '技术演示，不构成事实判断',
+      subtitle: '本片段不作出判断',
+      note: '合成样片 · 虚构人物与合成语音 · 均由本地算法生成',
+    },
+  };
+};
+
 function describeTop(window) {
   const parts = [];
   if ((window.faceActivity || 0) > 0.35) parts.push('面部动作频率上升');
@@ -275,6 +355,13 @@ function formatTime(seconds) {
   const m = Math.floor(safe / 60);
   const s = safe % 60;
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function formatCs(seconds) {
+  const safe = Math.max(0, Number(seconds) || 0);
+  const m = Math.floor(safe / 60);
+  const s = (safe % 60).toFixed(2).padStart(5, '0');
+  return `${String(m).padStart(2, '0')}:${s}`;
 }
 
 export { quantifyStatistics };

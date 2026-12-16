@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>导出成片 · 访谈表达节奏观察</title>
+  <meta name="description" content="把视频舞台、证据卡与时间轴合成为 1920×1080 / 30fps 成片，附解说字幕与片尾免责页。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fafafa'/%3E%3Cpath d='M4 16h3l2.5-8 4 16 3.5-11 2.5 7 2-4h6' fill='none' stroke='%230a0a0a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="colors_and_type.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/a11y.css">
+  <link rel="stylesheet" href="css/workspace.css">
+  <link rel="stylesheet" href="css/export.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header id="chrome"></header>
+
+  <main id="main" class="page-main">
+    <div class="page-wrap">
+      <div class="workspace-topbar">
+        <a class="back-link" href="analysis.html" id="backLink">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          分析工作台
+        </a>
+        <div class="workspace-heading">
+          <h1>导出成片</h1>
+          <div class="workspace-sub" id="exportSub">
+            <span>合成样片</span>
+            <span class="dot" aria-hidden="true"></span>
+            <span>1920×1080 · 30fps</span>
+          </div>
+        </div>
+        <div class="workspace-actions">
+          <span class="status-chip" id="statusChip" role="status" aria-live="polite">
+            <span class="status-dot"></span><span id="statusText">准备中</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="boundary-strip" role="note">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        <div>
+          <strong>技术演示，不构成事实判断。</strong>
+          成片中的读数只描述音高、停顿与画面动作，不输出真伪、动机或人格结论；片尾固定 3 秒免责页。素材与解说均为合成内容，导出与合成全部在本机完成，不上传任何文件。
+        </div>
+        <button class="boundary-link" type="button" data-open-boundary>边界说明</button>
+      </div>
+
+      <div id="supportNotice" class="export-notice" hidden></div>
+
+      <div class="export-grid">
+        <section class="panel film-panel" aria-label="成片预览">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">成片预览</h2>
+              <p class="panel-sub" id="filmSub">舞台 · 证据栏 · 时间轴 · 解说字幕 · 片尾免责页</p>
+            </div>
+            <span class="mono-tag" id="previewTime">00:00.00 / 00:16.00</span>
+          </div>
+
+          <div class="film-frame">
+            <canvas id="filmCanvas" width="1920" height="1080"
+              aria-label="成片画面预览：1920×1080，包含视频舞台、证据栏与时间轴"></canvas>
+          </div>
+
+          <div class="film-controls">
+            <button class="btn btn-soft btn-sm btn-icon" type="button" id="previewPlay" aria-label="播放预览">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m7 4 13 8-13 8V4z"/></svg>
+            </button>
+            <input class="film-range" type="range" id="previewRange" min="0" max="13" step="0.01" value="0" aria-label="预览时间">
+            <span class="film-hint">预览为静音；导出时按 30fps 逐帧重绘并录制样片原声</span>
+          </div>
+        </section>
+
+        <aside class="export-side">
+          <section class="panel" aria-labelledby="settingsTitle">
+            <div class="panel-head">
+              <h2 class="panel-title" id="settingsTitle">导出设置</h2>
+              <span class="mono-tag">P0.5</span>
+            </div>
+
+            <fieldset class="setting-group">
+              <legend>画面构成</legend>
+              <label class="setting-option">
+                <input type="radio" name="layout" value="rail" checked>
+                <span>
+                  <strong>包含证据栏</strong>
+                  <em>舞台 + 右栏读数 + 时间轴（默认，信息最完整）</em>
+                </span>
+              </label>
+              <label class="setting-option">
+                <input type="radio" name="layout" value="stage">
+                <span>
+                  <strong>仅舞台</strong>
+                  <em>全屏访谈画面 + 叠加层 + 字幕，适合二次剪辑</em>
+                </span>
+              </label>
+            </fieldset>
+
+            <label class="setting-switch">
+              <input type="checkbox" id="subtitleToggle" checked>
+              <span class="switch-ui" aria-hidden="true"></span>
+              <span>
+                <strong>解说字幕</strong>
+                <em>逐段中性解说，强调词高亮；片尾免责页始终保留</em>
+              </span>
+            </label>
+
+            <p class="setting-note">
+          本轮不提供 TTS 配音：解说以字幕呈现，声音仍是样片原声。
+            </p>
+          </section>
+
+          <section class="panel" aria-labelledby="narrationTitle">
+            <div class="panel-head">
+              <h2 class="panel-title" id="narrationTitle">解说稿</h2>
+              <span class="mono-tag" id="narrationTag">Mock</span>
+            </div>
+            <div class="narration-scroll" role="region" aria-label="解说稿逐段字幕" tabindex="0">
+              <ol class="narration-list" id="narrationList">
+                <li class="narration-empty">正在生成解说稿…</li>
+              </ol>
+            </div>
+            <p class="setting-note">解说由本地 Mock provider 生成，仅使用描述性读数；不含任何判断性表述。</p>
+          </section>
+
+          <section class="panel export-panel" aria-labelledby="exportTitle">
+            <div class="panel-head">
+              <h2 class="panel-title" id="exportTitle">导出</h2>
+              <span class="mono-tag" id="formatTag">检测中</span>
+            </div>
+
+            <button class="btn btn-accent btn-block" type="button" id="exportStart" disabled>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+              开始导出成片
+            </button>
+
+            <div class="export-progress" id="exportProgress" hidden>
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+              <div class="progress-meta">
+                <span id="progressText">准备中…</span>
+                <button class="btn btn-ghost btn-sm" type="button" id="exportCancel">取消</button>
+              </div>
+              <p class="setting-note">录制按真实时长进行，请保持本页在前台。</p>
+            </div>
+
+            <div class="export-result" id="exportResult" hidden>
+              <video id="resultVideo" class="result-video" controls playsinline></video>
+              <dl class="result-meta" id="resultMeta"></dl>
+              <div class="result-actions">
+                <a class="btn btn-accent btn-sm" id="downloadFilm" download>下载成片</a>
+                <button class="btn btn-outline btn-sm" type="button" id="exportAgain">再次导出</button>
+              </div>
+            </div>
+
+            <div class="export-error" id="exportError" hidden role="alert"></div>
+
+            <div class="fallback-block" id="fallbackBlock" hidden>
+              <h3>分镜包降级导出</h3>
+              <p id="fallbackReason"></p>
+              <button class="btn btn-outline btn-sm" type="button" id="fallbackBtn">导出分镜帧 PNG + 解说稿 Markdown</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <video id="exportVideo" hidden playsinline preload="auto"></video>
+  <script type="module" src="js/export-page.js"></script>
+</body>
+</html>
