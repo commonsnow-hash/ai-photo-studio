@@ -537,7 +537,7 @@ function num(value) {
 
 async function buildStandaloneHtml() {
   const cssFiles = [
-    '../colors_and_type.css', '../css/components.css', '../css/a11y.css',
+    'colors_and_type.css', 'css/components.css', 'css/a11y.css',
     'css/base.css', 'css/report.css',
   ];
   const cssTexts = await Promise.all(cssFiles.map(async (href) => {
