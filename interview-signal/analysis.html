@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>分析工作台 · 表达信号台</title>
+  <meta name="description" content="按时间轴查看说话人分段、面部微表情标记、语音特征曲线与表达波动指数。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fafafa'/%3E%3Cpath d='M4 16h3l2.5-8 4 16 3.5-11 2.5 7 2-4h6' fill='none' stroke='%230a0a0a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/a11y.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/workspace.css">
+  <link rel="stylesheet" href="css/timeline.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div id="appHeader"></div>
+
+  <main id="main" class="page-main">
+    <div class="page-wrap">
+
+      <div class="workspace-topbar">
+        <a class="back-link" href="index.html">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          素材库
+        </a>
+        <div class="workspace-heading">
+          <h1 id="clipTitle">访谈素材</h1>
+          <div class="workspace-sub" id="clipSub">
+            <span>演示数据</span>
+          </div>
+        </div>
+        <div class="workspace-actions">
+          <span class="status-chip" id="statusChip" role="status" aria-live="polite">
+            <span class="status-dot"></span><span id="statusText">载入中</span>
+          </span>
+          <button class="btn btn-outline btn-sm" type="button" id="reanalyzeBtn" disabled>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>
+            <span id="reanalyzeLabel">重新分析</span>
+          </button>
+          <button class="btn btn-accent btn-sm" type="button" id="exportBtn" disabled>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            导出报告
+          </button>
+          <div class="dropdown" id="moreMenu">
+            <button class="btn btn-soft btn-sm btn-icon" type="button" id="moreBtn" aria-haspopup="true" aria-expanded="false" aria-label="更多操作">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+            </button>
+            <div class="dropdown-menu" id="moreMenuList" role="menu">
+              <button class="dropdown-item" type="button" id="peakJumpBtn" role="menuitem">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14 16 9"/><path d="M4.5 19a9 9 0 1 1 15 0"/><circle cx="12" cy="14" r="1"/></svg>
+                跳至波动峰值
+              </button>
+              <button class="dropdown-item" type="button" id="simulateErrorBtn" role="menuitem">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                模拟分析异常
+              </button>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="index.html" role="menuitem">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                更换素材
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="boundary-strip" role="note">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        <div>
+          <strong>技术演示。</strong>
+          以下标记与曲线只描述画面和语音的可观察特征，不判断是否说谎、动机或人格，也不构成事实判断。样片人物与数值均为虚构。
+        </div>
+        <button class="boundary-link" type="button" data-open-boundary>边界说明</button>
+      </div>
+
+      <!-- ===== Loading ===== -->
+      <section id="loadingState" class="skeleton-shell" role="status" aria-live="polite" aria-busy="true">
+        <span class="sr-only">正在载入分析工作台…</span>
+        <div class="skeleton-grid" style="margin-top: 16px;">
+          <div class="skeleton-block">
+            <div class="skeleton skeleton-image" style="aspect-ratio: 16 / 9;"></div>
+            <div class="skeleton skeleton-text" style="margin-top: 16px;"></div>
+            <div class="skeleton skeleton-text short"></div>
+          </div>
+          <div class="skeleton-block">
+            <div class="skeleton skeleton-title"></div>
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text short"></div>
+            <div class="skeleton skeleton-bar" style="margin-top: 20px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Empty ===== -->
+      <section id="emptyState" hidden>
+        <div class="empty-view">
+          <div class="panel empty-preview">
+            <div class="stage-frame">
+              <div class="stage-grid-bg"></div>
+              <div class="stage-scene" id="emptyScene"></div>
+              <div class="face-box" aria-hidden="true">
+                <span class="corner tl"></span><span class="corner tr"></span>
+                <span class="corner bl"></span><span class="corner br"></span>
+                <span class="landmark" style="left: 36%; top: 44%;"></span>
+                <span class="landmark" style="left: 62%; top: 44%;"></span>
+                <span class="landmark" style="left: 50%; top: 56%;"></span>
+                <span class="landmark" style="left: 42%; top: 68%;"></span>
+                <span class="landmark" style="left: 58%; top: 68%;"></span>
+                <span class="face-tag">FACE TRACK · 待启动</span>
+              </div>
+              <div class="stage-top">
+                <span class="stage-chip">待分析</span>
+                <span class="stage-chip" id="emptyDuration">--:--</span>
+              </div>
+              <div class="stage-quote">
+                <span class="stage-speaker">尚未开始分析</span>
+                <p class="stage-caption">画面仅为示意占位，不会读取视频内容。</p>
+              </div>
+            </div>
+            <div class="empty-preview-body">
+              <div class="empty-preview-copy">
+                <h2 id="emptyTitle">访谈素材</h2>
+                <p id="emptyDesc">确认分析设置后，按时间轴生成分段、标记与曲线。</p>
+              </div>
+              <button class="btn btn-accent" type="button" id="startAnalysisBtn">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg>
+                开始分析
+              </button>
+            </div>
+          </div>
+
+          <div class="panel scope-panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+                将分析什么
+              </div>
+              <span class="panel-hint">5 个阶段 · 本地模拟</span>
+            </div>
+            <div class="panel-body">
+              <div class="scope-item">
+                <div class="scope-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+                <div><strong>说话人分段</strong><span>按时间标记主持人 / 受访者的交替段落。</span></div>
+              </div>
+              <div class="scope-item">
+                <div class="scope-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M9.5 14a3.5 3.5 0 0 0 5 0"/></svg></div>
+                <div><strong>面部微表情标记</strong><span>挑眉、嘴角上扬、视线偏移等 7 类动作的出现时刻与强度。</span></div>
+              </div>
+              <div class="scope-item">
+                <div class="scope-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg></div>
+                <div><strong>语音特征曲线</strong><span>音高、语速、能量与停顿四条同步轨道。</span></div>
+              </div>
+              <div class="scope-item">
+                <div class="scope-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 14 16 9"/><path d="M4.5 19a9 9 0 1 1 15 0"/></svg></div>
+                <div><strong>表达波动指数</strong><span>按时间聚合的 0–100 描述性指标，并生成文字解读。</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-timeline" aria-label="时间轴占位">
+          <div class="empty-timeline-head">
+            <strong>时间轴</strong>
+            <span>分析完成后生成轨道</span>
+          </div>
+          <div class="empty-lanes">
+            <div class="empty-lane"><span class="empty-lane-label">说话人</span><span class="empty-lane-line"></span></div>
+            <div class="empty-lane"><span class="empty-lane-label">面部标记</span><span class="empty-lane-line"></span></div>
+            <div class="empty-lane"><span class="empty-lane-label">表达波动</span><span class="empty-lane-line"></span></div>
+            <div class="empty-lane"><span class="empty-lane-label">语音曲线</span><span class="empty-lane-line"></span></div>
+          </div>
+          <p class="empty-timeline-note">尚未开始分析 · 点击上方「开始分析」生成演示时间轴</p>
+        </div>
+      </section>
+
+      <!-- ===== Analyzing ===== -->
+      <section id="analyzingState" class="analyzing-wrap" hidden>
+        <div class="analyzing-card">
+          <div class="scan-orb">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M9.5 14a3.5 3.5 0 0 0 5 0"/></svg>
+          </div>
+          <h2>正在分析表达信号</h2>
+          <p class="analyzing-sub">按时间轴对齐面部动作与语音特征 · 演示管线</p>
+          <div class="analyzing-progress">
+            <div class="progress-head">
+              <span id="analyzingStage">解码视频与音轨</span>
+              <strong id="analyzingPercent">0%</strong>
+            </div>
+            <div class="progress-track" id="analyzingProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="分析进度">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+          <ol class="analyzing-steps" id="analyzingSteps">
+            <li class="analyzing-step is-active" data-step="0"><span class="step-num">01</span>解码视频与音轨</li>
+            <li class="analyzing-step" data-step="1"><span class="step-num">02</span>检测说话人分段</li>
+            <li class="analyzing-step" data-step="2"><span class="step-num">03</span>提取面部动作标记</li>
+            <li class="analyzing-step" data-step="3"><span class="step-num">04</span>计算语音特征曲线</li>
+            <li class="analyzing-step" data-step="4"><span class="step-num">05</span>聚合表达波动与解读</li>
+          </ol>
+          <p class="analyzing-note">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3 8-10V5l-8-3-8 3v7c0 7 8 10 8 10z"/></svg>
+            本地模拟 · 不上传文件 · 不调用真实模型
+          </p>
+          <div class="analyzing-actions">
+            <button class="btn btn-outline btn-sm" type="button" id="cancelAnalysisBtn">取消分析</button>
+          </div>
+        </div>
+        <div class="analyzing-skeleton skeleton-block" aria-hidden="true">
+          <div class="skeleton skeleton-title"></div>
+          <div class="skeleton skeleton-bar"></div>
+          <div class="skeleton skeleton-bar" style="margin-top: 10px;"></div>
+          <div class="skeleton skeleton-bar" style="margin-top: 10px; width: 72%;"></div>
+        </div>
+      </section>
+
+      <!-- ===== Error ===== -->
+      <section id="errorState" class="error-card" hidden role="alert">
+        <div class="error-icon">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </div>
+        <h2>无法完成本次分析</h2>
+        <p class="error-desc">
+          语音轨道在 02:18 附近出现不可恢复的断点，面部关键点重叠率低于演示阈值。
+          为避免输出不完整的时间轴，本次分析已中止。
+        </p>
+        <span class="error-code">TRACK_DECODE_FAILED · 演示异常</span>
+        <details class="error-details">
+          <summary>查看排查建议</summary>
+          <div class="error-detail-body">
+            <ul>
+              <li>确认源文件音轨完整，尝试重新导出为 H.264 + AAC 的 MP4。</li>
+              <li>若画面存在长时间遮挡或人物离开镜头，面部通道可能无法对齐。</li>
+              <li>可先关闭面部通道，仅保留语音特征后重试。</li>
+              <li>当前为演示环境，异常由「更多 → 模拟分析异常」触发，不会损坏已有结果。</li>
+            </ul>
+          </div>
+        </details>
+        <div class="error-actions">
+          <button class="btn btn-accent btn-sm" type="button" id="retryAnalysisBtn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>
+            重试分析
+          </button>
+          <a class="btn btn-outline btn-sm" href="index.html">更换素材</a>
+        </div>
+      </section>
+
+      <!-- ===== Result ===== -->
+      <section id="resultState" hidden>
+        <div class="workspace-grid">
+          <section class="panel stage-panel" id="stagePanel" aria-label="视频舞台">
+            <div class="stage-frame">
+              <div class="stage-grid-bg"></div>
+              <div class="stage-scene" id="stageScene"></div>
+              <div class="face-box" id="faceBox" aria-hidden="true">
+                <span class="corner tl"></span><span class="corner tr"></span>
+                <span class="corner bl"></span><span class="corner br"></span>
+                <span class="landmark" style="left: 36%; top: 44%;"></span>
+                <span class="landmark" style="left: 62%; top: 44%;"></span>
+                <span class="landmark" style="left: 50%; top: 56%;"></span>
+                <span class="landmark" style="left: 42%; top: 68%;"></span>
+                <span class="landmark" style="left: 58%; top: 68%;"></span>
+                <span class="face-tag">FACE TRACK · DEMO</span>
+              </div>
+              <div class="stage-top">
+                <span class="stage-chip"><i class="live-dot"></i>演示画面 · 未读取视频</span>
+                <span class="stage-chip" id="stageTimecode">00:00 / 06:42</span>
+              </div>
+              <div class="stage-quote">
+                <span class="stage-speaker" id="stageSpeaker">受访者 A</span>
+                <p class="stage-caption" id="stageCaption">…</p>
+              </div>
+              <div class="scan-overlay" aria-hidden="true"></div>
+            </div>
+            <div class="stage-controls">
+              <button class="stage-play" type="button" id="playBtn" aria-label="播放">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m7 4 13 8-13 8V4z"/></svg>
+              </button>
+              <div class="stage-time">
+                <span id="currentTime">00:00</span>
+                <span class="total">/ <span id="totalTime">06:42</span></span>
+              </div>
+              <div class="stage-progress" id="stageProgress" role="slider" tabindex="0"
+                aria-label="视频进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="stage-progress-fill" id="stageProgressFill"></div>
+              </div>
+              <div class="stage-tools">
+                <button class="btn btn-ghost btn-icon btn-sm" type="button" id="back5Btn" aria-label="后退 5 秒">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19 3 12l8-7v14z"/><path d="M21 19l-8-7 8-7v14z"/></svg>
+                </button>
+                <button class="btn btn-ghost btn-icon btn-sm" type="button" id="forward5Btn" aria-label="前进 5 秒">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m13 5 8 7-8 7V5z"/><path d="M3 5l8 7-8 7V5z"/></svg>
+                </button>
+                <button class="btn btn-ghost btn-icon btn-sm" type="button" id="landmarkToggle"
+                  aria-label="显示或隐藏面部关键点" aria-pressed="true">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="stage-meta">
+              <span>当前段落 <b class="live-value" id="stageSegment">—</b></span>
+              <span>局部波动 <b class="live-value" id="liveTension">—</b></span>
+              <span>说话人 <b class="live-value" id="stageSpeakerMeta">—</b></span>
+            </div>
+          </section>
+
+          <aside class="insight-col">
+            <div class="panel score-card">
+              <div class="panel-head">
+                <div class="panel-title">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14 16 9"/><path d="M4.5 19a9 9 0 1 1 15 0"/><circle cx="12" cy="14" r="1"/></svg>
+                  表达波动指数
+                </div>
+                <span class="panel-hint">描述性指标</span>
+              </div>
+              <div class="panel-body">
+                <div class="score-main">
+                  <div class="score-ring" id="scoreRing" data-band="moderate">
+                    <svg viewBox="0 0 132 132" role="img" aria-labelledby="scoreRingLabel">
+                      <title id="scoreRingLabel">表达波动指数</title>
+                      <circle class="ring-track" cx="66" cy="66" r="56" fill="none" stroke-width="7"/>
+                      <circle class="ring-fill" id="scoreRingFill" cx="66" cy="66" r="56" fill="none" stroke-width="7"
+                        stroke-dasharray="351.86" stroke-dashoffset="351.86" transform="rotate(-90 66 66)"/>
+                    </svg>
+                    <div class="score-center">
+                      <strong id="scoreValue">—</strong>
+                      <span>0–100</span>
+                    </div>
+                  </div>
+                  <div class="score-copy">
+                    <div class="score-band"><i class="band-dot"></i><span id="scoreBand">待分析</span></div>
+                    <p id="scoreBandNote">分析完成后生成。</p>
+                  </div>
+                </div>
+                <div class="score-stats">
+                  <div class="score-stat"><span>均值</span><strong id="statMean">—</strong></div>
+                  <div class="score-stat"><span>峰值</span><strong id="statPeak">—</strong></div>
+                  <div class="score-stat"><span>高波动时长</span><strong id="statHigh">—</strong></div>
+                </div>
+                <p class="score-note">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+                  由面部、语音与节奏三通道按时间聚合，不代表真实性或心理状态。
+                </p>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div class="panel-title">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+                  指数构成
+                </div>
+                <span class="panel-hint">仅解释来源</span>
+              </div>
+              <div class="panel-body">
+                <div class="dim-row">
+                  <div class="dim-head"><span>面部活动</span><strong id="dimFaceValue">—</strong></div>
+                  <div class="dim-bar"><i class="dim-fill face" id="dimFace"></i></div>
+                </div>
+                <div class="dim-row">
+                  <div class="dim-head"><span>语音起伏</span><strong id="dimVoiceValue">—</strong></div>
+                  <div class="dim-bar"><i class="dim-fill voice" id="dimVoice"></i></div>
+                </div>
+                <div class="dim-row">
+                  <div class="dim-head"><span>节奏变化</span><strong id="dimRhythmValue">—</strong></div>
+                  <div class="dim-bar"><i class="dim-fill rhythm" id="dimRhythm"></i></div>
+                  <p class="dim-note">三项均为描述性统计，不参与真伪判断。</p>
+                </div>
+                <div class="dim-integrity">
+                  <span>信号完整度（采样质量）</span>
+                  <strong id="integrity">—</strong>
+                </div>
+                <p class="dim-note" id="channelHint" hidden></p>
+              </div>
+            </div>
+
+          </aside>
+        </div>
+
+        <div class="timeline-slot">
+          <section class="timeline-card" aria-label="表达信号时间轴">
+            <div class="tl-toolbar">
+              <div class="tl-toolbar-group">
+                <span class="tl-toolbar-label">轨道</span>
+                <button class="tl-toggle" type="button" id="toggleFace" aria-pressed="true">
+                  <i class="tl-dot face"></i>面部标记
+                </button>
+                <button class="tl-toggle" type="button" id="toggleVoice" aria-pressed="true">
+                  <i class="tl-dot voice"></i>语音曲线
+                </button>
+                <button class="tl-toggle" type="button" id="toggleTension" aria-pressed="true">
+                  <i class="tl-dot tension"></i>表达波动
+                </button>
+              </div>
+              <span class="tl-spacer"></span>
+              <span class="tl-time-readout" id="tlTimeReadout">00:00.0</span>
+              <div class="tl-zoom" role="group" aria-label="时间轴缩放">
+                <button type="button" id="zoomOutBtn" aria-label="缩小时间轴">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/></svg>
+                </button>
+                <span class="tl-zoom-value" id="zoomValue">1×</span>
+                <button type="button" id="zoomInBtn" aria-label="放大时间轴">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+                </button>
+              </div>
+              <button class="btn btn-ghost btn-sm" type="button" id="peakBtn">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14 16 9"/><path d="M4.5 19a9 9 0 1 1 15 0"/></svg>
+                跳至峰值
+              </button>
+            </div>
+            <div class="timeline-body">
+              <div class="tl-label-col" id="tlLabels">
+                <div class="tl-label-ruler">TIME</div>
+                <div class="tl-label tl-label-speech" data-label-lane="speech">说话人</div>
+                <div class="tl-label tl-label-face" data-label-lane="face">面部标记<span class="tl-current" id="faceCount">—</span></div>
+                <div class="tl-label tl-label-tension" data-label-lane="tension">表达波动</div>
+                <div class="tl-label tl-label-voice" data-label-lane="pitch">音高<span class="tl-current" data-metric="pitch">—</span></div>
+                <div class="tl-label tl-label-voice" data-label-lane="speed">语速<span class="tl-current" data-metric="speed">—</span></div>
+                <div class="tl-label tl-label-voice" data-label-lane="energy">能量<span class="tl-current" data-metric="energy">—</span></div>
+                <div class="tl-label tl-label-voice" data-label-lane="pause">停顿<span class="tl-current" data-metric="pause">—</span></div>
+              </div>
+              <div class="tl-scroll scrollbar-thin" id="tlScroll">
+                <div class="tl-canvas" id="tlCanvas">
+                  <div class="tl-ruler" id="tlRuler"></div>
+                  <div class="tl-lane tl-lane-speech" id="laneSpeech" data-lane="speech"></div>
+                  <div class="tl-lane tl-lane-face" id="laneFace" data-lane="face"></div>
+                  <div class="tl-lane tl-lane-tension" id="laneTension" data-lane="tension"></div>
+                  <div class="tl-lane tl-lane-voice" id="lanePitch" data-lane="pitch"></div>
+                  <div class="tl-lane tl-lane-voice" id="laneSpeed" data-lane="speed"></div>
+                  <div class="tl-lane tl-lane-voice" id="laneEnergy" data-lane="energy"></div>
+                  <div class="tl-lane tl-lane-voice" id="lanePause" data-lane="pause"></div>
+                  <div class="tl-playhead" id="tlPlayhead">
+                    <span class="tl-playhead-label" id="tlPlayheadLabel">00:00</span>
+                  </div>
+                  <div class="tl-hover-tip" id="tlHoverTip">00:00</div>
+                </div>
+              </div>
+            </div>
+            <div class="tl-foot">
+              <span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+                点击或拖动时间轴定位；空格播放 / 暂停
+              </span>
+              <span class="foot-right" id="tlFootNote">—</span>
+            </div>
+          </section>
+        </div>
+
+        <div class="reading-slot">
+          <section class="panel reading-panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+                解读摘要
+              </div>
+              <span class="tag tag-warn">描述性</span>
+            </div>
+            <div class="panel-body reading-body">
+              <div class="reading-copy">
+                <p class="reading-summary" id="readingSummary">分析完成后，这里会展示基于时间轴的中性解读。</p>
+                <button class="btn btn-ghost btn-sm" type="button" data-open-boundary style="margin-top: 12px;">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3 8-10V5l-8-3-8 3v7c0 7 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                  查看边界与方法
+                </button>
+              </div>
+              <div class="observation-list" id="observationList"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="bottom-grid">
+          <section class="panel moments-panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 5.2L19 10l-5.3 1.8L12 17l-1.7-5.2L5 10l5.3-1.8L12 3z"/></svg>
+                关键片段
+              </div>
+              <span class="panel-hint" id="momentCount">—</span>
+            </div>
+            <div class="panel-body">
+              <div class="moment-list" id="momentList"></div>
+            </div>
+          </section>
+
+          <section class="panel detail-panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+                标记详情
+              </div>
+              <span class="panel-hint">点击标记查看</span>
+            </div>
+            <div class="panel-body" id="detailBody">
+              <div class="detail-empty">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
+                <p>选择时间轴上的面部标记或关键片段，查看时间、强度与中性解读。</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===== Export modal ===== -->
+  <div class="modal" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-heading">
+          <span class="modal-kicker">EXPORT REPORT</span>
+          <h3 id="exportTitle">导出分析报告</h3>
+        </div>
+        <button class="modal-close" type="button" data-close-modal aria-label="关闭导出对话框">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="export-lead">将生成一份可打印、可下载的描述性分析报告。报告固定包含方法、术语与边界声明。</p>
+        <label class="check-row">
+          <input type="checkbox" id="optCurves" checked>
+          <span><strong>包含语音特征曲线</strong><small>音高、语速、能量与停顿的统计摘要与时间轴快照。</small></span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="optMarkers" checked>
+          <span><strong>包含逐条面部标记</strong><small>每个动作的时间、持续时间、强度与描述性观察。</small></span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="optMethod" checked>
+          <span><strong>包含方法学与边界声明</strong><small>演示管线说明、术语定义与使用限制（强烈建议保留）。</small></span>
+        </label>
+        <p class="export-note">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3 8-10V5l-8-3-8 3v7c0 7 8 10 8 10z"/></svg>
+          报告不包含「是否说谎」、可信度或对真实人物的评价。
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" type="button" data-close-modal>取消</button>
+        <button class="btn btn-accent" type="button" id="generateReportBtn">生成并查看报告</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/workspace.js"></script>
+</body>
+</html>
