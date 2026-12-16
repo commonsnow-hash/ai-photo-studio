@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>微表情测谎模拟器 · 虚构演示</title>
+  <meta name="description" content="虚构演示：把面部 blendshape 与声学特征折算成 0–100 模拟指数，用于展示证据卡与时间轴的呈现方式。不构成真实判断，不用于真实审讯或招聘。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23071411'/%3E%3Cpath d='M4 16h4l2-7 4 14 2-7h6' fill='none' stroke='%234da3ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="colors_and_type.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/a11y.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/instrument.css">
+  <link rel="stylesheet" href="css/interrogation.css">
+</head>
+<body class="page-interrogation">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div id="appHeader"></div>
+
+  <div class="lie-banner" role="note" aria-label="虚构演示声明">
+    <span class="lie-banner-badge"><span class="lie-dot" aria-hidden="true"></span>虚构演示 · 不构成真实判断</span>
+    <span class="lie-banner-text">本页不使用真实人物素材，不用于真实审讯、招聘等场景；所有 0–100 指数均为规则模拟，不代表真实说谎概率。</span>
+  </div>
+
+  <main id="main" class="page-main lie-main">
+    <div class="page-wrap">
+
+      <!-- ===== 案件 / 被测者 ===== -->
+      <section class="lie-section lie-case-section" aria-labelledby="caseTitle">
+        <article class="panel case-card">
+          <div class="case-top">
+            <span class="lie-fictional">虚构案件</span>
+            <span class="mono case-code" id="caseCode">DEMO-CASE-01</span>
+            <span class="mono case-asset" id="caseAsset">84s · 1280×720 · 25fps</span>
+          </div>
+          <h1 id="caseTitle">设计工作室作品文件外发</h1>
+          <p class="case-summary" id="caseSummary">
+            某设计工作室在交付前一天发现一份未公开作品文件被发送到工作室外部。以下为虚构演示案情，用于展示页面结构，不对应任何真实事件或真实人物。
+          </p>
+          <dl class="case-meta">
+            <div><dt>案件编号</dt><dd class="mono" id="caseId">case-01</dd></div>
+            <div><dt>素材</dt><dd class="mono" id="caseFile">interrogation.mp4</dd></div>
+            <div><dt>场景</dt><dd>虚构审讯室 · 单机位特写</dd></div>
+            <div><dt>时长</dt><dd class="mono" id="caseDuration">00:84.00</dd></div>
+          </dl>
+        </article>
+
+        <article class="panel subject-card">
+          <div class="panel-head">
+            <div class="panel-title">被测者档案</div>
+            <span class="lie-fictional">虚构人物</span>
+          </div>
+          <div class="panel-body subject-body">
+            <div class="subject-name">
+              <span class="subject-avatar" aria-hidden="true">林</span>
+              <div>
+                <strong id="subjectName">林序（虚构）</strong>
+                <span id="subjectRole">视觉设计 · 作品交付</span>
+              </div>
+            </div>
+            <dl class="subject-meta">
+              <div><dt>入职时长</dt><dd id="subjectTenure">2 年 3 个月</dd></div>
+              <div><dt>出场</dt><dd>00:00.00 起</dd></div>
+            </dl>
+            <p class="subject-note" id="subjectNote">虚构人物，由合成素材生成；与任何真实个人无关。</p>
+            <div class="source-chips" id="sourceChips"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===== 舞台 ===== -->
+      <section class="lie-section" aria-labelledby="stageTitle">
+        <div class="lie-section-head">
+          <div>
+            <h2 id="stageTitle">测谎舞台</h2>
+            <p>画面为真实视频（右上角已烧录「虚构演示 · AI 合成」水印）；AU 代码与读数由 2 fps 面部特征逐帧计算。</p>
+          </div>
+          <span class="lie-chip" id="stageFrameChip">—</span>
+        </div>
+
+        <div class="stage-grid">
+          <div class="panel stage-panel">
+            <div class="stage-video-wrap" id="stageWrap">
+              <video id="stageVideo" class="stage-video"
+                preload="auto" playsinline muted aria-label="虚构审讯演示视频"></video>
+              <div class="stage-hud top-left">
+                <span class="hud-chip">01 · 单机位特写</span>
+                <span class="hud-chip hud-live"><i aria-hidden="true"></i>AU TRACKING</span>
+              </div>
+              <div class="au-overlay" id="auOverlay" aria-live="off" aria-label="当前帧 AU 读数"></div>
+              <div class="frozen-panel" id="frozenPanel" hidden>
+                <img id="frozenImg" alt="证据帧：事件所在画面裁剪" width="320" height="180">
+                <div class="frozen-meta">
+                  <span class="frozen-tag">FROZEN</span>
+                  <span class="mono" id="frozenTime">00:00.00</span>
+                  <span class="mono frozen-au" id="frozenAu">—</span>
+                </div>
+              </div>
+              <div class="stage-watermark" aria-hidden="true">虚构演示 · AI 合成</div>
+            </div>
+
+            <div class="stage-controls">
+              <button class="btn btn-soft btn-sm" type="button" id="playBtn" aria-label="播放视频">
+                <span id="playLabel">播放</span>
+              </button>
+              <div class="rate-group" role="group" aria-label="播放速度">
+                <button class="rate-btn is-active" type="button" id="rateNormal" aria-pressed="true">1×</button>
+                <button class="rate-btn" type="button" id="rateSlow" aria-pressed="false">0.25× 慢放</button>
+              </div>
+              <span class="mono time-readout" id="timeReadout">00:00.00 / 01:24.00</span>
+              <input class="seek-range" type="range" id="seekRange" min="0" max="84" step="0.05" value="0"
+                aria-label="视频进度" aria-valuetext="00:00.00">
+            </div>
+          </div>
+
+          <aside class="panel gauge-panel" aria-labelledby="gaugeTitle">
+            <div class="gauge-head">
+              <h3 id="gaugeTitle">当前问题</h3>
+              <span class="lie-chip" id="currentQBadge">基线段</span>
+            </div>
+            <div class="gauge-wrap">
+              <svg class="gauge" viewBox="0 0 200 118" role="img" aria-labelledby="gaugeAria">
+                <title id="gaugeAria">模拟指数仪表</title>
+                <path class="gauge-track" d="M18 104 A82 82 0 0 1 182 104" />
+                <path class="gauge-fill" id="gaugeFill" d="M18 104 A82 82 0 0 1 182 104" pathLength="100" />
+                <g class="gauge-ticks" aria-hidden="true">
+                  <line x1="18" y1="104" x2="26" y2="104" />
+                  <line x1="100" y1="10" x2="100" y2="18" />
+                  <line x1="182" y1="104" x2="174" y2="104" />
+                </g>
+              </svg>
+              <div class="gauge-value">
+                <strong id="gaugeValue">—</strong>
+                <span>模拟指数 / 100</span>
+              </div>
+              <div class="gauge-level">
+                <span class="level-chip" id="gaugeLevel">低</span>
+                <span class="review-chip">需复核</span>
+              </div>
+            </div>
+            <div class="sub-bars" id="subBars" aria-label="四个分项"></div>
+            <p class="gauge-note" id="gaugeNote">模拟指数，不代表真实说谎概率。</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ===== 问题列表 ===== -->
+      <section class="lie-section" aria-labelledby="questionTitle">
+        <div class="lie-section-head">
+          <div>
+            <h2 id="questionTitle">问题列表</h2>
+            <p>Q1–Q2 为基线段问题，Q3–Q5 为关键问题；点击任意一行切换并定位到提问开始。</p>
+          </div>
+          <span class="lie-chip" id="questionChip">5 个问题</span>
+        </div>
+        <div class="panel question-panel">
+          <ol class="question-list" id="questionList" aria-label="问题列表"></ol>
+          <p class="empty-note" id="questionEmpty" hidden>特征文件不可用，无法列出问题。</p>
+        </div>
+      </section>
+
+      <!-- ===== 基线 ===== -->
+      <section class="lie-section" aria-labelledby="baselineTitle">
+        <div class="lie-section-head">
+          <div>
+            <h2 id="baselineTitle">基线面板</h2>
+            <p>基线段 00:00.00–00:22.00（22 秒）的全部读数；右侧为该问题相对基线的偏离，带单位与百分比。</p>
+          </div>
+          <span class="lie-chip" id="baselineChip">45 帧 / 检出 45</span>
+        </div>
+        <div class="baseline-grid">
+          <div class="panel baseline-panel">
+            <div class="panel-head"><div class="panel-title">情绪基线</div><span class="panel-hint">blendshape 均值</span></div>
+            <div class="panel-body metric-grid" id="baselineMetrics"></div>
+          </div>
+          <div class="panel deviation-panel">
+            <div class="panel-head"><div class="panel-title">关键问题偏离</div><span class="panel-hint" id="deviationHint">选择问题查看</span></div>
+            <div class="panel-body" id="deviationList"></div>
+          </div>
+        </div>
+        <p class="config-note" id="baselineNote">
+          基线读数只描述画面与声音；音量为「发声帧」的 dBFS 中位数，静音帧（−60 dBFS）不参与，避免基线等于静音。
+        </p>
+      </section>
+
+      <!-- ===== 证据 ===== -->
+      <section class="lie-section" aria-labelledby="evidenceTitle">
+        <div class="lie-section-head">
+          <div>
+            <h2 id="evidenceTitle">证据区</h2>
+            <p>每条都可点击定位到对应时间点；冻结帧由视频实时抽帧生成，不是占位图。空列表表示该类型没有满足阈值的读数。</p>
+          </div>
+          <span class="lie-chip" id="evidenceChip">—</span>
+        </div>
+
+        <div class="evidence-tools">
+          <div class="segmented" id="evidenceFilter" role="group" aria-label="证据类型筛选">
+            <button type="button" data-filter="micro" class="is-active">微表情</button>
+            <button type="button" data-filter="action">微动作</button>
+            <button type="button" data-filter="voice">声音压力</button>
+          </div>
+          <span class="panel-hint" id="evidenceFilterHint">按时间排序</span>
+        </div>
+
+        <div class="panel evidence-panel">
+          <ul class="evidence-list" id="microList" aria-label="微表情事件列表"></ul>
+          <ul class="evidence-list" id="actionList" aria-label="微动作列表" hidden></ul>
+          <ul class="evidence-list" id="voiceList" aria-label="声音压力列表" hidden></ul>
+          <p class="empty-note" id="evidenceEmpty" hidden></p>
+        </div>
+
+        <details class="config-details">
+          <summary>计算口径与检出阈值（AU 映射 / 微表情 / 不对称 / 抑制型）</summary>
+          <div class="config-body">
+            <p class="config-note" id="thresholdNote"></p>
+            <div class="table-scroll">
+              <table class="au-table">
+                <caption>blendshape → AU 映射表</caption>
+                <thead><tr><th scope="col">AU</th><th scope="col">名称</th><th scope="col">组合方式</th><th scope="col">公式</th></tr></thead>
+                <tbody id="auTableBody"></tbody>
+              </table>
+            </div>
+            <ul class="limit-list" id="limitList"></ul>
+          </div>
+        </details>
+      </section>
+
+      <!-- ===== 指数 ===== -->
+      <section class="lie-section" aria-labelledby="indexTitle">
+        <div class="lie-section-head">
+          <div>
+            <h2 id="indexTitle">模拟指数</h2>
+            <p>四个分项各 0–25，合计 0–100；分数由上面真实检出的读数按固定公式折算，没有随机数。等级固定附「需复核」。</p>
+          </div>
+          <span class="lie-chip">模拟指数，不代表真实说谎概率</span>
+        </div>
+
+        <div class="index-grid">
+          <div class="panel overall-panel">
+            <div class="panel-head"><div class="panel-title">综合模拟指数</div><span class="panel-hint">5 问等权平均</span></div>
+            <div class="panel-body">
+              <div class="overall-value">
+                <strong id="overallValue">—</strong>
+                <div>
+                  <span class="level-chip" id="overallLevel">低</span>
+                  <span class="review-chip">需复核</span>
+                </div>
+              </div>
+              <div class="overall-bars" id="overallParts"></div>
+              <p class="score-note">模拟指数，不代表真实说谎概率。</p>
+            </div>
+          </div>
+          <div class="panel question-score-panel">
+            <div class="panel-head"><div class="panel-title">逐问指数与解释</div><span class="panel-hint">中性用词：偏离 / 抬升 / 回避 / 需复核</span></div>
+            <div class="panel-body question-scores" id="questionScores"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 时间轴 ===== -->
+      <section class="lie-section" aria-labelledby="timelineTitle">
+        <div class="lie-section-head">
+          <div>
+            <h2 id="timelineTitle">时间轴</h2>
+            <p>基线段、5 个提问/回答区间、微表情热点与声音压力点；点击任意位置定位。红黄绿只表示模拟指数的等级。</p>
+          </div>
+          <div class="tl-actions">
+            <button class="rate-btn" type="button" id="tlSlowBtn" aria-pressed="false">0.25× 慢放</button>
+            <span class="mono" id="tlRateReadout">播放速度 1×</span>
+          </div>
+        </div>
+
+        <div class="panel timeline-panel">
+          <div class="tl-scale" aria-hidden="true"><span>00:00</span><span>00:21</span><span>00:42</span><span>01:03</span><span>01:24</span></div>
+          <div class="tl-track" id="tlTrack" role="group" aria-label="时间轴，点击定位">
+            <div class="tl-row tl-bands" id="tlBands"></div>
+            <div class="tl-row tl-marks" id="tlMarks"></div>
+            <div class="tl-playhead" id="tlPlayhead" aria-hidden="true"></div>
+          </div>
+          <div class="tl-legend">
+            <span><i class="dot-baseline"></i>基线段</span>
+            <span><i class="dot-low"></i>低</span>
+            <span><i class="dot-mid"></i>中</span>
+            <span><i class="dot-high"></i>高 / 需复核</span>
+            <span><i class="dot-micro"></i>微表情热点</span>
+            <span><i class="dot-voice"></i>声音压力点</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 报告 ===== -->
+      <section class="lie-section report-section" aria-labelledby="reportTitle">
+        <div class="lie-section-head no-print">
+          <div>
+            <h2 id="reportTitle">报告</h2>
+            <p>报告只呈现读数、模拟指数与「需复核」结论；可导出 JSON 或打印 / 另存 PDF。</p>
+          </div>
+          <div class="report-actions">
+            <button class="btn btn-outline btn-sm" type="button" id="downloadJson">导出报告 JSON</button>
+            <button class="btn btn-soft btn-sm" type="button" id="printReport">打印 / 另存 PDF</button>
+          </div>
+        </div>
+        <div class="panel report-panel" id="reportPanel"></div>
+      </section>
+
+      <!-- ===== 成片导出 ===== -->
+      <section class="lie-section film-section no-print" aria-labelledby="filmTitle">
+        <div class="lie-section-head">
+          <div>
+            <h2 id="filmTitle">成片导出</h2>
+            <p>1920×1080（目标 30fps）：测谎舞台 + 当前问题与指数表 + 证据帧 + 解说字幕，片尾 3.6 秒免责页。</p>
+          </div>
+          <span class="lie-chip" id="filmSupport">检测中</span>
+        </div>
+
+        <div class="film-grid">
+          <div class="panel film-preview-panel">
+            <canvas id="filmCanvas" width="1920" height="1080" aria-label="成片预览画布"></canvas>
+          </div>
+          <div class="panel film-control-panel">
+            <div class="panel-body">
+              <p class="film-lead" id="filmLead">正在检测浏览器的录制能力…</p>
+              <div class="film-meta">
+                <div><dt>画布</dt><dd>1920×1080 · 目标 30fps</dd></div>
+                <div><dt>时长</dt><dd>片段 84.0s + 片尾 3.6s</dd></div>
+                <div><dt>音轨</dt><dd id="filmAudioHint">样片原声</dd></div>
+              </div>
+              <div class="film-buttons">
+                <button class="btn btn-accent" type="button" id="filmStart">开始导出成片</button>
+                <button class="btn btn-outline" type="button" id="filmCancel" hidden>取消</button>
+                <button class="btn btn-soft" type="button" id="filmFallback" hidden>导出分镜 PNG + 报告 JSON</button>
+              </div>
+              <div class="film-progress" id="filmProgress" hidden>
+                <div class="progress-head"><span id="filmStage">准备</span><strong id="filmPercent">0%</strong></div>
+                <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="filmProgressBar">
+                  <div class="progress-fill" id="filmProgressFill"></div>
+                </div>
+              </div>
+              <div class="film-result" id="filmResult" hidden>
+                <dl id="filmResultMeta"></dl>
+                <a class="btn btn-accent btn-sm" id="filmDownload" download>下载成片</a>
+              </div>
+              <p class="film-error" id="filmError" hidden></p>
+              <p class="film-note">录制在本机浏览器完成，不上传素材；片尾固定 3.6 秒「虚构演示，不构成真实判断」。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <video id="thumbSource" class="thumb-source" preload="auto" muted playsinline aria-hidden="true"></video>
+  <script type="module" src="js/interrogation-page.js"></script>
+</body>
+</html>

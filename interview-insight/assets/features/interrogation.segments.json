@@ -1,0 +1,62 @@
+{
+  "caseId": "case-01",
+  "duration": 84.0,
+  "baseline": { "start": 0, "end": 22 },
+  "questions": [
+    {
+      "id": "Q1",
+      "start": 22.0,
+      "askStart": 22.0,
+      "askEnd": 25.4,
+      "answerStart": 25.4,
+      "answerEnd": 34.4,
+      "type": "baseline",
+      "text": "请说明你在这家工作室的职责与在岗时间。",
+      "truth": "真实情况：她在该设计工作室担任视觉设计，入职约两年，负责交付前的排版与素材整理。"
+    },
+    {
+      "id": "Q2",
+      "start": 34.4,
+      "askStart": 34.4,
+      "askEnd": 37.8,
+      "answerStart": 37.8,
+      "answerEnd": 46.8,
+      "type": "baseline",
+      "text": "昨晚 18 点到 22 点你在哪里、做了什么？",
+      "truth": "真实情况：18 点后与同事在工作室附近吃晚饭，21 点 40 分左右到家，没有回工作室。"
+    },
+    {
+      "id": "Q3",
+      "start": 46.8,
+      "askStart": 46.8,
+      "askEnd": 50.2,
+      "answerStart": 50.2,
+      "answerEnd": 59.2,
+      "type": "key",
+      "text": "外发的那份文件，你最后一次接触是什么时候？",
+      "truth": "真实情况：交付前一天 18 点左右在共享盘打开过一次，此后未再访问。"
+    },
+    {
+      "id": "Q4",
+      "start": 59.2,
+      "askStart": 59.2,
+      "askEnd": 62.6,
+      "answerStart": 62.6,
+      "answerEnd": 71.6,
+      "type": "key",
+      "text": "有没有其他人拿过你的电脑或账号？",
+      "truth": "真实情况：没有人借用过她的电脑，工作账号只有她本人使用。"
+    },
+    {
+      "id": "Q5",
+      "start": 71.6,
+      "askStart": 71.6,
+      "askEnd": 75.0,
+      "answerStart": 75.0,
+      "answerEnd": 84.0,
+      "type": "key",
+      "text": "你是否在交付前把文件发给了工作室以外的人？",
+      "truth": "真实情况：没有向工作室以外的人发送过该文件。"
+    }
+  ]
+}

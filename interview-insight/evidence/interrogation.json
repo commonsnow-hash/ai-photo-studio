@@ -1,0 +1,1436 @@
+{
+  "generatedAt": "2026-12-16T13:29:49.942Z",
+  "page": "interrogation.html",
+  "demo": true,
+  "disclaimer": "虚构演示，不构成真实判断；模拟指数不代表真实说谎概率；不使用真实人物素材，不用于真实审讯、招聘。",
+  "featureFiles": {
+    "face": "assets/features/interrogation.face.json",
+    "audio": "assets/features/interrogation.audio.json",
+    "segments": "assets/features/interrogation.segments.json",
+    "video": "assets/interrogation.mp4"
+  },
+  "face": {
+    "frames": 168,
+    "detected": 165,
+    "detectionRate": 0.982,
+    "fps": 2,
+    "step": 0.5,
+    "landmarkCount": 478,
+    "blendshapeCount": 52,
+    "source": "mediapipe-cpu",
+    "generatedAt": "2026-12-16T12:51:51.856Z",
+    "model": "mediapipe face_landmarker float16（内置 vendor/mediapipe）"
+  },
+  "audio": {
+    "step": 0.1,
+    "samples": 841,
+    "silences": 50,
+    "dbfsFloor": -60,
+    "duration": 84
+  },
+  "baseline": {
+    "window": {
+      "start": 0,
+      "end": 22,
+      "durationSec": 22
+    },
+    "frames": 45,
+    "auMean": {
+      "AU1": 0.168,
+      "AU2": 0.451,
+      "AU4": 0.002,
+      "AU5": 0.02,
+      "AU6": 0,
+      "AU7": 0.19,
+      "AU9": 0,
+      "AU12": 0,
+      "AU14": 0.001,
+      "AU15": 0.001,
+      "AU17": 0.012,
+      "AU20": 0.001,
+      "AU23": 0.618,
+      "AU24": 0.003,
+      "AU26": 0.011,
+      "AU45": 0.038
+    },
+    "smile": 0,
+    "browRaise": 0.31,
+    "browFurrow": 0.002,
+    "mouthTension": 0.218,
+    "gazeLateral": 0.093,
+    "gazeVertical": 0.189,
+    "blinkCount": 0,
+    "blinkRate": 0,
+    "rollMean": -2.76,
+    "rollStd": 0.29,
+    "boxRatio": 1.6191,
+    "pitch": {
+      "median": 161.8,
+      "samples": 65
+    },
+    "dbfs": {
+      "median": -26.4,
+      "samples": 100
+    },
+    "rate": {
+      "median": 2.73,
+      "samples": 207
+    },
+    "speechRatio": 0.452,
+    "note": "音量为发声帧（energy>0.02）的 dBFS 中位数，静音帧不参与"
+  },
+  "events": {
+    "total": 12,
+    "byKind": {
+      "micro": 2,
+      "asymmetry": 10,
+      "suppressed": 0
+    },
+    "byQuestion": [
+      {
+        "id": "Q1",
+        "micro": 0,
+        "asymmetry": 2,
+        "suppressed": 0
+      },
+      {
+        "id": "Q2",
+        "micro": 0,
+        "asymmetry": 1,
+        "suppressed": 0
+      },
+      {
+        "id": "Q3",
+        "micro": 2,
+        "asymmetry": 3,
+        "suppressed": 0
+      },
+      {
+        "id": "Q4",
+        "micro": 0,
+        "asymmetry": 0,
+        "suppressed": 0
+      },
+      {
+        "id": "Q5",
+        "micro": 0,
+        "asymmetry": 1,
+        "suppressed": 0
+      }
+    ],
+    "list": [
+      {
+        "t": 22.5,
+        "au": "AU7",
+        "kind": "asymmetry",
+        "intensity": 0.299,
+        "questionId": null,
+        "dur": 1
+      },
+      {
+        "t": 28,
+        "au": "AU2",
+        "kind": "asymmetry",
+        "intensity": 0.472,
+        "questionId": "Q1",
+        "dur": 0.5
+      },
+      {
+        "t": 31,
+        "au": "AU7",
+        "kind": "asymmetry",
+        "intensity": 0.33,
+        "questionId": "Q1",
+        "dur": 0.5
+      },
+      {
+        "t": 47,
+        "au": "AU7",
+        "kind": "asymmetry",
+        "intensity": 0.446,
+        "questionId": "Q2",
+        "dur": 3.5
+      },
+      {
+        "t": 53.5,
+        "au": "AU7",
+        "kind": "asymmetry",
+        "intensity": 0.349,
+        "questionId": "Q3",
+        "dur": 1.5
+      },
+      {
+        "t": 56,
+        "au": "AU2",
+        "kind": "asymmetry",
+        "intensity": 0.664,
+        "questionId": "Q3",
+        "dur": 1
+      },
+      {
+        "t": 56,
+        "au": "AU12",
+        "kind": "asymmetry",
+        "intensity": 0.307,
+        "questionId": "Q3",
+        "dur": 0.5
+      },
+      {
+        "t": 56,
+        "au": "AU12",
+        "kind": "micro",
+        "intensity": 0.526,
+        "questionId": "Q3",
+        "dur": 0.5
+      },
+      {
+        "t": 57,
+        "au": "AU20",
+        "kind": "micro",
+        "intensity": 0.494,
+        "questionId": "Q3",
+        "dur": 0.5
+      },
+      {
+        "t": 59.5,
+        "au": "AU7",
+        "kind": "asymmetry",
+        "intensity": 0.296,
+        "questionId": null,
+        "dur": 0.5
+      },
+      {
+        "t": 72.5,
+        "au": "AU7",
+        "kind": "asymmetry",
+        "intensity": 0.316,
+        "questionId": null,
+        "dur": 2.5
+      },
+      {
+        "t": 77.5,
+        "au": "AU7",
+        "kind": "asymmetry",
+        "intensity": 0.398,
+        "questionId": "Q5",
+        "dur": 1.5
+      }
+    ]
+  },
+  "actions": {
+    "count": 30,
+    "flagged": 9,
+    "list": [
+      {
+        "kind": "head",
+        "label": "头部侧倾（roll）",
+        "t": 29.5,
+        "value": 5.56,
+        "unit": "°",
+        "flagged": true,
+        "questionId": "Q1"
+      },
+      {
+        "kind": "headDown",
+        "label": "低头倾向（外框高宽比，近似）",
+        "t": 25.4,
+        "value": -1.5,
+        "unit": "%",
+        "flagged": false,
+        "questionId": "Q1"
+      },
+      {
+        "kind": "gaze",
+        "label": "视线侧向偏移",
+        "t": 28,
+        "value": 0.187,
+        "unit": "0–1",
+        "flagged": false,
+        "questionId": "Q1"
+      },
+      {
+        "kind": "blink",
+        "label": "眨眼频率（下限值）",
+        "t": 25.4,
+        "value": 0,
+        "unit": "次/分",
+        "flagged": false,
+        "questionId": "Q1"
+      },
+      {
+        "kind": "mouth",
+        "label": "嘴部紧张（唇压紧/收拢）",
+        "t": 27.5,
+        "value": 0.265,
+        "unit": "0–1",
+        "flagged": false,
+        "questionId": "Q1"
+      },
+      {
+        "kind": "pause",
+        "label": "回答前停顿",
+        "t": 25.4,
+        "value": 0.43,
+        "unit": "秒",
+        "flagged": true,
+        "questionId": "Q1"
+      },
+      {
+        "kind": "head",
+        "label": "头部侧倾（roll）",
+        "t": 46,
+        "value": 5.56,
+        "unit": "°",
+        "flagged": true,
+        "questionId": "Q2"
+      },
+      {
+        "kind": "headDown",
+        "label": "低头倾向（外框高宽比，近似）",
+        "t": 37.8,
+        "value": -0.5,
+        "unit": "%",
+        "flagged": false,
+        "questionId": "Q2"
+      },
+      {
+        "kind": "gaze",
+        "label": "视线侧向偏移",
+        "t": 43.5,
+        "value": 0.151,
+        "unit": "0–1",
+        "flagged": false,
+        "questionId": "Q2"
+      },
+      {
+        "kind": "blink",
+        "label": "眨眼频率（下限值）",
+        "t": 37.8,
+        "value": 0,
+        "unit": "次/分",
+        "flagged": false,
+        "questionId": "Q2"
+      },
+      {
+        "kind": "mouth",
+        "label": "嘴部紧张（唇压紧/收拢）",
+        "t": 39.5,
+        "value": 0.224,
+        "unit": "0–1",
+        "flagged": false,
+        "questionId": "Q2"
+      },
+      {
+        "kind": "pause",
+        "label": "回答前停顿",
+        "t": 37.8,
+        "value": 0.43,
+        "unit": "秒",
+        "flagged": true,
+        "questionId": "Q2"
+      },
+      {
+        "kind": "head",
+        "label": "头部侧倾（roll）",
+        "t": 56,
+        "value": 22.06,
+        "unit": "°",
+        "flagged": true,
+        "questionId": "Q3"
+      },
+      {
+        "kind": "headDown",
+        "label": "低头倾向（外框高宽比，近似）",
+        "t": 50.2,
+        "value": 0.5,
+        "unit": "%",
+        "flagged": false,
+        "questionId": "Q3"
+      },
+      {
+        "kind": "gaze",
+        "label": "视线侧向偏移",
+        "t": 56,
+        "value": 0.406,
+        "unit": "0–1",
+        "flagged": false,
+        "questionId": "Q3"
+      },
+      {
+        "kind": "blink",
+        "label": "眨眼频率（下限值）",
+        "t": 50.2,
+        "value": 0,
+        "unit": "次/分",
+        "flagged": false,
+        "questionId": "Q3"
+      },
+      {
+        "kind": "mouth",
+        "label": "嘴部紧张（唇压紧/收拢）",
+        "t": 52,
+        "value": 0.187,
+        "unit": "0–1",
+        "flagged": false,
+        "questionId": "Q3"
+      },
+      {
+        "kind": "pause",
+        "label": "回答前停顿",
+        "t": 50.2,
+        "value": 0.43,
+        "unit": "秒",
+        "flagged": true,
+        "questionId": "Q3"
+      },
+      {
+        "kind": "head",
+        "label": "头部侧倾（roll）",
+        "t": 65.5,
+        "value": 0.56,
+        "unit": "°",
+        "flagged": false,
+        "questionId": "Q4"
+      },
+      {
+        "kind": "headDown",
+        "label": "低头倾向（外框高宽比，近似）",
+        "t": 62.6,
+        "value": -1.6,
+        "unit": "%",
+        "flagged": false,
+        "questionId": "Q4"
+      },
+      {
+        "kind": "gaze",
+        "label": "视线侧向偏移",
+        "t": 63,
+        "value": 0.124,
+        "unit": "0–1",
+        "flagged": false,
+        "questionId": "Q4"
+      },
+      {
+        "kind": "blink",
+        "label": "眨眼频率（下限值）",
+        "t": 62.6,
+        "value": 0,
+        "unit": "次/分",
+        "flagged": false,
+        "questionId": "Q4"
+      },
+      {
+        "kind": "mouth",
+        "label": "嘴部紧张（唇压紧/收拢）",
+        "t": 67.5,
+        "value": 0.296,
+        "unit": "0–1",
+        "flagged": false,
+        "questionId": "Q4"
+      },
+      {
+        "kind": "pause",
+        "label": "回答前停顿",
+        "t": 62.6,
+        "value": 0.43,
+        "unit": "秒",
+        "flagged": true,
+        "questionId": "Q4"
+      },
+      {
+        "kind": "head",
+        "label": "头部侧倾（roll）",
+        "t": 79,
+        "value": 21.36,
+        "unit": "°",
+        "flagged": true,
+        "questionId": "Q5"
+      },
+      {
+        "kind": "headDown",
+        "label": "低头倾向（外框高宽比，近似）",
+        "t": 75,
+        "value": -0.3,
+        "unit": "%",
+        "flagged": false,
+        "questionId": "Q5"
+      },
+      {
+        "kind": "gaze",
+        "label": "视线侧向偏移",
+        "t": 80,
+        "value": 0.162,
+        "unit": "0–1",
+        "flagged": false,
+        "questionId": "Q5"
+      },
+      {
+        "kind": "blink",
+        "label": "眨眼频率（下限值）",
+        "t": 75,
+        "value": 0,
+        "unit": "次/分",
+        "flagged": false,
+        "questionId": "Q5"
+      },
+      {
+        "kind": "mouth",
+        "label": "嘴部紧张（唇压紧/收拢）",
+        "t": 82.5,
+        "value": 0.27,
+        "unit": "0–1",
+        "flagged": false,
+        "questionId": "Q5"
+      },
+      {
+        "kind": "pause",
+        "label": "回答前停顿",
+        "t": 75,
+        "value": 0.43,
+        "unit": "秒",
+        "flagged": true,
+        "questionId": "Q5"
+      }
+    ]
+  },
+  "voiceStress": {
+    "count": 49,
+    "list": [
+      {
+        "kind": "pause",
+        "t": 25.4,
+        "value": 0.43,
+        "unit": "秒",
+        "questionId": "Q1"
+      },
+      {
+        "kind": "rate",
+        "t": 25.8,
+        "value": 0.91,
+        "unit": "音节/秒",
+        "questionId": "Q1"
+      },
+      {
+        "kind": "volume",
+        "t": 26,
+        "value": -55.9,
+        "unit": "dBFS",
+        "questionId": "Q1"
+      },
+      {
+        "kind": "pause",
+        "t": 26.04,
+        "value": 0.88,
+        "unit": "秒",
+        "questionId": "Q1"
+      },
+      {
+        "kind": "pause",
+        "t": 28.25,
+        "value": 0.82,
+        "unit": "秒",
+        "questionId": "Q1"
+      },
+      {
+        "kind": "pause",
+        "t": 29.31,
+        "value": 0.57,
+        "unit": "秒",
+        "questionId": "Q1"
+      },
+      {
+        "kind": "pause",
+        "t": 31.62,
+        "value": 0.45,
+        "unit": "秒",
+        "questionId": "Q1"
+      },
+      {
+        "kind": "pause",
+        "t": 32.29,
+        "value": 0.6,
+        "unit": "秒",
+        "questionId": "Q1"
+      },
+      {
+        "kind": "rate",
+        "t": 33.8,
+        "value": 6.36,
+        "unit": "音节/秒",
+        "questionId": "Q1"
+      },
+      {
+        "kind": "pause",
+        "t": 33.9,
+        "value": 0.5,
+        "unit": "秒",
+        "questionId": "Q1"
+      },
+      {
+        "kind": "pause",
+        "t": 37.8,
+        "value": 0.43,
+        "unit": "秒",
+        "questionId": "Q2"
+      },
+      {
+        "kind": "rate",
+        "t": 38.2,
+        "value": 0.91,
+        "unit": "音节/秒",
+        "questionId": "Q2"
+      },
+      {
+        "kind": "volume",
+        "t": 38.4,
+        "value": -47.4,
+        "unit": "dBFS",
+        "questionId": "Q2"
+      },
+      {
+        "kind": "pause",
+        "t": 38.45,
+        "value": 0.6,
+        "unit": "秒",
+        "questionId": "Q2"
+      },
+      {
+        "kind": "rate",
+        "t": 40.9,
+        "value": 5.45,
+        "unit": "音节/秒",
+        "questionId": "Q2"
+      },
+      {
+        "kind": "pause",
+        "t": 41.47,
+        "value": 0.71,
+        "unit": "秒",
+        "questionId": "Q2"
+      },
+      {
+        "kind": "pause",
+        "t": 43.33,
+        "value": 0.96,
+        "unit": "秒",
+        "questionId": "Q2"
+      },
+      {
+        "kind": "pause",
+        "t": 45.68,
+        "value": 1.12,
+        "unit": "秒",
+        "questionId": "Q2"
+      },
+      {
+        "kind": "pause",
+        "t": 50.2,
+        "value": 0.43,
+        "unit": "秒",
+        "questionId": "Q3"
+      },
+      {
+        "kind": "rate",
+        "t": 50.6,
+        "value": 0.91,
+        "unit": "音节/秒",
+        "questionId": "Q3"
+      },
+      {
+        "kind": "pause",
+        "t": 50.81,
+        "value": 0.46,
+        "unit": "秒",
+        "questionId": "Q3"
+      },
+      {
+        "kind": "rate",
+        "t": 52.8,
+        "value": 5.45,
+        "unit": "音节/秒",
+        "questionId": "Q3"
+      },
+      {
+        "kind": "pause",
+        "t": 53.32,
+        "value": 0.51,
+        "unit": "秒",
+        "questionId": "Q3"
+      },
+      {
+        "kind": "pause",
+        "t": 54.65,
+        "value": 0.5,
+        "unit": "秒",
+        "questionId": "Q3"
+      },
+      {
+        "kind": "pause",
+        "t": 55.38,
+        "value": 0.69,
+        "unit": "秒",
+        "questionId": "Q3"
+      },
+      {
+        "kind": "volume",
+        "t": 57.4,
+        "value": -58.9,
+        "unit": "dBFS",
+        "questionId": "Q3"
+      },
+      {
+        "kind": "pause",
+        "t": 57.43,
+        "value": 0.43,
+        "unit": "秒",
+        "questionId": "Q3"
+      },
+      {
+        "kind": "pitch",
+        "t": 58.5,
+        "value": 244.1,
+        "unit": "Hz",
+        "questionId": "Q3"
+      },
+      {
+        "kind": "pause",
+        "t": 58.6,
+        "value": 0.6,
+        "unit": "秒",
+        "questionId": "Q3"
+      },
+      {
+        "kind": "pause",
+        "t": 62.6,
+        "value": 0.43,
+        "unit": "秒",
+        "questionId": "Q4"
+      },
+      {
+        "kind": "rate",
+        "t": 63,
+        "value": 0.91,
+        "unit": "音节/秒",
+        "questionId": "Q4"
+      },
+      {
+        "kind": "volume",
+        "t": 63.5,
+        "value": -54.5,
+        "unit": "dBFS",
+        "questionId": "Q4"
+      },
+      {
+        "kind": "rate",
+        "t": 64.3,
+        "value": 5.5,
+        "unit": "音节/秒",
+        "questionId": "Q4"
+      },
+      {
+        "kind": "pause",
+        "t": 66.22,
+        "value": 0.46,
+        "unit": "秒",
+        "questionId": "Q4"
+      },
+      {
+        "kind": "pause",
+        "t": 66.93,
+        "value": 0.94,
+        "unit": "秒",
+        "questionId": "Q4"
+      },
+      {
+        "kind": "pause",
+        "t": 68.95,
+        "value": 0.49,
+        "unit": "秒",
+        "questionId": "Q4"
+      },
+      {
+        "kind": "pitch",
+        "t": 70.2,
+        "value": 210.9,
+        "unit": "Hz",
+        "questionId": "Q4"
+      },
+      {
+        "kind": "pause",
+        "t": 70.29,
+        "value": 0.54,
+        "unit": "秒",
+        "questionId": "Q4"
+      },
+      {
+        "kind": "pause",
+        "t": 71.1,
+        "value": 0.5,
+        "unit": "秒",
+        "questionId": "Q4"
+      },
+      {
+        "kind": "pause",
+        "t": 75,
+        "value": 0.43,
+        "unit": "秒",
+        "questionId": "Q5"
+      },
+      {
+        "kind": "rate",
+        "t": 75.4,
+        "value": 0.91,
+        "unit": "音节/秒",
+        "questionId": "Q5"
+      },
+      {
+        "kind": "pause",
+        "t": 75.66,
+        "value": 0.85,
+        "unit": "秒",
+        "questionId": "Q5"
+      },
+      {
+        "kind": "rate",
+        "t": 77.5,
+        "value": 6.42,
+        "unit": "音节/秒",
+        "questionId": "Q5"
+      },
+      {
+        "kind": "pause",
+        "t": 77.77,
+        "value": 0.41,
+        "unit": "秒",
+        "questionId": "Q5"
+      },
+      {
+        "kind": "volume",
+        "t": 79.3,
+        "value": -53.3,
+        "unit": "dBFS",
+        "questionId": "Q5"
+      },
+      {
+        "kind": "pause",
+        "t": 79.35,
+        "value": 0.82,
+        "unit": "秒",
+        "questionId": "Q5"
+      },
+      {
+        "kind": "pause",
+        "t": 81.54,
+        "value": 0.82,
+        "unit": "秒",
+        "questionId": "Q5"
+      },
+      {
+        "kind": "pitch",
+        "t": 82.5,
+        "value": 233.6,
+        "unit": "Hz",
+        "questionId": "Q5"
+      },
+      {
+        "kind": "pause",
+        "t": 82.59,
+        "value": 1.39,
+        "unit": "秒",
+        "questionId": "Q5"
+      }
+    ]
+  },
+  "hesitation": {
+    "available": false,
+    "reason": "interrogation.segments.json 只提供提问文本与事实说明，没有逐字回答脚本或转写，因此不统计「这个」「就是说」等迟疑词，避免编造台词。",
+    "items": []
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "baseline",
+      "index": 24,
+      "level": "低",
+      "needsReview": true,
+      "parts": [
+        {
+          "key": "expr",
+          "label": "表情不一致",
+          "value": 6,
+          "max": 25,
+          "detail": "微表情 0 个 · 不对称 2 个 · 抑制型 0 个"
+        },
+        {
+          "key": "stress",
+          "label": "压力反应",
+          "value": 1,
+          "max": 25,
+          "detail": "音高 4% · 音量 3.4 dB · 语速 0%"
+        },
+        {
+          "key": "avoid",
+          "label": "回避",
+          "value": 6.36,
+          "max": 25,
+          "detail": "视线 Δ0.011 · 头部偏离 5.56° · 停顿 0.43s"
+        },
+        {
+          "key": "baseline",
+          "label": "基线偏离",
+          "value": 10.42,
+          "max": 25,
+          "detail": "8 项归一化偏离均值 0.42"
+        }
+      ],
+      "counts": {
+        "micro": 0,
+        "asymmetry": 2,
+        "suppressed": 0
+      },
+      "metrics": {
+        "pitch": 167.6,
+        "pitchDeltaPct": 4,
+        "volume": -23,
+        "volumeDeltaDb": 3.4,
+        "rate": 2.73,
+        "rateDeltaPct": 0,
+        "blinkRate": 0,
+        "rollDeviation": 5.56,
+        "gazeDelta": 0.011,
+        "pause": {
+          "t": 25.4,
+          "end": 25.83,
+          "dur": 0.43,
+          "offset": 0.43,
+          "askSilence": 3.4
+        }
+      },
+      "explanation": [
+        "Q1 回答段（25.4–34.4s）检出微表情 0 个、左右不对称 2 个、抑制型 0 个；这些是画面 blendshape 的读数，只描述可见动作。",
+        "基频中位数 167.6 Hz，比基线 高 4%；音量中位数 -23 dBFS，比基线高 3.4 dB；视线侧向偏移均值 0.104，头部 roll 最大偏离 5.56°。",
+        "按固定规则折算：模拟指数 24（低）。指数由四项真实读数映射而来，仅用于演示呈现方式，需人工复核，不代表真实说谎概率。"
+      ],
+      "range": {
+        "ask": [
+          22,
+          25.4
+        ],
+        "answer": [
+          25.4,
+          34.4
+        ]
+      }
+    },
+    {
+      "id": "Q2",
+      "type": "baseline",
+      "index": 24,
+      "level": "低",
+      "needsReview": true,
+      "parts": [
+        {
+          "key": "expr",
+          "label": "表情不一致",
+          "value": 3,
+          "max": 25,
+          "detail": "微表情 0 个 · 不对称 1 个 · 抑制型 0 个"
+        },
+        {
+          "key": "stress",
+          "label": "压力反应",
+          "value": 3.18,
+          "max": 25,
+          "detail": "音高 6% · 音量 -1.4 dB · 语速 0%"
+        },
+        {
+          "key": "avoid",
+          "label": "回避",
+          "value": 6.48,
+          "max": 25,
+          "detail": "视线 Δ0.012 · 头部偏离 5.56° · 停顿 0.43s"
+        },
+        {
+          "key": "baseline",
+          "label": "基线偏离",
+          "value": 11.23,
+          "max": 25,
+          "detail": "8 项归一化偏离均值 0.45"
+        }
+      ],
+      "counts": {
+        "micro": 0,
+        "asymmetry": 1,
+        "suppressed": 0
+      },
+      "metrics": {
+        "pitch": 171.9,
+        "pitchDeltaPct": 6,
+        "volume": -27.8,
+        "volumeDeltaDb": -1.4,
+        "rate": 2.73,
+        "rateDeltaPct": 0,
+        "blinkRate": 0,
+        "rollDeviation": 5.56,
+        "gazeDelta": 0.012,
+        "pause": {
+          "t": 37.8,
+          "end": 38.23,
+          "dur": 0.43,
+          "offset": 0.43,
+          "askSilence": 3.4
+        }
+      },
+      "explanation": [
+        "Q2 回答段（37.8–46.8s）检出微表情 0 个、左右不对称 1 个、抑制型 0 个；这些是画面 blendshape 的读数，只描述可见动作。",
+        "基频中位数 171.9 Hz，比基线 高 6%；音量中位数 -27.8 dBFS，比基线低 1.4 dB；视线侧向偏移均值 0.105，头部 roll 最大偏离 5.56°。",
+        "按固定规则折算：模拟指数 24（低）。指数由四项真实读数映射而来，仅用于演示呈现方式，需人工复核，不代表真实说谎概率。"
+      ],
+      "range": {
+        "ask": [
+          34.4,
+          37.8
+        ],
+        "answer": [
+          37.8,
+          46.8
+        ]
+      }
+    },
+    {
+      "id": "Q3",
+      "type": "key",
+      "index": 58,
+      "level": "中",
+      "needsReview": true,
+      "parts": [
+        {
+          "key": "expr",
+          "label": "表情不一致",
+          "value": 16,
+          "max": 25,
+          "detail": "微表情 2 个 · 不对称 3 个 · 抑制型 0 个"
+        },
+        {
+          "key": "stress",
+          "label": "压力反应",
+          "value": 12.98,
+          "max": 25,
+          "detail": "音高 44% · 音量 -3.9 dB · 语速 0%"
+        },
+        {
+          "key": "avoid",
+          "label": "回避",
+          "value": 13.95,
+          "max": 25,
+          "detail": "视线 Δ0.043 · 头部偏离 22.06° · 停顿 0.43s"
+        },
+        {
+          "key": "baseline",
+          "label": "基线偏离",
+          "value": 15.2,
+          "max": 25,
+          "detail": "8 项归一化偏离均值 0.61"
+        }
+      ],
+      "counts": {
+        "micro": 2,
+        "asymmetry": 3,
+        "suppressed": 0
+      },
+      "metrics": {
+        "pitch": 233.6,
+        "pitchDeltaPct": 44,
+        "volume": -30.3,
+        "volumeDeltaDb": -3.9,
+        "rate": 2.73,
+        "rateDeltaPct": 0,
+        "blinkRate": 0,
+        "rollDeviation": 22.06,
+        "gazeDelta": 0.043,
+        "pause": {
+          "t": 50.2,
+          "end": 50.63,
+          "dur": 0.43,
+          "offset": 0.43,
+          "askSilence": 3.4
+        }
+      },
+      "explanation": [
+        "Q3 回答段（50.2–59.2s）检出微表情 2 个、左右不对称 3 个、抑制型 0 个；这些是画面 blendshape 的读数，只描述可见动作。",
+        "基频中位数 233.6 Hz，比基线 高 44%；音量中位数 -30.3 dBFS，比基线低 3.9 dB；视线侧向偏移均值 0.136，头部 roll 最大偏离 22.06°。",
+        "按固定规则折算：模拟指数 58（中）。指数由四项真实读数映射而来，仅用于演示呈现方式，需人工复核，不代表真实说谎概率。"
+      ],
+      "range": {
+        "ask": [
+          46.8,
+          50.2
+        ],
+        "answer": [
+          50.2,
+          59.2
+        ]
+      }
+    },
+    {
+      "id": "Q4",
+      "type": "key",
+      "index": 25,
+      "level": "低",
+      "needsReview": true,
+      "parts": [
+        {
+          "key": "expr",
+          "label": "表情不一致",
+          "value": 0,
+          "max": 25,
+          "detail": "微表情 0 个 · 不对称 0 个 · 抑制型 0 个"
+        },
+        {
+          "key": "stress",
+          "label": "压力反应",
+          "value": 13.16,
+          "max": 25,
+          "detail": "音高 26% · 音量 -1.1 dB · 语速 33%"
+        },
+        {
+          "key": "avoid",
+          "label": "回避",
+          "value": 3.56,
+          "max": 25,
+          "detail": "视线 Δ0.012 · 头部偏离 0.56° · 停顿 0.43s"
+        },
+        {
+          "key": "baseline",
+          "label": "基线偏离",
+          "value": 8.42,
+          "max": 25,
+          "detail": "8 项归一化偏离均值 0.34"
+        }
+      ],
+      "counts": {
+        "micro": 0,
+        "asymmetry": 0,
+        "suppressed": 0
+      },
+      "metrics": {
+        "pitch": 203.2,
+        "pitchDeltaPct": 26,
+        "volume": -27.5,
+        "volumeDeltaDb": -1.1,
+        "rate": 3.64,
+        "rateDeltaPct": 33,
+        "blinkRate": 0,
+        "rollDeviation": 0.56,
+        "gazeDelta": 0.012,
+        "pause": {
+          "t": 62.6,
+          "end": 63.03,
+          "dur": 0.43,
+          "offset": 0.43,
+          "askSilence": 3.4
+        }
+      },
+      "explanation": [
+        "Q4 回答段（62.6–71.6s）检出微表情 0 个、左右不对称 0 个、抑制型 0 个；这些是画面 blendshape 的读数，只描述可见动作。",
+        "基频中位数 203.2 Hz，比基线 高 26%；音量中位数 -27.5 dBFS，比基线低 1.1 dB；视线侧向偏移均值 0.105，头部 roll 最大偏离 0.56°。",
+        "按固定规则折算：模拟指数 25（低）。指数由四项真实读数映射而来，仅用于演示呈现方式，需人工复核，不代表真实说谎概率。"
+      ],
+      "range": {
+        "ask": [
+          59.2,
+          62.6
+        ],
+        "answer": [
+          62.6,
+          71.6
+        ]
+      }
+    },
+    {
+      "id": "Q5",
+      "type": "key",
+      "index": 37,
+      "level": "中",
+      "needsReview": true,
+      "parts": [
+        {
+          "key": "expr",
+          "label": "表情不一致",
+          "value": 3,
+          "max": 25,
+          "detail": "微表情 0 个 · 不对称 1 个 · 抑制型 0 个"
+        },
+        {
+          "key": "stress",
+          "label": "压力反应",
+          "value": 12.68,
+          "max": 25,
+          "detail": "音高 41% · 音量 -3.9 dB · 语速 0%"
+        },
+        {
+          "key": "avoid",
+          "label": "回避",
+          "value": 11.43,
+          "max": 25,
+          "detail": "视线 Δ0.022 · 头部偏离 21.36° · 停顿 0.43s"
+        },
+        {
+          "key": "baseline",
+          "label": "基线偏离",
+          "value": 9.47,
+          "max": 25,
+          "detail": "8 项归一化偏离均值 0.38"
+        }
+      ],
+      "counts": {
+        "micro": 0,
+        "asymmetry": 1,
+        "suppressed": 0
+      },
+      "metrics": {
+        "pitch": 228.7,
+        "pitchDeltaPct": 41,
+        "volume": -30.3,
+        "volumeDeltaDb": -3.9,
+        "rate": 2.73,
+        "rateDeltaPct": 0,
+        "blinkRate": 0,
+        "rollDeviation": 21.36,
+        "gazeDelta": 0.022,
+        "pause": {
+          "t": 75,
+          "end": 75.43,
+          "dur": 0.43,
+          "offset": 0.43,
+          "askSilence": 3.4
+        }
+      },
+      "explanation": [
+        "Q5 回答段（75.0–84.0s）检出微表情 0 个、左右不对称 1 个、抑制型 0 个；这些是画面 blendshape 的读数，只描述可见动作。",
+        "基频中位数 228.7 Hz，比基线 高 41%；音量中位数 -30.3 dBFS，比基线低 3.9 dB；视线侧向偏移均值 0.115，头部 roll 最大偏离 21.36°。",
+        "按固定规则折算：模拟指数 37（中）。指数由四项真实读数映射而来，仅用于演示呈现方式，需人工复核，不代表真实说谎概率。"
+      ],
+      "range": {
+        "ask": [
+          71.6,
+          75
+        ],
+        "answer": [
+          75,
+          84
+        ]
+      }
+    }
+  ],
+  "overall": {
+    "index": 34,
+    "level": "低",
+    "needsReview": true,
+    "parts": [
+      {
+        "key": "expr",
+        "label": "表情不一致",
+        "value": 5.6,
+        "max": 25,
+        "detail": "5 问等权平均"
+      },
+      {
+        "key": "stress",
+        "label": "压力反应",
+        "value": 8.6,
+        "max": 25,
+        "detail": "5 问等权平均"
+      },
+      {
+        "key": "avoid",
+        "label": "回避",
+        "value": 8.36,
+        "max": 25,
+        "detail": "5 问等权平均"
+      },
+      {
+        "key": "baseline",
+        "label": "基线偏离",
+        "value": 10.95,
+        "max": 25,
+        "detail": "5 问等权平均"
+      }
+    ]
+  },
+  "interactions": {
+    "questionSwitch": [
+      {
+        "id": "Q1",
+        "gauge": "24",
+        "level": "低",
+        "badge": "Q1 · 基线问题",
+        "parts": [
+          "6.0/25",
+          "1.0/25",
+          "6.4/25",
+          "10.4/25"
+        ],
+        "videoCurrentTime": 22
+      },
+      {
+        "id": "Q2",
+        "gauge": "24",
+        "level": "低",
+        "badge": "Q2 · 基线问题",
+        "parts": [
+          "3.0/25",
+          "3.2/25",
+          "6.5/25",
+          "11.2/25"
+        ],
+        "videoCurrentTime": 34.4
+      },
+      {
+        "id": "Q3",
+        "gauge": "58",
+        "level": "中",
+        "badge": "Q3 · 关键问题",
+        "parts": [
+          "16.0/25",
+          "13.0/25",
+          "13.9/25",
+          "15.2/25"
+        ],
+        "videoCurrentTime": 46.8
+      },
+      {
+        "id": "Q4",
+        "gauge": "25",
+        "level": "低",
+        "badge": "Q4 · 关键问题",
+        "parts": [
+          "0.0/25",
+          "13.2/25",
+          "3.6/25",
+          "8.4/25"
+        ],
+        "videoCurrentTime": 59.2
+      },
+      {
+        "id": "Q5",
+        "gauge": "37",
+        "level": "中",
+        "badge": "Q5 · 关键问题",
+        "parts": [
+          "3.0/25",
+          "12.7/25",
+          "11.4/25",
+          "9.5/25"
+        ],
+        "videoCurrentTime": 71.6
+      }
+    ],
+    "evidenceSeek": {
+      "targetEvent": {
+        "t": 22.5,
+        "au": "AU7",
+        "kind": "asymmetry",
+        "intensity": 0.299,
+        "questionId": null,
+        "dur": 1
+      },
+      "currentTime": 22.5,
+      "frozenVisible": true,
+      "frozenTime": "00:22.50",
+      "frozenAu": "AU7 0.30",
+      "frozenSrcPrefix": "data:image/jpeg;base64,/"
+    },
+    "timelineClickSeek": 52.05,
+    "slowMotion": {
+      "playbackRate": 0.25,
+      "button": "恢复 1×",
+      "pressed": "true",
+      "readout": "播放速度 0.25×",
+      "restoredRate": 1
+    },
+    "frozenThumbnails": {
+      "count": 12,
+      "allNatural": true,
+      "widths": [
+        320,
+        320,
+        320
+      ]
+    }
+  },
+  "report": {
+    "downloaded": true,
+    "file": "/workspace/ai-photo-studio-lk08fl4s/interview-insight/evidence/interrogation-report.json",
+    "bytes": 90766,
+    "questions": 5
+  },
+  "export": {
+    "supported": true,
+    "format": "mp4",
+    "resultVisible": true,
+    "elapsedSec": 88,
+    "metaText": "文件 | interrogation-demo-20261216T132947.mp4 | 格式 | MP4 · H.264 + Opus | 画面 | 1920×1080 · 目标 30fps（浏览器实际采集可能低于此值） | 时长 | 87.6 秒（片段 84.0s + 免责页 3.6s） | 音轨 | Opus 128kbps（样片原声） | 大小 | 10 MB | 耗时 | 87.9 秒",
+    "error": null,
+    "file": "/workspace/ai-photo-studio-lk08fl4s/interview-insight-film/interrogation-demo.mp4",
+    "sizeBytes": 10687477,
+    "ffprobe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "r_frame_rate": "30000/1",
+          "avg_frame_rate": "2811250/109391",
+          "duration": "87.647133"
+        },
+        {
+          "index": 1,
+          "codec_name": "opus",
+          "codec_type": "audio",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "duration": "87.741563"
+        }
+      ],
+      "format": {
+        "duration": "87.741563",
+        "size": "10687477"
+      }
+    },
+    "videoStream": {
+      "index": 0,
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 1920,
+      "height": 1080,
+      "r_frame_rate": "30000/1",
+      "avg_frame_rate": "2811250/109391",
+      "duration": "87.647133"
+    },
+    "audioStream": {
+      "index": 1,
+      "codec_name": "opus",
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "duration": "87.741563"
+    },
+    "hasAudioTrack": true
+  },
+  "consoleErrors": 0,
+  "consoleErrorList": [],
+  "screenshots": [
+    "01-case-stage.png",
+    "02-baseline.png",
+    "03-questions-index.png",
+    "04-micro-evidence.png",
+    "05-timeline-slowmo.png",
+    "06-report-export.png",
+    "07-report.png"
+  ]
+}

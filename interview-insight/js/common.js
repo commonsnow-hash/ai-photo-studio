@@ -102,6 +102,7 @@ const NAV_ITEMS = [
   { key: 'library', label: '素材库', href: 'index.html', icon: 'folder' },
   { key: 'workspace', label: '分析工作台', href: 'analysis.html', icon: 'activity' },
   { key: 'report', label: '分析报告', href: 'report.html', icon: 'file-text' },
+  { key: 'lie', label: '测谎模拟', href: 'interrogation.html', icon: 'scan' },
 ];
 
 export function mountChrome(active = 'library') {

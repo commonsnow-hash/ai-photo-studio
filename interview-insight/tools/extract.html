@@ -23,6 +23,17 @@ window.__extract = async (src, { fps = 2 } = {}) => {
   const backend = await tracker.init();
   const initMs = performance.now() - initStart;
 
+  // 抓取 landmarker 的原始输出（blendshapes / landmarks），detect() 只返回派生信号
+  const capture = { raw: null };
+  if (tracker.landmarker) {
+    const originalDetect = tracker.landmarker.detectForVideo.bind(tracker.landmarker);
+    tracker.landmarker.detectForVideo = (input, timestampMs) => {
+      const result = originalDetect(input, timestampMs);
+      capture.raw = result;
+      return result;
+    };
+  }
+
   // python -m http.server 不支持 Range，先取成 Blob，保证逐点 seek 生效
   const blob = await fetch(src).then((r) => r.blob());
   const objectUrl = URL.createObjectURL(blob);
@@ -39,17 +50,45 @@ window.__extract = async (src, { fps = 2 } = {}) => {
   const samples = [];
   const step = 1 / fps;
   const started = performance.now();
+
+  // 52 个 blendshape 名称 → 分数（保留 3 位小数）；landmarksSample 每 10 个点取 1 个，便于调试
+  const readBlendshapes = () => {
+    const categories = capture.raw?.faceBlendshapes?.[0]?.categories;
+    if (!categories?.length) return null;
+    const map = {};
+    categories.forEach((item) => {
+      if (item?.categoryName) map[item.categoryName] = Number((item.score ?? 0).toFixed(3));
+    });
+    return Object.keys(map).length ? map : null;
+  };
+  const readLandmarks = () => {
+    const points = capture.raw?.faceLandmarks?.[0];
+    if (!points?.length) return null;
+    const out = [];
+    for (let i = 0; i < points.length; i += 10) {
+      out.push([
+        Number(points[i].x.toFixed(4)),
+        Number(points[i].y.toFixed(4)),
+        Number(points[i].z.toFixed(4)),
+      ]);
+    }
+    return out;
+  };
+
   for (let t = 0; t < duration - 0.001; t += step) {
     video.currentTime = Math.min(duration - 0.05, t);
     await waitEvent(video, 'seeked', 3000);
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    capture.raw = null;
     let sample;
     try {
       sample = tracker.detect(canvas, Math.max(1, Math.round(t * 1000)));
     } catch (error) {
       sample = { present: false, error: String(error.message || error) };
     }
-    const blendshapes = ['jawOpen', 'mouthSmileLeft', 'mouthSmileRight'];    samples.push({
+    const blendshapes = readBlendshapes();
+    const landmarksSample = readLandmarks();
+    samples.push({
       t: Number(t.toFixed(3)),
       present: Boolean(sample.present),
       confidence: sample.confidence ?? 0,
@@ -61,7 +100,8 @@ window.__extract = async (src, { fps = 2 } = {}) => {
       detector: sample.detector || tracker.backend,
       error: sample.error || null,
       ...(sample.jawOpen !== undefined ? { jawOpen: sample.jawOpen } : {}),
-      _bs: blendshapes,
+      blendshapes,
+      landmarksSample,
     });
   }
   const detectMs = performance.now() - started;
